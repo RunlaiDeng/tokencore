@@ -15,6 +15,7 @@ import org.consenlabs.tokencore.foundation.utils.MnemonicUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.address.AddressCreatorManager;
 import org.consenlabs.tokencore.wallet.address.EthereumAddressCreator;
+import org.consenlabs.tokencore.wallet.address.SolanaAddressCreator;
 import org.consenlabs.tokencore.wallet.chain.ChainFamily;
 import org.consenlabs.tokencore.wallet.chain.ChainRegistry;
 import org.consenlabs.tokencore.wallet.keystore.*;
@@ -107,7 +108,11 @@ public class WalletManager {
 
         String privateKey = NumericUtil.bytesToHex(importedKeystore.decryptCiphertext(password));
         try {
-            new PrivateKeyValidator(privateKey).validate();
+            if (ChainType.SOLANA.equals(metadata.getChainType())) {
+                SolanaAddressCreator.decodeSeedHex(privateKey);
+            } else {
+                new PrivateKeyValidator(privateKey).validate();
+            }
         } catch (TokenException ex) {
             if (Messages.PRIVATE_KEY_INVALID.equals(ex.getMessage())) {
                 throw new TokenException(Messages.KEYSTORE_CONTAINS_INVALID_PRIVATE_KEY);
@@ -209,6 +214,9 @@ public class WalletManager {
     }
 
     public static Wallet findWalletByMnemonic(String chainType, String network, String mnemonic, String path, String segWit) {
+        if (ChainType.SOLANA.equalsIgnoreCase(chainType)) {
+            throw new TokenException("Solana mnemonic derivation is not implemented; import an explicit Ed25519 seed");
+        }
         List<String> mnemonicCodes = MnemonicUtil.toMnemonicCodes(mnemonic);
         MnemonicUtil.validateMnemonics(mnemonicCodes);
         DeterministicSeed seed = new DeterministicSeed(mnemonicCodes, null, "", 0L);
@@ -401,6 +409,9 @@ public class WalletManager {
             if (Strings.isNullOrEmpty(derivedAddress) || !derivedAddress.equalsIgnoreCase(importedKeystore.getAddress())) {
                 throw new TokenException(Messages.PRIVATE_KEY_ADDRESS_NOT_MATCH);
             }
+        }
+        if (ChainType.SOLANA.equals(chainType) && !derivedAddress.equals(importedKeystore.getAddress())) {
+            throw new TokenException(Messages.PRIVATE_KEY_ADDRESS_NOT_MATCH);
         }
         return importedKeystore;
     }

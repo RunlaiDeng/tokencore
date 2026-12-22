@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, main, 'upgrade/**']
+    branches: [master, main, 'upgrade/**', 'release/**']
   pull_request:
     branches: [master, main]
 
@@ -41,6 +41,24 @@ jobs:
       - name: Verify Java 8 consumer runtime
         if: matrix.java == '21'
         run: ./gradlew --no-daemon test --rerun-tasks -PtestJavaHome="$JAVA_HOME_8_X64"
+
+      - name: Stage Maven-layout candidate and corresponding source
+        if: matrix.java == '21'
+        shell: bash
+        run: |
+          version="$(sed -n "s/^version = '\([^']*\)'$/\1/p" build.gradle)"
+          ./gradlew --no-daemon releaseBundle
+          python3 scripts/stage-release-assets.py --version "$version" --source-commit "$GITHUB_SHA"
+          (cd build/release-assets && sha256sum --check SHA256SUMS)
+
+      - name: Upload staged candidate (not a GitHub Release)
+        if: matrix.java == '21'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tokencore-candidate-${{ github.sha }}
+          path: build/release-assets/
+          if-no-files-found: error
+          retention-days: 14
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

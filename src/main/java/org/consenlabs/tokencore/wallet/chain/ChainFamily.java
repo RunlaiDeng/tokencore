@@ -8,5 +8,6 @@ public enum ChainFamily {
   BITCOIN_STYLE_UTXO,
   TRON,
   FILECOIN,
-  EOS
+  EOS,
+  SOLANA
 }

@@ -87,6 +87,7 @@ public final class ChainCatalogLoader {
         case "TRON":
         case "FILECOIN":
         case "EOS":
+        case "SOLANA":
           // Built-ins: catalog row is informational only
           break;
         default:

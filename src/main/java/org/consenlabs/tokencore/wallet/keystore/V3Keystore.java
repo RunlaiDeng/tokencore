@@ -52,6 +52,9 @@ public class V3Keystore extends IMTKeystore implements ExportableKeystore {
             prvKeyBytes = NumericUtil.hexToBytes(prvKeyHex);
             new PrivateKeyValidator(prvKeyHex).validate();
             this.address = new TronAddressCreator().fromPrivateKey(prvKeyBytes);
+        } else if (ChainType.SOLANA.equals(metadata.getChainType())) {
+            prvKeyBytes = SolanaAddressCreator.decodeSeedHex(prvKeyHex);
+            this.address = new SolanaAddressCreator().fromPrivateKey(prvKeyBytes);
         } else if (metadata.getChainType().equals(ChainType.FILECOIN)) {
             prvKeyBytes = NumericUtil.hexToBytes(prvKeyHex);
             new PrivateKeyValidator(prvKeyHex).validate();

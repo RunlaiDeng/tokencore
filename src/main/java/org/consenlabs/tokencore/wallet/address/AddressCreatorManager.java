@@ -18,6 +18,8 @@ public class AddressCreatorManager {
             return new EthereumAddressCreator();
         }else if (ChainType.FILECOIN.equals(type)) {
             return new FilecoinAddressCreator();
+        } else if (ChainType.SOLANA.equalsIgnoreCase(type)) {
+            return new SolanaAddressCreator();
         } else if (ChainType.TRON.equals(type)) {
             return new TronAddressCreator();
         } else if (ChainType.LITECOIN.equals(type)) {

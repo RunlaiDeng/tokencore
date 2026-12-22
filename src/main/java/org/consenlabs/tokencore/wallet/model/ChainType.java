@@ -13,6 +13,7 @@ public class ChainType {
     public final static String DOGECOIN = "DOGECOIN";
     public final static String TRON = "TRON";
     public final static String FILECOIN = "FILECOIN";
+    public final static String SOLANA = "SOLANA";
 
 
     public static void validate(String type) {

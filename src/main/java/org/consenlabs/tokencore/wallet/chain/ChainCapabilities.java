@@ -1,0 +1,73 @@
+package org.consenlabs.tokencore.wallet.chain;
+
+import org.consenlabs.tokencore.wallet.model.ChainType;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/** Conservative wallet-core capability inventory. It describes local APIs, not chain/network health. */
+public final class ChainCapabilities {
+    public enum Feature {
+        ADDRESS, ENCRYPTED_KEY_IMPORT, MNEMONIC_DERIVATION, NATIVE_TRANSFER,
+        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN
+    }
+
+    public enum Level {
+        /** Supported local API with a regression or interoperability fixture. */
+        LOCAL_TESTED,
+        /** An adapter exists but is not certified against a current live network. */
+        LEGACY_ADAPTER,
+        /** This flow relies on RPC transaction preparation by the caller or provider. */
+        NODE_ASSISTED,
+        NOT_IMPLEMENTED
+    }
+
+    private ChainCapabilities() {}
+
+    public static Map<Feature, Level> describe(String chainType) {
+        ChainFamily family = ChainRegistry.getInstance().resolveFamily(chainType);
+        EnumMap<Feature, Level> result = new EnumMap<>(Feature.class);
+        for (Feature feature : Feature.values()) {
+            result.put(feature, Level.NOT_IMPLEMENTED);
+        }
+        switch (family) {
+            case EVM:
+                mark(result, Level.LOCAL_TESTED,
+                        Feature.ADDRESS, Feature.MNEMONIC_DERIVATION, Feature.NATIVE_TRANSFER, Feature.TYPED_DATA);
+                if (ChainType.ETHEREUM.equalsIgnoreCase(chainType)) {
+                    mark(result, Level.LOCAL_TESTED, Feature.ENCRYPTED_KEY_IMPORT);
+                }
+                break;
+            case BITCOIN_STYLE_UTXO:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.MNEMONIC_DERIVATION);
+                mark(result, Level.LEGACY_ADAPTER, Feature.NATIVE_TRANSFER, Feature.ENCRYPTED_KEY_IMPORT);
+                break;
+            case TRON:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.SIGN_PREPARED_TRANSACTION);
+                mark(result, Level.NODE_ASSISTED, Feature.NATIVE_TRANSFER, Feature.TOKEN_TRANSFER);
+                mark(result, Level.LEGACY_ADAPTER, Feature.ENCRYPTED_KEY_IMPORT, Feature.MNEMONIC_DERIVATION);
+                break;
+            case FILECOIN:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.NATIVE_TRANSFER);
+                mark(result, Level.LEGACY_ADAPTER, Feature.MNEMONIC_DERIVATION);
+                break;
+            case EOS:
+                mark(result, Level.LEGACY_ADAPTER,
+                        Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.MNEMONIC_DERIVATION, Feature.NATIVE_TRANSFER);
+                break;
+            case SOLANA:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.NATIVE_TRANSFER);
+                break;
+            default:
+                throw new IllegalStateException("Unclassified chain family");
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
+    private static void mark(Map<Feature, Level> map, Level level, Feature... features) {
+        for (Feature feature : features) {
+            map.put(feature, level);
+        }
+    }
+}

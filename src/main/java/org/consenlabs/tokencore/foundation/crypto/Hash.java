@@ -1,6 +1,7 @@
 package org.consenlabs.tokencore.foundation.crypto;
 
 import org.bitcoinj.core.Sha256Hash;
+import org.bouncycastle.crypto.digests.Blake2bDigest;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.model.Messages;
@@ -34,6 +35,15 @@ public class Hash {
     System.arraycopy(cipherText, 0, result, 16, cipherText.length);
 
     return Hash.keccak256(result);
+  }
+
+  /** BLAKE2b with its digest size configured in bits (not a truncated 512-bit hash). */
+  public static byte[] blake2b(byte[] input, int digestBits) {
+    Blake2bDigest digest = new Blake2bDigest(digestBits);
+    digest.update(input, 0, input.length);
+    byte[] output = new byte[digest.getDigestSize()];
+    digest.doFinal(output, 0);
+    return output;
   }
 
   public static String sha256(String hexInput) {

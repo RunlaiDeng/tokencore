@@ -34,29 +34,35 @@ or tests.
 | Bitcoin | Legacy Base58 and nested SegWit paths; mainnet and testnet parameters | Existing signer and input format are unchanged |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
-| Filecoin and EOS | Existing legacy adapters | Retained for compatibility; do not treat their presence as verified current-network transaction support |
+| Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
+| Solana | Base58 addresses and encrypted 32-byte Ed25519 seeds | Offline single-payer native SOL transfer, legacy or v0 static accounts |
+| EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
-No capability is implied for native SegWit, Taproot, PSBT, Solana, or other
-transaction formats not listed above. No production keys or network transactions
-are required by this repository's tests.
+No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
+address lookup tables, or other transaction formats not listed above. Use
+`ChainCapabilities.describe(chainType)` and the [coverage matrix](docs/chain-capabilities.md)
+instead of assuming that an address handler implies RPC, indexing, or full
+wallet support.
 
 ## Use the library
 
-The existing published JitPack dependency used by java-wallet is **unchanged**.
-The source checkout and the published tag are separate: candidate features
-must be built from the source revision that contains them.
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.1`; see
+[release verification](docs/release.md) before choosing an artifact. The
+historical distribution is not used by this checkout. All transitive dependencies
+resolve from Maven Central. The library itself is not published to Maven Central.
 
-| Distribution | Gradle notation |
-|---|---|
-| Existing release | `com.github.galaxyscitech:tokencore:2.0.1` (JitPack) |
-| Build this checkout locally | `com.github.paipaipaipai:tokencore:1.3.0` (`./gradlew publishToMavenLocal`) |
+Build and test without any GitHub token:
 
-Use Maven Central plus JitPack for legacy dependencies. Put `mavenLocal()`
-first only in a dedicated integration build that intentionally consumes a
-locally built candidate. Do not resolve the historical release and a local
-candidate into the same runtime. Java-wallet can also opt into a Gradle
-composite build for explicit source testing without changing its default
-published dependency.
+```bash
+./gradlew clean build releaseBundle
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.1 --source-commit "$(git rev-parse HEAD)"
+(cd build/release-assets && sha256sum --check SHA256SUMS)
+```
+
+After verification, extract the Maven ZIP to a controlled local directory and
+configure that directory as a Maven repository restricted to
+`io.github.runlaideng:tokencore`. Do not put a different historical tokencore
+artifact on the same runtime classpath.
 
 ### Configure chains before loading wallets
 
@@ -91,6 +97,24 @@ authorize transaction intent. The caller must independently review the
 prepared payload, amounts, fees, chain context and expiration. The older
 node-assisted signing methods keep their legacy return format; configure
 their RPC client explicitly for your intended network.
+
+### Filecoin and Solana offline transfers
+
+`FileTransaction` takes an explicit nonce, gas limit, fee cap and premium;
+validate those against your own node policy before signing. Supports native
+transfers between protocol-1 addresses on the same indicated network. For the
+legacy three-argument constructor, call `withGas(...)` to supply the missing
+fields; neither it nor the full constructor will guess fees or send anything.
+The returned hash is the legacy signing digest; obtain the unsigned CID with
+`unsignedMessageCid()`.
+
+For Solana, import an explicit 32-byte Ed25519 seed (not a mnemonic or whole
+keypair export). Construct `SolanaTransfer` with a fee payer, recipient,
+positive lamports, a recent blockhash obtained from the intended cluster, and
+`LEGACY` or `V0_STATIC_ACCOUNTS`. The signer checks that the seed belongs to the
+fee payer and returns a base64 transaction and base58 transaction signature.
+This does not fetch blockhashes, estimate fees, sign multiple payers, or send
+to a node.
 
 ### Local encrypted wallets
 

@@ -28,3 +28,6 @@ Thumbs.db
 
 # Test output
 bin/
+
+# Release tooling cache
+__pycache__/
