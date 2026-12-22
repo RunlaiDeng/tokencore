@@ -1,6 +1,6 @@
 # Releasing Tokencore without the historical build service
 
-The source branch currently builds **3.0.0-rc.9**. An Actions candidate is not
+The source branch currently builds **3.0.0-rc.10**. An Actions candidate is not
 a published stable version. Do not create `v3.0.0` while 3.0 acceptance remains
 open. Historical tags are not rewritten.
 
@@ -8,7 +8,7 @@ open. Historical tags are not rewritten.
 
 A verified stable release will use Maven coordinate
 `io.github.runlaideng:tokencore:3.0.0`. Source candidate versions use their
-explicit suffix (for example `3.0.0-rc.9`). All external dependencies use Maven
+explicit suffix (for example `3.0.0-rc.10`). All external dependencies use Maven
 Central; the Tokencore package is provided in a public GitHub Release
 Maven-layout ZIP, not a Central listing or a Maven endpoint.
 
@@ -29,9 +29,9 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.9'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.9'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.9'  // Java 11+
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.10'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.10'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.10'  // Java 11+
 }
 ```
 
@@ -49,7 +49,11 @@ Never mix these classes with the old build-service artifact on the same classpat
    and a Git archive of the corresponding GPLv3 source **including the build
    scripts**, appears in `SHA256SUMS`; `SOURCE_COMMIT` pins the source commit.
    All runtime dependencies are separately resolvable from Maven Central.
-   An offline test is not a security audit or production network acceptance.
+   Check runtime dependencies for public advisories. The legacy EOS Java
+   adapter continues to work with patched OkHttp 4.12.1; the unused, obsolete
+   HTTP transport for bitcoinj's BIP70 PaymentSession is excluded. BIP70 is
+   not a supported Tokencore API. An offline test or dependency database
+   scan does not replace a security audit or production network acceptance.
 3. After project acceptance, commit the stable X.Y.Z version to `master` and
    complete its CI and joint candidate test. Run the **Stable release** Actions
    workflow manually with that version, exact master SHA, expected jointly
@@ -58,6 +62,14 @@ Never mix these classes with the old build-service artifact on the same classpat
    after build and checksum validation. Tag conflicts and changed master fail
    closed; never replace an existing release or tag. Recheck the public release
    and download/check the published asset from an anonymous session.
+
+Release dependency review on 2026-12-22 queried OSV for the 81 unique public
+Maven coordinates in the three resolved runtime classpaths. No published
+IDs were returned for this candidate after fixing the previous
+[OkHttp advisory](https://github.com/advisories/GHSA-3cqm-mf7h-prrj).
+That check does not cover unreported issues, application configuration,
+test/CI dependencies, or vulnerability reachability. The EOS compatibility
+regression uses a mock response and does not reproduce the advisory.
 
 Release builds intentionally avoid signing real transactions, handling user
 keys, and deploying network infrastructure. Build compatibility minimum is a

@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.9'
+version = '3.0.0-rc.10'
 
 repositories {
     mavenCentral()
@@ -33,7 +33,13 @@ dependencies {
     // These types occur in public signatures and must be on a consumer's compile classpath.
     api platform('com.fasterxml.jackson:jackson-bom:2.21.10')
     api 'com.fasterxml.jackson.core:jackson-databind'
-    api 'org.bitcoinj:bitcoinj-core:0.14.7'
+    api('org.bitcoinj:bitcoinj-core:0.14.7') {
+        // Do not ship bitcoinj's obsolete HTTP transport for its out-of-scope BIP70 PaymentSession.
+        exclude group: 'com.squareup.okhttp', module: 'okhttp'
+    }
+    // EOS4J still compiles against OkHttp 3; 4.x preserves its public Java/Java 8 compatibility.
+    // Pin the patched maintenance version explicitly in runtime metadata (GHSA-3cqm-mf7h-prrj).
+    implementation 'com.squareup.okhttp3:okhttp:4.12.1'
 
     implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
     implementation 'co.nstant.in:cbor:0.9'

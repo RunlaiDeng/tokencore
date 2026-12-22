@@ -56,6 +56,12 @@ def main() -> None:
                 if variants.get(variant, {}).get("org.gradle.jvm.version") != jvm:
                     raise SystemExit(f"Unexpected JVM minimum for {artifact_id}")
             lock = lock_path.read_bytes().lower()
+            if artifact_id == "tokencore":
+                if b"com.squareup.okhttp:okhttp:" in lock:
+                    raise SystemExit("Obsolete OkHttp 2 transport in core dependencies")
+                matches = re.findall(rb"^com\.squareup\.okhttp3:okhttp:([0-9]+)\.([0-9]+)\.([0-9]+)=", lock, re.M)
+                if len(matches) != 1 or tuple(map(int, matches[0])) < (4, 9, 2):
+                    raise SystemExit("Tokencore must ship an OkHttp release patched for GHSA-3cqm-mf7h-prrj")
             if artifact_id == "tokencore-ton" and any(
                 blocked in lock for blocked in (b"net.java.dev.jna:", b"org.ton.ton4j:tonlib:",
                                                 b"org.ton.ton4j:adnl:", b"org.ton.ton4j:smartcontract:")
