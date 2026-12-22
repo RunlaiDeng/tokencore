@@ -30,12 +30,12 @@ or tests.
 
 | Family | Address / wallet | Transaction notes |
 |---|---|---|
-| Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy and EIP-1559 transactions; EIP-712 typed data is a separate signing operation |
+| Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
 | Bitcoin | Legacy Base58 and nested SegWit paths; mainnet and testnet parameters | Existing signer and input format are unchanged |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
-| Solana | Base58 addresses and encrypted 32-byte Ed25519 seeds | Offline single-payer native SOL transfer, legacy or v0 static accounts |
+| Solana | Base58 addresses and encrypted 32-byte Ed25519 seeds | Offline single-payer SOL and checked SPL/limited Token-2022 transfers, legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline single-signer bank `MsgSend` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
@@ -46,15 +46,15 @@ or tests.
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
-No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
-address lookup tables, or other transaction formats not listed above. Use
+No capability is implied for native SegWit, Taproot, PSBT, Solana
+address lookup tables, Token-2022 extension accounts, or other transaction formats not listed above. Use
 `ChainCapabilities.describe(chainType)` and the [coverage matrix](docs/chain-capabilities.md)
 instead of assuming that an address handler implies RPC, indexing, or full
 wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.6`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.7`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -63,7 +63,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.6 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.7 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -106,6 +106,24 @@ authorize transaction intent. The caller must independently review the
 prepared payload, amounts, fees, chain context and expiration. The older
 node-assisted signing methods keep their legacy return format; configure
 their RPC client explicitly for your intended network.
+
+### Token payments on EVM and Solana
+
+`Erc20Transfer.build(...)` builds the standard `transfer(address,uint256)`
+type-2 transaction with zero native value. Give the independently verified
+token contract and recipient, raw token amount, chain ID, nonce and fees.
+The signer checks the expected chain. Decimals, contract behavior, allowance
+and balances have to be confirmed elsewhere; signing the bytes does not
+mean the token transfer succeeded.
+
+`SolanaTokenTransfer` builds a `TransferChecked` instruction for **existing
+token accounts**, not bare recipient wallet addresses. Supply the fee
+payer/authority, source and destination token accounts, mint, mint decimals,
+amount in base units and recent blockhash, and choose the classic Token
+Program or limited **Token-2022** mode. The latter is only for transfers not
+requiring any extension data, extra account, or extra instruction. Neither
+mode automatically creates associated token accounts, selects a token
+program, supports multisig or sends anything.
 
 ### Filecoin and Solana offline transfers
 

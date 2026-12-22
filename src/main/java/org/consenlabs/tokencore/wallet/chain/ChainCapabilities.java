@@ -34,7 +34,7 @@ public final class ChainCapabilities {
         switch (family) {
             case EVM:
                 mark(result, Level.LOCAL_TESTED,
-                        Feature.ADDRESS, Feature.MNEMONIC_DERIVATION, Feature.NATIVE_TRANSFER, Feature.TYPED_DATA);
+                        Feature.ADDRESS, Feature.MNEMONIC_DERIVATION, Feature.NATIVE_TRANSFER, Feature.TOKEN_TRANSFER, Feature.TYPED_DATA);
                 if (ChainType.ETHEREUM.equalsIgnoreCase(chainType)) {
                     mark(result, Level.LOCAL_TESTED, Feature.ENCRYPTED_KEY_IMPORT);
                 }
@@ -57,7 +57,8 @@ public final class ChainCapabilities {
                         Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.MNEMONIC_DERIVATION, Feature.NATIVE_TRANSFER);
                 break;
             case SOLANA:
-                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.NATIVE_TRANSFER);
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.NATIVE_TRANSFER,
+                        Feature.TOKEN_TRANSFER);
                 break;
             case COSMOS:
             case XRP:

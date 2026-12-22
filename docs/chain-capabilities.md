@@ -8,12 +8,12 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 
 | Protocol family | Address / keys | Native transfer | Tokens and other messages | RPC and indexing |
 |---|---|---|---|---|
-| EVM, built-in Ethereum and explicit compatible networks | EVM address and BIP32/BIP44; key import tested on Ethereum | Legacy and EIP-1559, including access lists, offline | EIP-712; contract calldata accepted, no automatic token discovery or balance | Not implemented |
+| EVM, built-in Ethereum and explicit compatible networks | EVM address and BIP32/BIP44; key import tested on Ethereum | Legacy and EIP-1559, including access lists, offline | EIP-712 and ERC-20 transfer builder; no automatic token discovery or balance | Not implemented |
 | Bitcoin | Legacy Base58, nested SegWit, mnemonic, main/test parameters | Existing explicit UTXO signer, no fresh independent on-chain acceptance | No native SegWit, Taproot, PSBT or inscriptions | Not implemented |
 | Litecoin, Dogecoin, Dash, BCH, BSV and registered bitcoin-style adapters | Address and key derivation parameters; family fixtures, not per-network sign-off | Existing adapters; transaction/sighash rules require each network's own fixtures before certification | No automatic compatibility for forks or tokens | Not implemented |
 | TRON | Address and legacy key/HD paths | Prepared transaction signing offline; older TRX flow requires node preparation | Older TRC-10 and TRC-20 flow is node-assisted | No broadcasting or indexing API in this module |
 | Filecoin | Protocol-1 `f1/t1` addresses; encrypted key storage; existing HD path | Canonical version-0 method-0 transfer; independent CBOR, CID and RSV signature vectors | No BLS/delegated/actor contract builder | Not implemented |
-| Solana | Base58, 32-byte Ed25519 encrypted seed import | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | No mnemonic/HD, SPL Token/Token-2022, address lookup tables, durable nonce or multisig | Not implemented |
+| Solana | Base58, 32-byte Ed25519 encrypted seed import | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | Checked SPL and limited Token-2022 for existing accounts; no extra extension accounts, ATA creation, ALT, durable nonce or multisig | Not implemented |
 | Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | No IBC, Ethermint accounts, CosmWasm builder, or generic token flow | Not implemented |
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
 | Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
@@ -29,9 +29,9 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 1. Maintain one standards-based EVM signer. When onboarding a network, verify
    chain ID, supported transaction formats, fee rules, and RPC separately;
    don't ship an automatically trusted catalog.
-2. Complete Solana lifecycle in layers: mnemonic compatibility and token
-   instruction/account handling, then devnet build, fee/blockhash handling,
-   confirmation and failure recovery. A byte-for-byte native transfer matches
+2. Complete Solana lifecycle in layers: checked token transfers now support
+   existing accounts; mnemonic compatibility and token-account provisioning,
+   devnet fee/blockhash handling, confirmation and failure recovery are still open. A byte-for-byte native transfer matches
    the SDK, but is not evidence of funds arriving on devnet.
 3. Extend native families in separate candidates: Aptos and Sui native
    payments are present (distinct BCS, accounts and transaction formats);
