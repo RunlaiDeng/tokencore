@@ -1,0 +1,40 @@
+# Tokencore 3.0: scope and limits
+
+3.0 is a multi-protocol **offline SDK**, not a hosted wallet, custody system
+or a claim of feature equivalence with a consumer wallet. Use the
+[capability matrix](chain-capabilities.md) when deciding whether to enable
+a particular address, transaction type or network.
+
+- Java 8 remains supported in the core artifact. Install the separate Java
+  11+ TON and Cardano artifacts only if you use them.
+- Tested payment or signing paths cover EVM, Bitcoin, TRON, Filecoin, Solana,
+  Cosmos SDK, XRP Ledger, Aptos, Sui, TON V4R2, Stellar, NEAR, Cardano Conway
+  and a specifically pinned Polkadot Asset Hub runtime. EVM and Solana have
+  explicitly bounded token-transfer builders. Older EOS and bitcoin-style
+  adapters are retained as legacy compatibility surfaces, not re-certified
+  here per network.
+- Sui and NEAR have separate opt-in FIPS 204 ML-DSA-65 paths verified with
+  their SDKs. Their support does not replace other chains' signature schemes
+  or establish that a particular network has activated the feature.
+- Distribution uses a Maven-layout GitHub Release ZIP under the
+  io.github.runlaideng group, pinned Maven Central dependencies,
+  corresponding GPLv3 source, and checksums. No historical JitPack build is
+  required or altered. The EOS transport uses patched OkHttp 4.12.1. The
+  unused obsolete BIP70 HTTP transport was removed; BIP70 is not a
+  Tokencore API.
+
+## Deliberate limits
+
+Offline bytes, decoded intent and signature interoperability are tested;
+this is not a live settlement test, external security audit, or production
+readiness certification. Network IDs, account state, hashes, nonce or
+UTXOs, balance, fees, minimum output and confirmation policies remain the
+integrator's responsibility. Examples use deliberately public synthetic
+keys; never fund them.
+
+Stage these capabilities separately: Bitcoin Taproot/PSBT; Solana
+mnemonic/HD support, ATA creation and additional Token-2022 extensions;
+TON V5/Jetton; Cosmos IBC; additional non-EVM assets and account types;
+and RPC/scan and testnet settlement in applications that provide those
+functions. Polkadot runtime changes fail closed until an updated profile
+has been reviewed.

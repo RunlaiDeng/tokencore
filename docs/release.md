@@ -1,8 +1,8 @@
 # Releasing Tokencore without the historical build service
 
-The source branch currently builds **3.0.0-rc.10**. An Actions candidate is not
-a published stable version. Do not create `v3.0.0` while 3.0 acceptance remains
-open. Historical tags are not rewritten.
+This source tree builds **3.0.0**. An Actions artifact does not become a
+stable distribution until an approved GitHub Release is published. Do not
+create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
@@ -29,9 +29,9 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.10'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.10'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.10'  // Java 11+
+    implementation 'io.github.runlaideng:tokencore:3.0.0'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0'  // Java 11+
 }
 ```
 
