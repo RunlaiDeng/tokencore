@@ -35,8 +35,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
         with:
           validate-wrappers: true
+          # A restored dependency cache can mask an incomplete strict metadata manifest.
+          cache-disabled: ${{ matrix.java == '21' }}
+
+      - name: Build release bundle with an empty dependency cache
+        if: matrix.java == '21'
+        run: ./gradlew --no-daemon clean build releaseBundle
 
       - name: Build, test and generate Maven metadata
+        if: matrix.java == '25'
         run: ./gradlew --no-daemon clean build generatePomFileForMavenPublication
 
       - name: Verify Java 8 consumer runtime
@@ -52,7 +59,6 @@ jobs:
         shell: bash
         run: |
           version="$(sed -n "s/^version = '\([^']*\)'$/\1/p" build.gradle)"
-          ./gradlew --no-daemon releaseBundle
           python3 scripts/stage-release-assets.py --version "$version" --source-commit "$GITHUB_SHA"
           (cd build/release-assets && sha256sum --check SHA256SUMS)
 
