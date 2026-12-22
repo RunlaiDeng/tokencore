@@ -4,6 +4,7 @@ import org.bitcoinj.core.ECKey;
 import org.bitcoinj.core.Utils;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 
+import java.math.BigInteger;
 import java.util.Arrays;
 
 /** Standard Cosmos SDK 20-byte secp256k1 account addresses (not Ethermint addresses). */
@@ -36,7 +37,11 @@ public final class CosmosAddressCreator implements AddressCreator {
         if (key == null || key.length != 32) {
             throw new IllegalArgumentException("Cosmos secp256k1 key must contain 32 bytes");
         }
-        return fromPublicKey(ECKey.fromPrivate(key, true).getPubKey());
+        BigInteger scalar = new BigInteger(1, key);
+        if (scalar.signum() == 0 || scalar.compareTo(ECKey.CURVE.getN()) >= 0) {
+            throw new IllegalArgumentException("Invalid Cosmos secp256k1 signing-key scalar");
+        }
+        return fromPublicKey(ECKey.fromPrivate(scalar, true).getPubKey());
     }
 
     public String fromPublicKey(byte[] compressed) {

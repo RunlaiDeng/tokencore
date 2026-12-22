@@ -37,7 +37,7 @@ or tests.
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/limited Token-2022 and standalone idempotent ATA creation, legacy or static-key v0 |
-| Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline single-signer bank `MsgSend` with direct sign mode |
+| Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.14`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.15`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.14 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.15 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -215,6 +215,24 @@ positive lamports, a recent blockhash obtained from the intended cluster, and
 fee payer and returns a base64 transaction and base58 transaction signature.
 This does not fetch blockhashes, estimate fees, sign multiple payers, or send
 to a node.
+
+### Classic Cosmos IBC transfer (offline)
+
+`CosmosIbcTransfer` signs one [ICS-20 v1 transfer](https://github.com/lfdt-ibc/ibc-go/blob/main/proto/ibc/applications/transfer/v1/tx.proto)
+on a caller-reviewed `transfer/channel-N` route. Verify the source channel
+against its counterparty client, then supply the exact source and destination
+chain IDs and account prefixes. Destination chain identity is verified by that
+route review, not embedded in the signed message. Only standard 20-byte
+Cosmos account addresses are accepted.
+
+Use the source-chain account number, sequence, gas and fee. Supply the
+absolute packet expiry with `Timeout.atInstant(...)`, exact Unix nanoseconds,
+counterparty revision height, or both limits. This packet timeout is separate
+from the source transaction's optional timeout height. For a voucher, use
+the sending chain's verified `ibc/UPPERCASE_TRACE_HASH` denomination.
+The returned hash identifies the signed source-chain transaction, not an
+IBC packet acknowledgement or destination credit. No packet memo, routing,
+IBC v2, broadcast, relaying, refunds, or settlement verification.
 
 ### Cosmos SDK and XRP Ledger offline payments
 

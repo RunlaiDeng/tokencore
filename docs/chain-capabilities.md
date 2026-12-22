@@ -15,7 +15,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | TRON | Address and legacy key/HD paths | Prepared transaction signing offline; older TRX flow requires node preparation | Older TRC-10 and TRC-20 flow is node-assisted | No broadcasting or indexing API in this module |
 | Filecoin | Protocol-1 `f1/t1` addresses; encrypted key storage; existing HD path | Canonical version-0 method-0 transfer; independent CBOR, CID and RSV signature vectors | No BLS/delegated/actor contract builder | Not implemented |
 | Solana | Base58, English BIP-39 with explicit hardened path, verified 64-byte CLI export import, encrypted 32-byte seed storage | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | Checked SPL and limited Token-2022 for existing accounts; separate idempotent ATA creation and associated address resolution; no atomic provision + transfer, extra extension accounts, ALT, durable nonce or multisig | Not implemented |
-| Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | No IBC, Ethermint accounts, CosmWasm builder, or generic token flow | Not implemented |
+| Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend and classic ICS-20 MsgTransfer / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | One reviewed transfer/channel route, verified 20-byte account prefixes and explicit timeout; no IBC v2, routing, relaying, CosmWasm, Ethermint or settlement | Not implemented |
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
 | Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
 | Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
@@ -43,7 +43,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    evidence of funds arriving on devnet.
 3. Extend native families in separate candidates: Aptos and Sui native
    payments are present (distinct BCS, accounts and transaction formats);
-   Cosmos SDK bank transfers are present, IBC remains; XRP native payments
+   Cosmos SDK bank and reviewed classic IBC transfer signing are present;
+   relaying, refunds and end-to-end confirmations remain open. XRP native payments
    support tags, other capabilities remain. TON V4R2 native and V5R1 offline
    native/TEP-74 requests are in an optional Java 11 module; richer wallets,
    extension actions and settlement verification remain open. Stellar and NEAR native
