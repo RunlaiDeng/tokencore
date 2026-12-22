@@ -3,6 +3,7 @@ package org.consenlabs.tokencore.wallet;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.io.CharSource;
@@ -19,17 +20,19 @@ import org.consenlabs.tokencore.wallet.chain.ChainRegistry;
 import org.consenlabs.tokencore.wallet.keystore.*;
 import org.consenlabs.tokencore.wallet.model.*;
 import org.consenlabs.tokencore.wallet.validators.PrivateKeyValidator;
-import org.json.JSONObject;
 
 import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.LinkOption;
+import java.util.regex.Pattern;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class WalletManager {
+    private static final Pattern KEYSTORE_ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,127}");
     private static final ConcurrentHashMap<String, IMTKeystore> keystoreMap = new ConcurrentHashMap<>();
 
     private static final ObjectMapper WRITE_MAPPER = new ObjectMapper();
@@ -43,10 +46,6 @@ public class WalletManager {
     }
 
     public static KeystoreStorage storage;
-
-    static ObjectMapper getWriteMapper() {
-        return WRITE_MAPPER;
-    }
 
     static Wallet createWallet(IMTKeystore keystore) {
         File file = generateWalletFile(keystore.getId());
@@ -279,16 +278,34 @@ public class WalletManager {
 
 
     static File generateWalletFile(String walletID) {
+        if (!isWalletId(walletID)) {
+            throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+        }
         return new File(getDefaultKeyDirectory(), walletID + ".json");
     }
 
 
+    private static boolean isWalletId(String walletID) {
+        return walletID != null && KEYSTORE_ID.matcher(walletID).matches()
+                && !"identity".equalsIgnoreCase(walletID);
+    }
+
     static File getDefaultKeyDirectory() {
-        File directory = new File(storage.getKeystoreDir(), "wallets");
-        if (!directory.exists()) {
-            directory.mkdirs();
+        KeystoreStorage configured = storage;
+        File root = configured == null ? null : configured.getKeystoreDir();
+        if (root == null) {
+            throw new TokenException("Configure WalletManager.storage before loading a wallet");
         }
-        return directory;
+        File directory = new File(root, "wallets");
+        try {
+            java.nio.file.Files.createDirectories(directory.toPath());
+            if (!java.nio.file.Files.isDirectory(directory.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                throw new IOException("Keystore directory must be a real directory");
+            }
+            return directory;
+        } catch (IOException ex) {
+            throw new TokenException(Messages.WALLET_STORE_FAIL, ex);
+        }
     }
 
     static boolean cleanKeystoreDirectory() {
@@ -344,16 +361,16 @@ public class WalletManager {
         return new Wallet(keystore);
     }
 
-    private static void writeToFile(Keystore keyStore, File destination) {
+    static void writeToFile(Keystore keyStore, File destination) {
         try {
-            WRITE_MAPPER.writeValue(destination, keyStore);
+            KeystoreFiles.write(WRITE_MAPPER, keyStore, destination.toPath());
         } catch (IOException ex) {
             throw new TokenException(Messages.WALLET_STORE_FAIL, ex);
         }
     }
 
     private static boolean deleteDir(File dir) {
-        if (dir.isDirectory()) {
+        if (java.nio.file.Files.isDirectory(dir.toPath(), LinkOption.NOFOLLOW_LINKS)) {
             String[] children = dir.list();
             if (children != null) {
                 for (String child : children) {
@@ -433,17 +450,18 @@ public class WalletManager {
             return;
         }
         for (File file : files) {
-            if (!file.getName().startsWith("identity")) {
+            if (!file.getName().startsWith(".") && !file.getName().startsWith("identity")
+                    && java.nio.file.Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS)) {
                 try {
                     IMTKeystore keystore = null;
-                    CharSource charSource = Files.asCharSource(file, Charset.forName("UTF-8"));
+                    CharSource charSource = Files.asCharSource(file, StandardCharsets.UTF_8);
                     String jsonContent = charSource.read();
-                    JSONObject jsonObject = new JSONObject(jsonContent);
-                    int version = jsonObject.getInt("version");
+                    JsonNode json = READ_MAPPER.readTree(jsonContent);
+                    int version = json.path("version").asInt(-1);
                     if (version == 3) {
-                        if (jsonContent.contains("encMnemonic")) {
+                        if (json.has("encMnemonic")) {
                             keystore = unmarshalKeystore(jsonContent, V3MnemonicKeystore.class);
-                        } else if (jsonObject.has("imTokenMeta") && ChainType.EOS.equals(jsonObject.getJSONObject("imTokenMeta").getString("chainType"))) {
+                        } else if (ChainType.EOS.equals(json.path("imTokenMeta").path("chainType").asText())) {
                             keystore = unmarshalKeystore(jsonContent, LegacyEOSKeystore.class);
                         } else {
                             keystore = unmarshalKeystore(jsonContent, V3Keystore.class);
@@ -456,7 +474,7 @@ public class WalletManager {
                         keystore = unmarshalKeystore(jsonContent, EOSKeystore.class);
                     }
 
-                    if (keystore != null) {
+                    if (keystore != null && isWalletId(keystore.getId())) {
                         keystoreMap.put(keystore.getId(), keystore);
                     }
                 } catch (Exception ignored) {

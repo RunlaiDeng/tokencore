@@ -2,45 +2,51 @@ name: CI
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [master, main, 'upgrade/**']
   pull_request:
-    branches: [ master, main ]
+    branches: [master, main]
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build with Java ${{ matrix.java }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
-        java: [ '8', '11', '17' ]
+        java: ['21', '25']
 
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK ${{ matrix.java }}
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          java-version: ${{ matrix.java }}
-          distribution: 'temurin'
+          persist-credentials: false
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: |
+            8
+            ${{ matrix.java }}
+          distribution: temurin
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
+        with:
+          validate-wrappers: true
 
-      - name: Build
-        run: ./gradlew build
+      - name: Build, test and generate Maven metadata
+        run: ./gradlew --no-daemon clean build generatePomFileForMavenPublication
 
-      - name: Run tests
-        run: ./gradlew test
+      - name: Verify Java 8 consumer runtime
+        if: matrix.java == '21'
+        run: ./gradlew --no-daemon test --rerun-tasks -PtestJavaHome="$JAVA_HOME_8_X64"
 
-      - name: Upload test results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        uses: actions/upload-artifact@v4
         with:
           name: test-results-java-${{ matrix.java }}
-          path: build/reports/tests/test/
+          path: |
+            build/reports/tests/test/
+            build/test-results/test/
           retention-days: 7

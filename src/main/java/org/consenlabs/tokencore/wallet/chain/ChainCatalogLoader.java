@@ -8,6 +8,7 @@ import org.consenlabs.tokencore.wallet.network.CustomBitcoinStyleNetParams;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -37,10 +38,13 @@ public final class ChainCatalogLoader {
   }
 
   public static int registerAll(List<ChainCatalogEntry> entries) {
-    ChainRegistry reg = ChainRegistry.getInstance();
-    int n = 0;
+    if (entries == null) {
+      throw new TokenException("chain catalog must contain an array");
+    }
+    List<EvmChainRegistration> evm = new ArrayList<>();
+    List<UtxoChainRegistration> utxo = new ArrayList<>();
     for (ChainCatalogEntry e : entries) {
-      if (e.getChainType() == null || e.getFamily() == null) {
+      if (e == null || e.getChainType() == null || e.getFamily() == null) {
         throw new TokenException("chain catalog entry missing chainType or family");
       }
       String fam = e.getFamily().trim().toUpperCase(Locale.ROOT);
@@ -56,8 +60,7 @@ public final class ChainCatalogLoader {
             }
             evmPath = BIP44Util.defaultEvmAccountZeroPath(e.getSlip44());
           }
-          reg.registerEvm(new EvmChainRegistration(e.getChainType(), e.getChainId(), evmPath));
-          n++;
+          evm.add(new EvmChainRegistration(e.getChainType(), e.getChainId(), evmPath));
           break;
         case "UTXO":
         case "BITCOIN_STYLE":
@@ -79,8 +82,7 @@ public final class ChainCatalogLoader {
             }
             utxoPath = BIP44Util.defaultAccountZeroPath(e.getSlip44());
           }
-          reg.registerUtxo(new UtxoChainRegistration(e.getChainType(), net, utxoPath));
-          n++;
+          utxo.add(new UtxoChainRegistration(e.getChainType(), net, utxoPath));
           break;
         case "TRON":
         case "FILECOIN":
@@ -91,7 +93,8 @@ public final class ChainCatalogLoader {
           throw new TokenException("Unknown family in catalog: " + fam);
       }
     }
-    return n;
+    ChainRegistry.getInstance().registerBatch(evm, utxo);
+    return evm.size() + utxo.size();
   }
 
   private static void requireUtxoFields(ChainCatalogEntry e) {

@@ -44,13 +44,20 @@ public final class CustomBitcoinStyleNetParams extends AbstractBitcoinNetParams 
     this.spendableCoinbaseDepth = template.getSpendableCoinbaseDepth();
     this.checkpoints.clear();
 
-    this.addressHeader = addressHeader;
-    this.p2shHeader = p2shHeader;
-    this.dumpedPrivateKeyHeader = dumpedPrivateKeyHeader;
+    this.addressHeader = requireByteHeader("addressHeader", addressHeader);
+    this.p2shHeader = requireByteHeader("p2shHeader", p2shHeader);
+    this.dumpedPrivateKeyHeader = requireByteHeader("dumpedPrivateKeyHeader", dumpedPrivateKeyHeader);
     this.acceptableAddressCodes = new int[] {this.addressHeader, this.p2shHeader};
     this.bip32HeaderPub = bip32HeaderPub;
     this.bip32HeaderPriv = bip32HeaderPriv;
     this.id = this.netId;
+  }
+
+  private static int requireByteHeader(String name, int value) {
+    if (value < 0 || value > 255) {
+      throw new IllegalArgumentException(name + " must fit a single unsigned byte");
+    }
+    return value;
   }
 
   @Override

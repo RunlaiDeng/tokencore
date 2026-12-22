@@ -248,6 +248,9 @@ public class Identity {
     private static Identity tryLoadFromFile() {
         try {
             File file = new File(WalletManager.getDefaultKeyDirectory(), FILE_NAME);
+            if (!java.nio.file.Files.isRegularFile(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                return null;
+            }
             ObjectMapper mapper = new ObjectMapper()
                     .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                     .configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
@@ -259,12 +262,8 @@ public class Identity {
     }
 
     private void flush() {
-        try {
-            File file = new File(WalletManager.getDefaultKeyDirectory(), FILE_NAME);
-            WalletManager.getWriteMapper().writeValue(file, this.keystore);
-        } catch (IOException ex) {
-            throw new TokenException(Messages.WALLET_STORE_FAIL, ex);
-        }
+        File file = new File(WalletManager.getDefaultKeyDirectory(), FILE_NAME);
+        WalletManager.writeToFile(this.keystore, file);
     }
 
     private Wallet deriveBitcoinWallet(List<String> mnemonicCodes, String password, String segWit) {

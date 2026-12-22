@@ -74,4 +74,49 @@ class ChainRegistryTest {
   void ethereumBuiltin_chainId() {
     assertEquals(1L, ChainRegistry.getInstance().getEvmChainId(ChainType.ETHEREUM));
   }
+
+  @Test
+  void rejectsChangingABuiltInFamilyOrItsChainId() {
+    ChainRegistry registry = ChainRegistry.getInstance();
+    assertThrows(TokenException.class, () -> registry.registerEvm(
+        new EvmChainRegistration("BITCOIN", 112L, BIP44Util.ETHEREUM_PATH)));
+    assertThrows(TokenException.class, () -> registry.registerEvm(
+        new EvmChainRegistration("ETHEREUM", 112L, BIP44Util.ETHEREUM_PATH)));
+    assertEquals(ChainFamily.BITCOIN_STYLE_UTXO, registry.resolveFamily("BITCOIN"));
+    assertEquals(1L, registry.getEvmChainId("ETHEREUM"));
+  }
+
+  @Test
+  void leavesPreviousDefinitionOnConflictAndAllowsAnIdenticalRegistration() {
+    ChainRegistry registry = ChainRegistry.getInstance();
+    String name = "CONSISTENT_CONFIG";
+    EvmChainRegistration registration = new EvmChainRegistration(name, 112L, BIP44Util.ETHEREUM_PATH);
+    registry.registerEvm(registration);
+    assertDoesNotThrow(() -> registry.registerEvm(registration));
+    assertThrows(TokenException.class, () -> registry.registerEvm(
+        new EvmChainRegistration(name, 113L, BIP44Util.ETHEREUM_PATH)));
+    assertEquals(112L, registry.getEvmChainId(name));
+  }
+
+  @Test
+  void invalidCatalogDoesNotRegisterEarlierRows() {
+    assertThrows(TokenException.class, () -> ChainCatalogLoader.registerAllFromJson(
+        "[{\"chainType\":\"ATOMIC_CATALOG_ONE\",\"family\":\"EVM\",\"chainId\":112,\"slip44\":60},"
+        + "{\"chainType\":\"BITCOIN\",\"family\":\"EVM\",\"chainId\":112,\"slip44\":60}]"));
+    assertTrue(!ChainRegistry.getInstance().isSupportedChainType("ATOMIC_CATALOG_ONE"));
+  }
+
+  @Test
+  void normalizationIsIndependentOfLanguageAndRejectsBadPaths() {
+    java.util.Locale previous = java.util.Locale.getDefault();
+    try {
+      java.util.Locale.setDefault(new java.util.Locale("tr", "TR"));
+      ChainRegistry.getInstance().registerEvm(
+          new EvmChainRegistration("  test-id  ", 112L, BIP44Util.ETHEREUM_PATH));
+      assertEquals(112L, ChainRegistry.getInstance().getEvmChainId("TEST-ID"));
+    } finally {
+      java.util.Locale.setDefault(previous);
+    }
+    assertThrows(TokenException.class, () -> new EvmChainRegistration("INVALID_PATH", 112L, "m//-1'"));
+  }
 }

@@ -13,8 +13,8 @@ import org.tron.trident.abi.datatypes.Function;
 import org.tron.trident.abi.datatypes.generated.Uint256;
 import org.tron.trident.core.ApiWrapper;
 import org.tron.trident.core.exceptions.IllegalException;
-import org.tron.trident.crypto.SECP256K1;
-import org.tron.trident.crypto.tuwenitypes.Bytes32;
+import org.tron.trident.core.key.KeyPair;
+import com.google.protobuf.ByteString;
 import org.tron.trident.proto.Chain;
 import org.tron.trident.proto.Contract;
 import org.tron.trident.proto.Response;
@@ -22,8 +22,13 @@ import org.tron.trident.proto.Response;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Objects;
 
 
+/**
+ * Legacy node-assisted transaction creation and local signing. For an air-gapped signer use
+ * {@link #signPreparedTransaction(Chain.Transaction, byte[])} instead.
+ */
 public class TronTransaction implements TransactionSigner {
 
     private final static long DUST_THRESHOLD = 0;
@@ -88,7 +93,7 @@ public class TronTransaction implements TransactionSigner {
     @Override
     public TxSignResult signTransaction(String chainId, String password, Wallet wallet) {
         String hexPrivateKey = wallet.exportPrivateKey(password);
-        SECP256K1.KeyPair keyPair = SECP256K1.KeyPair.create(SECP256K1.PrivateKey.create(Bytes32.fromHexString(hexPrivateKey)));
+        KeyPair keyPair = new KeyPair(hexPrivateKey);
         try {
             ApiWrapper api = getClient();
             Response.TransactionExtention txnExt = api.transfer(from, to, amount);
@@ -102,7 +107,7 @@ public class TronTransaction implements TransactionSigner {
 
     public TxSignResult signTrc10Transaction(String chainId, String password, Wallet wallet) {
         String hexPrivateKey = wallet.exportPrivateKey(password);
-        SECP256K1.KeyPair keyPair = SECP256K1.KeyPair.create(SECP256K1.PrivateKey.create(Bytes32.fromHexString(hexPrivateKey)));
+        KeyPair keyPair = new KeyPair(hexPrivateKey);
         try {
             ApiWrapper api = getClient();
             Response.TransactionExtention txnExt = api.transferTrc10(from, to, tokenId, amount);
@@ -116,7 +121,7 @@ public class TronTransaction implements TransactionSigner {
 
     public TxSignResult signTrc20Transaction(String chainId, String password, Wallet wallet) {
         String hexPrivateKey = wallet.exportPrivateKey(password);
-        SECP256K1.KeyPair keyPair = SECP256K1.KeyPair.create(SECP256K1.PrivateKey.create(Bytes32.fromHexString(hexPrivateKey)));
+        KeyPair keyPair = new KeyPair(hexPrivateKey);
 
         Function trc20Transfer = new Function("transfer",
                 Arrays.asList(new Address(to),
@@ -141,6 +146,26 @@ public class TronTransaction implements TransactionSigner {
         return new TxSignResult(signedTxn.toString(), txid);
     }
 
+
+    /**
+     * Signs a reviewed, prepared single-contract transaction with the official SDK, without a
+     * node connection or a broadcast. The caller must verify the contract, amounts, fee and
+     * reference block against its approved intent before calling. Returns serialized protobuf
+     * hex and the hash of the raw transaction data, both without a 0x prefix.
+     */
+    public static TxSignResult signPreparedTransaction(Chain.Transaction unsigned, byte[] privateKey) {
+        Objects.requireNonNull(unsigned, "unsigned");
+        if (!unsigned.hasRawData() || unsigned.getRawData().getContractCount() != 1
+                || unsigned.getSignatureCount() != 0) {
+            throw new IllegalArgumentException("Expected an unsigned, single-contract TRON transaction");
+        }
+        if (privateKey == null || privateKey.length != 32) {
+            throw new IllegalArgumentException("TRON private key must be 32 bytes");
+        }
+        byte[] hash = ApiWrapper.calculateTransactionHash(unsigned);
+        KeyPair keyPair = new KeyPair(Hex.toHexString(privateKey));
+        byte[] signature = KeyPair.signTransaction(hash, keyPair);
+        Chain.Transaction signed = unsigned.toBuilder().addSignature(ByteString.copyFrom(signature)).build();
+        return new TxSignResult(Hex.toHexString(signed.toByteArray()), Hex.toHexString(hash));
+    }
 }
-
-

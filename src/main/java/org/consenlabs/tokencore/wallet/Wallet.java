@@ -1,7 +1,6 @@
 package org.consenlabs.tokencore.wallet;
 
-import cn.hutool.core.codec.Base64;
-import com.alibaba.fastjson.JSON;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.bitcoinj.crypto.ChildNumber;
 import org.bitcoinj.crypto.DeterministicKey;
@@ -11,9 +10,11 @@ import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.keystore.*;
 import org.consenlabs.tokencore.wallet.model.*;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 
@@ -86,20 +87,24 @@ public class Wallet {
     public String exportPrivateKey(String password) {
         if (keystore instanceof V3Keystore || keystore instanceof V3MnemonicKeystore) {
             byte[] decrypted = keystore.decryptCiphertext(password);
-            if (keystore.getMetadata().getSource().equals(Metadata.FROM_WIF)) {
-                return new String(decrypted);
-            } else if (keystore.getMetadata().getChainType().equals(ChainType.FILECOIN)) {
-                String base64Key = Base64.encode(decrypted);
-                HashMap<String, String> map = new HashMap<>();
-                map.put("Type", "secp256k1");
-                map.put("PrivateKey", base64Key);
-                String json = JSON.toJSONString(map);
-                return NumericUtil.bytesToHex(json.getBytes());
-            } else {
+            try {
+                if (Metadata.FROM_WIF.equals(keystore.getMetadata().getSource())) {
+                    return new String(decrypted, StandardCharsets.UTF_8);
+                }
+                if (ChainType.FILECOIN.equals(keystore.getMetadata().getChainType())) {
+                    LinkedHashMap<String, String> keyInfo = new LinkedHashMap<>();
+                    keyInfo.put("PrivateKey", Base64.getEncoder().encodeToString(decrypted));
+                    keyInfo.put("Type", "secp256k1");
+                    return NumericUtil.bytesToHex(EXPORT_MAPPER.writeValueAsBytes(keyInfo));
+                }
                 return NumericUtil.bytesToHex(decrypted);
+            } catch (JsonProcessingException ex) {
+                throw new TokenException(Messages.WALLET_INVALID, ex);
+            } finally {
+                Arrays.fill(decrypted, (byte) 0);
             }
         } else if (keystore instanceof HDMnemonicKeystore) {
-            String xprv = new String(decryptMainKey(password), Charset.forName("UTF-8"));
+            String xprv = new String(decryptMainKey(password), StandardCharsets.UTF_8);
             DeterministicKey xprvKey = DeterministicKey.deserializeB58(xprv, MetaUtil.getNetWork(keystore.getMetadata()));
             DeterministicKey accountKey = HDKeyDerivation.deriveChildKey(xprvKey, new ChildNumber(0, false));
             DeterministicKey externalChangeKey = HDKeyDerivation.deriveChildKey(accountKey, new ChildNumber(0, false));

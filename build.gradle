@@ -6,17 +6,25 @@ plugins {
 group = 'com.github.paipaipaipai'
 version = '1.3.0'
 
-sourceCompatibility = JavaVersion.VERSION_1_8
-targetCompatibility = JavaVersion.VERSION_1_8
-
-allprojects {
-    repositories {
-        mavenCentral()
-        maven { url 'https://jitpack.io' }
+repositories {
+    mavenCentral()
+    maven {
+        url = uri('https://jitpack.io')
+        content {
+            // These legacy adapters are the only dependencies resolved from JitPack.
+            includeGroup('com.github.paipaipaipai')
+            includeGroup('com.github.alphazero')
+        }
     }
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
     withSourcesJar()
     withJavadocJar()
 }
@@ -29,21 +37,25 @@ javadoc {
 
 dependencies {
     implementation 'io.github.qyvlik:io.eblock.eos-eos4j:1.0.1'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
-    implementation 'org.bitcoinj:bitcoinj-core:0.14.7'
-    implementation 'org.json:json:20230618'
+    // These types occur in public signatures and must be on a consumer's compile classpath.
+    api platform('com.fasterxml.jackson:jackson-bom:2.21.10')
+    api 'com.fasterxml.jackson.core:jackson-databind'
+    api 'org.bitcoinj:bitcoinj-core:0.14.7'
 
-    implementation 'com.github.paipaipaipai:FilecoinJ:0.1.1'
-    implementation 'com.google.protobuf:protobuf-java:3.24.3'
-    implementation 'com.github.lailaibtc:trident:0.0.3'
-    implementation 'com.google.guava:guava:32.1.2-jre'
-    implementation 'io.grpc:grpc-stub:1.58.0'
+    implementation('com.github.paipaipaipai:FilecoinJ:0.1.1') {
+        // Keep local address/serialization classes, not FilecoinJ's unused HTTP/Spring facade.
+        exclude group: 'com.alibaba', module: 'fastjson'
+        exclude group: 'cn.hutool', module: 'hutool-all'
+        exclude group: 'org.springframework.boot'
+        exclude group: 'org.projectlombok'
+    }
+    api 'io.github.tronprotocol:trident:1.0.1'
+    implementation 'com.google.guava:guava:33.8.0-jre'
 
-    implementation 'cn.hutool:hutool-core:5.8.22'
-    implementation 'com.alibaba:fastjson:1.2.83'
-    implementation 'org.apache.commons:commons-lang3:3.13.0'
+    implementation 'cn.hutool:hutool-core:5.8.48'
+    implementation 'org.apache.commons:commons-lang3:3.22.0'
 
-    testImplementation platform('org.junit:junit-bom:5.10.1')
+    testImplementation platform('org.junit:junit-bom:5.14.5')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.junit.jupiter:junit-jupiter-params'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -51,11 +63,15 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // Optional dedicated Java 8 runtime; Gradle itself still runs on a supported modern JDK.
+    if (providers.gradleProperty('testJavaHome').isPresent()) {
+        executable = file("${providers.gradleProperty('testJavaHome').get()}/bin/java").absolutePath
+    }
     testLogging {
         events 'passed', 'skipped', 'failed'
-        showExceptions true
-        showCauses true
-        showStackTraces true
+        showExceptions = true
+        showCauses = true
+        showStackTraces = true
     }
 }
 
@@ -66,10 +82,28 @@ publishing {
             groupId = project.group
             artifactId = rootProject.name
             version = project.version
+            versionMapping {
+                usage('java-api') { fromResolutionOf('runtimeClasspath') }
+                usage('java-runtime') { fromResolutionResult() }
+            }
         }
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    // The Gradle runtime uses a current JDK; keep the published library's Java 8 API/bytecode.
+    options.release = 8
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('quickStart', JavaExec) {
+    group = 'help'
+    description = 'Run the offline walkthrough using a public test key'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.consenlabs.tokencore.examples.OfflineQuickStart'
 }

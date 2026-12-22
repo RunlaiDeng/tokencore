@@ -1,6 +1,6 @@
 package org.consenlabs.tokencore.wallet.chain;
 
-import com.google.common.base.Preconditions;
+
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
 import java.util.Objects;
@@ -15,18 +15,12 @@ public final class EvmChainRegistration {
   private final String defaultMnemonicPath;
 
   public EvmChainRegistration(String chainType, long chainId, String defaultMnemonicPath) {
-    Preconditions.checkNotNull(chainType, "chainType");
-    Preconditions.checkNotNull(defaultMnemonicPath, "defaultMnemonicPath");
-    String normalized = chainType.trim().toUpperCase();
-    if (normalized.isEmpty()) {
-      throw new TokenException("chainType must not be empty");
-    }
+    this.chainType = ChainRegistry.normalize(chainType);
     if (chainId <= 0) {
       throw new TokenException("chainId must be positive");
     }
-    this.chainType = normalized;
     this.chainId = chainId;
-    this.defaultMnemonicPath = defaultMnemonicPath.trim();
+    this.defaultMnemonicPath = ChainRegistry.normalizeMnemonicPath(defaultMnemonicPath);
   }
 
   public String getChainType() {
