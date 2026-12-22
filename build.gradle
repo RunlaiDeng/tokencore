@@ -3,19 +3,11 @@ plugins {
     id 'maven-publish'
 }
 
-group = 'com.github.paipaipaipai'
-version = '1.3.0'
+group = 'io.github.runlaideng'
+version = '3.0.0'
 
 repositories {
     mavenCentral()
-    maven {
-        url = uri('https://jitpack.io')
-        content {
-            // These legacy adapters are the only dependencies resolved from JitPack.
-            includeGroup('com.github.paipaipaipai')
-            includeGroup('com.github.alphazero')
-        }
-    }
 }
 
 dependencyLocking {
@@ -32,6 +24,7 @@ java {
 javadoc {
     options.encoding = 'UTF-8'
     options.addStringOption('Xdoclint:none', '-quiet')
+    options.addBooleanOption('notimestamp', true)
     failOnError = false
 }
 
@@ -40,19 +33,25 @@ dependencies {
     // These types occur in public signatures and must be on a consumer's compile classpath.
     api platform('com.fasterxml.jackson:jackson-bom:2.21.10')
     api 'com.fasterxml.jackson.core:jackson-databind'
-    api 'org.bitcoinj:bitcoinj-core:0.14.7'
-
-    implementation('com.github.paipaipaipai:FilecoinJ:0.1.1') {
-        // Keep local address/serialization classes, not FilecoinJ's unused HTTP/Spring facade.
-        exclude group: 'com.alibaba', module: 'fastjson'
-        exclude group: 'cn.hutool', module: 'hutool-all'
-        exclude group: 'org.springframework.boot'
-        exclude group: 'org.projectlombok'
+    api('org.bitcoinj:bitcoinj-core:0.14.7') {
+        // Do not ship bitcoinj's obsolete HTTP transport for its out-of-scope BIP70 PaymentSession.
+        exclude group: 'com.squareup.okhttp', module: 'okhttp'
     }
+    // EOS4J still compiles against OkHttp 3; 4.x preserves its public Java/Java 8 compatibility.
+    // Pin the patched maintenance version explicitly in runtime metadata (GHSA-3cqm-mf7h-prrj).
+    implementation 'com.squareup.okhttp3:okhttp:4.12.1'
+
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+    implementation 'co.nstant.in:cbor:0.9'
+    implementation('network.lightsail:stellar-sdk:6.1.0') {
+        // Offline payment wrappers do not use Horizon/Soroban HTTP or TOML config.
+        exclude group: 'com.squareup.okhttp3'
+        exclude group: 'com.moandjiezana.toml'
+    }
+    implementation 'com.google.protobuf:protobuf-java:3.25.9'
     api 'io.github.tronprotocol:trident:1.0.1'
     implementation 'com.google.guava:guava:33.8.0-jre'
 
-    implementation 'cn.hutool:hutool-core:5.8.48'
     implementation 'org.apache.commons:commons-lang3:3.22.0'
 
     testImplementation platform('org.junit:junit-bom:5.14.5')
@@ -76,12 +75,34 @@ test {
 }
 
 publishing {
+    repositories {
+        maven {
+            name = 'releaseStaging'
+            url = layout.buildDirectory.dir('maven-repository')
+        }
+    }
     publications {
         maven(MavenPublication) {
             from components.java
             groupId = project.group
             artifactId = rootProject.name
             version = project.version
+            pom {
+                name = 'Tokencore'
+                description = 'Java multi-chain wallet address and offline transaction signing library'
+                url = 'https://github.com/RunlaiDeng/tokencore'
+                licenses {
+                    license {
+                        name = 'GNU General Public License, version 3'
+                        url = 'https://www.gnu.org/licenses/gpl-3.0.html'
+                        distribution = 'repo'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/RunlaiDeng/tokencore'
+                    connection = 'scm:git:https://github.com/RunlaiDeng/tokencore.git'
+                }
+            }
             versionMapping {
                 usage('java-api') { fromResolutionOf('runtimeClasspath') }
                 usage('java-runtime') { fromResolutionResult() }
@@ -106,4 +127,29 @@ tasks.register('quickStart', JavaExec) {
     description = 'Run the offline walkthrough using a public test key'
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'org.consenlabs.tokencore.examples.OfflineQuickStart'
+}
+
+tasks.named('jar') {
+    from('LICENSE') { into('META-INF') }
+}
+
+tasks.named('sourcesJar') {
+    from('LICENSE') { into('META-INF') }
+}
+
+tasks.register('releaseBundle', Zip) {
+    group = 'distribution'
+    description = 'Build a credential-free, Maven-layout archive for a stable GitHub release'
+    dependsOn tasks.named('check'), ':ton:check', tasks.named('publishMavenPublicationToReleaseStagingRepository'),
+            ':ton:publishMavenPublicationToReleaseStagingRepository',
+            ':cardano:check', ':cardano:publishMavenPublicationToReleaseStagingRepository'
+    archiveFileName = "tokencore-${project.version}-maven.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    String releasePath = "${project.group.toString().replace('.', '/')}/tokencore/${project.version}"
+    from(layout.buildDirectory.dir('maven-repository')) {
+        include "${releasePath}/**"
+        include "${project.group.toString().replace('.', '/')}/tokencore-ton/${project.version}/**"
+        include "${project.group.toString().replace('.', '/')}/tokencore-cardano/${project.version}/**"
+    }
+    from('LICENSE')
 }

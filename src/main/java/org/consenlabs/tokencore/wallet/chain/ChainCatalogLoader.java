@@ -87,6 +87,14 @@ public final class ChainCatalogLoader {
         case "TRON":
         case "FILECOIN":
         case "EOS":
+        case "SOLANA":
+        case "COSMOS":
+        case "XRP":
+        case "APTOS":
+        case "SUI":
+        case "STELLAR":
+        case "NEAR":
+        case "POLKADOT_ASSET_HUB":
           // Built-ins: catalog row is informational only
           break;
         default:

@@ -1,0 +1,58 @@
+# Chain capability matrix (3.0 candidate)
+
+This is an offline wallet core, not an equivalent of a consumer wallet or
+hosted wallet API. [OKX's wallet API matrix](https://web3.okx.com/ro/onchainos/dev-docs/wallet/supported-networks)
+is a useful comparison of families; it does not make listed networks supported
+here. `ChainCapabilities.describe(chainType)` reports local API coverage.
+Registering an EVM or UTXO chain does not validate that chain's operational rules.
+
+| Protocol family | Address / keys | Native transfer | Tokens and other messages | RPC and indexing |
+|---|---|---|---|---|
+| EVM, built-in Ethereum and explicit compatible networks | EVM address and BIP32/BIP44; key import tested on Ethereum | Legacy and EIP-1559, including access lists, offline | EIP-712 and ERC-20 transfer builder; no automatic token discovery or balance | Not implemented |
+| Bitcoin | Legacy Base58, nested SegWit, mnemonic, explicit native P2WPKH on Bitcoin main/test/regtest | Legacy signer retained; new BIP143 native P2WPKH requires reviewed UTXOs, independently tested | No P2WSH, Taproot, PSBT or inscriptions | Not implemented |
+| Litecoin, Dogecoin, Dash, BCH, BSV and registered bitcoin-style adapters | Address and key derivation parameters; family fixtures, not per-network sign-off | Existing adapters; transaction/sighash rules require each network's own fixtures before certification | No automatic compatibility for forks or tokens | Not implemented |
+| TRON | Address and legacy key/HD paths | Prepared transaction signing offline; older TRX flow requires node preparation | Older TRC-10 and TRC-20 flow is node-assisted | No broadcasting or indexing API in this module |
+| Filecoin | Protocol-1 `f1/t1` addresses; encrypted key storage; existing HD path | Canonical version-0 method-0 transfer; independent CBOR, CID and RSV signature vectors | No BLS/delegated/actor contract builder | Not implemented |
+| Solana | Base58, 32-byte Ed25519 encrypted seed import | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | Checked SPL and limited Token-2022 for existing accounts; no extra extension accounts, ATA creation, ALT, durable nonce or multisig | Not implemented |
+| Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | No IBC, Ethermint accounts, CosmWasm builder, or generic token flow | Not implemented |
+| XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
+| Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
+| Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
+| TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, Wallet V5, plugin, Jetton, or NFT builder | Not implemented |
+| Stellar | Ed25519 standard G-addresses; raw seed | Native XLM Payment with exact sequence, fee, expiry and optional memo ID; Stellar SDK XDR vector | No create account, muxed address, issued assets or Soroban | Not implemented |
+| NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
+| Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | No multi-assets, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
+| Polkadot Asset Hub | SS58 prefix 0 AccountId32; Ed25519 raw seed | Native DOT keep-alive V4, current pinned Asset Hub runtime + RFC78 metadata hash, real metadata SDK fixture | No sr25519, XCM, relay chain/other parachains, V5, tokens or other fee assets | Not implemented |
+| EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
+
+## 3.0 acceptance by protocol family
+
+1. Maintain one standards-based EVM signer. When onboarding a network, verify
+   chain ID, supported transaction formats, fee rules, and RPC separately;
+   don't ship an automatically trusted catalog.
+2. Complete Solana lifecycle in layers: checked token transfers now support
+   existing accounts; mnemonic compatibility and token-account provisioning,
+   devnet fee/blockhash handling, confirmation and failure recovery are still open. A byte-for-byte native transfer matches
+   the SDK, but is not evidence of funds arriving on devnet.
+3. Extend native families in separate candidates: Aptos and Sui native
+   payments are present (distinct BCS, accounts and transaction formats);
+   Cosmos SDK bank transfers are present, IBC remains; XRP native payments
+   support tags, other capabilities remain. TON native V4R2 payments are in
+   an independent Java 11 module; V5 and tokens remain. Stellar and NEAR native
+   payments are present. Cardano Conway supports explicit ADA-only UTXOs in a
+   Java 11 module. Polkadot Asset Hub now has a pinned native DOT V4 Ed25519
+   adapter; no relay chain, alternative signature or XCM support. For each,
+   use official or maintained audited libraries where possible, fixed vectors,
+   malformed-input rejection, and explicit prepared/online boundaries.
+4. Use a maintained standards implementation for each explicitly supported
+   post-quantum path. Sui and NEAR have independently checked opt-in FIPS 204
+   ML-DSA-65 signing. Sui uses its documented flag and address format; NEAR
+   uses NEP-645 and requires a provisioned named account and an authorized key.
+   Activation or live payments are not proven on any particular network. ML-KEM and SLH-DSA are not
+   included. Other chains' current signature algorithms are unchanged.
+
+Before advertising a network in a backend, independently verify its key type,
+account/recipient format, intent-to-wire mapping, tests for fees and failed
+transactions, and (where the backend claims it) non-production RPC scans,
+balances, broadcast and confirmation. Never automatically enable new
+custody chains or sign an unreviewed payload.

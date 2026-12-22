@@ -30,33 +30,49 @@ or tests.
 
 | Family | Address / wallet | Transaction notes |
 |---|---|---|
-| Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy and EIP-1559 transactions; EIP-712 typed data is a separate signing operation |
-| Bitcoin | Legacy Base58 and nested SegWit paths; mainnet and testnet parameters | Existing signer and input format are unchanged |
+| Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
+| Bitcoin | Legacy Base58, nested SegWit and explicit native P2WPKH | Legacy signing remains; new native P2WPKH uses explicit reviewed UTXOs and fee |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
-| Filecoin and EOS | Existing legacy adapters | Retained for compatibility; do not treat their presence as verified current-network transaction support |
+| Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
+| Solana | Base58 addresses and encrypted 32-byte Ed25519 seeds | Offline single-payer SOL and checked SPL/limited Token-2022 transfers, legacy or static-key v0 |
+| Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline single-signer bank `MsgSend` with direct sign mode |
+| XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
+| Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
+| Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
+| TON (optional Java 11 module) | Basechain Wallet V4R2 Ed25519 raw/friendly addresses | Offline native transfer from an already active V4R2 wallet with a positive seqno |
+| Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
+| NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
+| Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
+| Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive payment, bound to reviewed runtime 2007002 / tx version 15 |
+| EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
-No capability is implied for native SegWit, Taproot, PSBT, Solana, or other
-transaction formats not listed above. No production keys or network transactions
-are required by this repository's tests.
+No capability is implied for P2WSH, Taproot, PSBT, Solana
+address lookup tables, Token-2022 extension accounts, or other transaction formats not listed above. Use
+`ChainCapabilities.describe(chainType)` and the [coverage matrix](docs/chain-capabilities.md)
+instead of assuming that an address handler implies RPC, indexing, or full
+wallet support.
 
 ## Use the library
 
-The existing published JitPack dependency used by java-wallet is **unchanged**.
-The source checkout and the published tag are separate: candidate features
-must be built from the source revision that contains them.
+The 3.0 build uses `io.github.runlaideng:tokencore:3.0.0`; see
+[release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
+historical distribution is not used by this checkout. All transitive dependencies
+resolve from Maven Central. The library itself is not published to Maven Central.
 
-| Distribution | Gradle notation |
-|---|---|
-| Existing release | `com.github.galaxyscitech:tokencore:2.0.1` (JitPack) |
-| Build this checkout locally | `com.github.paipaipaipai:tokencore:1.3.0` (`./gradlew publishToMavenLocal`) |
+Build and test without any GitHub token:
 
-Use Maven Central plus JitPack for legacy dependencies. Put `mavenLocal()`
-first only in a dedicated integration build that intentionally consumes a
-locally built candidate. Do not resolve the historical release and a local
-candidate into the same runtime. Java-wallet can also opt into a Gradle
-composite build for explicit source testing without changing its default
-published dependency.
+```bash
+./gradlew clean build releaseBundle
+python3 scripts/stage-release-assets.py --version 3.0.0 --source-commit "$(git rev-parse HEAD)"
+(cd build/release-assets && sha256sum --check SHA256SUMS)
+```
+
+After verification, extract the Maven ZIP to a controlled local directory and
+configure that directory as a Maven repository restricted to
+`io.github.runlaideng:tokencore` and, if needed, `io.github.runlaideng:tokencore-ton` or
+`io.github.runlaideng:tokencore-cardano`. Do not put a different historical tokencore
+artifact on the same runtime classpath.
 
 ### Configure chains before loading wallets
 
@@ -92,6 +108,148 @@ prepared payload, amounts, fees, chain context and expiration. The older
 node-assisted signing methods keep their legacy return format; configure
 their RPC client explicitly for your intended network.
 
+### Native SegWit on Bitcoin
+
+`BitcoinNativeSegwitAddressCreator` handles v0 P2WPKH (`bc1q`, `tb1q`,
+or `bcrt1q`), distinct from the legacy P2SH-wrapped wallet format.
+`BitcoinNativeSegwitPayment` signs explicitly reviewed native P2WPKH UTXOs
+from one controlled key, with an explicit amount and fee. Change returns to
+the same address. Obtain the outpoint, scriptPubKey and amount for each UTXO
+from a trusted node or equivalent verified source. The library does not check
+the UTXO set, relay policy, fee market or confirmations. The result includes
+signed hex, txid and wtxid. P2WSH, Taproot, PSBT, RBF and other script types are
+not covered by this entry point.
+
+### Token payments on EVM and Solana
+
+`Erc20Transfer.build(...)` builds the standard `transfer(address,uint256)`
+type-2 transaction with zero native value. Give the independently verified
+token contract and recipient, raw token amount, chain ID, nonce and fees.
+The signer checks the expected chain. Decimals, contract behavior, allowance
+and balances have to be confirmed elsewhere; signing the bytes does not
+mean the token transfer succeeded.
+
+`SolanaTokenTransfer` builds a `TransferChecked` instruction for **existing
+token accounts**, not bare recipient wallet addresses. Supply the fee
+payer/authority, source and destination token accounts, mint, mint decimals,
+amount in base units and recent blockhash, and choose the classic Token
+Program or limited **Token-2022** mode. The latter is only for transfers not
+requiring any extension data, extra account, or extra instruction. Neither
+mode automatically creates associated token accounts, selects a token
+program, supports multisig or sends anything.
+
+### Filecoin and Solana offline transfers
+
+`FileTransaction` takes an explicit nonce, gas limit, fee cap and premium;
+validate those against your own node policy before signing. Supports native
+transfers between protocol-1 addresses on the same indicated network. For the
+legacy three-argument constructor, call `withGas(...)` to supply the missing
+fields; neither it nor the full constructor will guess fees or send anything.
+The returned hash is the legacy signing digest; obtain the unsigned CID with
+`unsignedMessageCid()`.
+
+For Solana, import an explicit 32-byte Ed25519 seed (not a mnemonic or whole
+keypair export). Construct `SolanaTransfer` with a fee payer, recipient,
+positive lamports, a recent blockhash obtained from the intended cluster, and
+`LEGACY` or `V0_STATIC_ACCOUNTS`. The signer checks that the seed belongs to the
+fee payer and returns a base64 transaction and base58 transaction signature.
+This does not fetch blockhashes, estimate fees, sign multiple payers, or send
+to a node.
+
+### Cosmos SDK and XRP Ledger offline payments
+
+`CosmosBankSend` builds a single-signer `cosmos.bank.v1beta1.MsgSend` for
+standard secp256k1 SDK accounts. Supply the network's HRP, exact consensus chain
+ID, account number, sequence, fees, and gas. The signer checks the chain ID and
+derived sender address. It returns base64 protobuf `TxRaw` and the SHA-256
+transaction ID. Ethermint accounts, IBC transfers and contract calls are out of
+scope for this entry point.
+
+`XrpPayment` takes classic addresses, positive XRP drops, explicit fee,
+sequence, a last-ledger upper bound, and an optional destination tag. It signs
+an ordinary XRPL Payment from a raw 32-byte Ed25519 signing seed, not the
+human-readable family seed. The sender must match the signing key. It returns
+a canonical hex transaction blob and its ID. It does not implement X-addresses,
+issued assets, sidechains requiring NetworkID, or multisig. Obtain and verify
+fees, sequence and ledger state independently on the intended network.
+
+### Aptos and Sui offline transfers
+
+`AptosTransfer` builds a native APT transfer for an unrotated Ed25519
+account. Supply the sender, recipient, amount in octas, sequence, gas options,
+expiration timestamp and network chain ID. The signer rejects a wrong chain
+ID or a signing key that does not derive the sender address. The output is
+hex-encoded signed BCS and the transaction hash. Rotated keys, token and
+contract builders, sponsorship and multisig are not implemented.
+
+`SuiTransfer` builds a native SUI transfer from an explicit gas coin. Supply
+the exact object ID, version and digest, amount in mist, gas price/budget and
+expiry epoch. It returns the transaction bytes and flag-prefixed signature in
+base64, and the transaction digest separately. Select `signEd25519`, or
+explicitly derive an ML-DSA-65 address with `SuiAddressCreator` and use
+`signMldsa65` with its own dedicated raw seed. The latter is Sui-specific; do
+not reuse an Ed25519 seed for ML-DSA. Confirm network support and the gas
+object and epoch with a separate trusted node client before signing. Neither
+path fetches chain state, sponsors or broadcasts a transaction. Sui and Aptos
+provide raw-key APIs here, not new mnemonic or keystore integration.
+
+### Native TON in the optional module
+
+The separate `io.github.runlaideng:tokencore-ton` artifact requires **Java
+11+**; the core jar does not depend on it. `TonV4R2Transfer` derives and signs
+for an already active basechain Wallet V4R2. Supply the network, the wallet
+ID, sender and recipient, amount in nanotons, positive seqno, explicit Unix
+expiry, and an intentional bounce setting. The result is a signed base64
+bag of cells and a normalized **message** hash, not an executed transaction
+ID. Confirm the wallet state and expiry with an independent trusted client.
+Raw addresses do not encode a network; never reuse a wallet ID and key
+across networks. Wallet deployment, Wallet V5, Jettons and RPC are not
+implemented in this module.
+
+### Stellar and NEAR offline payments
+
+`StellarPayment` builds a single classic native XLM payment between standard
+G-addresses; select the public network or testnet, the positive amount in
+stroops, exact sequence number for the new transaction, fee, an expiry in
+Unix seconds, and optional memo ID. The signed envelope and network-bound
+transaction hash match the Stellar SDK. It does not create a recipient
+account or build issued-asset, muxed-account or Soroban operations.
+
+`NearTransfer` builds one native NEAR V0 transfer for a named or native
+Ed25519 implicit account. Supply the exact authorized public key, nonce,
+recent block hash from the intended network and positive amount in yoctoNEAR.
+For a separately provisioned **named** account with an enabled
+[NEP-645](https://github.com/near/NEPs/blob/master/neps/nep-0645.md)
+ML-DSA-65 access key, opt into `signMldsa65` with a dedicated seed and the
+full public key, not its on-trie lookup hash. Confirm protocol activation and
+the account's authorized key independently. Neither key registration nor
+RPC, tokens, delegated actions, gas-key/nonced V1 transfers or broadcast is
+implemented. These checks verify bytes and signatures, not live settlement.
+
+### Native ADA in the optional Cardano module
+
+Use `io.github.runlaideng:tokencore-cardano` on **Java 11+**. The independent
+`CardanoAdaPayment` API derives a Shelley enterprise address from a normal
+32-byte Ed25519 key and builds a Conway native ADA payment with one witness.
+Supply independently checked ADA-only UTXOs from one payment credential, the
+reviewed recipient, amount and fee in lovelace, and expiry slot. Change returns
+to the sender. This does not select inputs, look up UTXOs or fee/minimum-output
+parameters, or broadcast. Mainnet and testnet address network IDs are checked;
+testnet address bytes do not distinguish Preview and Preprod. No extended HD,
+multi-asset, staking or Plutus transaction builders are included.
+
+### Native DOT on Polkadot Asset Hub
+
+`PolkadotAssetHubTransfer` builds `Balances.transfer_keep_alive` with a
+64-block mortal era, native DOT fees, and a single Ed25519 signature. The
+caller supplies a recent finalized checkpoint, nonce, raw amount in planck,
+tip and the independently confirmed runtime profile. The signer requires the
+pinned Asset Hub genesis, spec/runtime version and RFC78 metadata digest; it
+will not silently switch metadata checking off. See the [runtime profile](docs/polkadot-asset-hub-runtime.md)
+before use. Relay chains, other parachains, sr25519 signing, custom calls,
+alternative fee assets, XCM, account restoration and broadcasting are not
+implemented by this entry point.
+
 ### Local encrypted wallets
 
 Set `WalletManager.storage` to a dedicated, access-controlled directory, call
@@ -106,7 +264,8 @@ multiple processes, and never log mnemonics, passwords, or decrypted keys.
 
 ```bash
 ./gradlew clean build generatePomFileForMavenPublication
-./gradlew test --rerun-tasks -PtestJavaHome=/path/to/jdk8
+./gradlew :test --rerun-tasks -PtestJavaHome=/path/to/jdk8
+./gradlew :ton:test :cardano:test --rerun-tasks -PtestTonJavaHome=/path/to/jdk11 -PtestCardanoJavaHome=/path/to/jdk11
 ```
 
 The wrapper is checksum-pinned, dependencies are locked, and CI builds on

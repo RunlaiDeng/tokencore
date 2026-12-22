@@ -8,5 +8,13 @@ public enum ChainFamily {
   BITCOIN_STYLE_UTXO,
   TRON,
   FILECOIN,
-  EOS
+  EOS,
+  SOLANA,
+  COSMOS,
+  XRP,
+  APTOS,
+  STELLAR,
+  NEAR,
+  POLKADOT_ASSET_HUB,
+  SUI
 }

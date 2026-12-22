@@ -1,0 +1,135 @@
+name: Stable release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Source version already on master, e.g. 3.0.0'
+        required: true
+        type: string
+      expected_commit:
+        description: 'Full 40-character verified master SHA'
+        required: true
+        type: string
+      maven_sha256:
+        description: 'Expected SHA-256 of the jointly tested Maven ZIP (required to publish)'
+        required: false
+        type: string
+      publish:
+        description: 'Create the stable tag and public GitHub Release after checks'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REQUESTED_VERSION: ${{ inputs.version }}
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      EXPECTED_MAVEN_SHA256: ${{ inputs.maven_sha256 }}
+      PUBLISH: ${{ inputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pin and validate release input
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          test "$(git ls-remote --heads origin refs/heads/master | cut -f1)" = "$EXPECTED_COMMIT"
+          [[ "$REQUESTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          grep -Fx "version = '$REQUESTED_VERSION'" build.gradle
+          if [[ "$PUBLISH" == true ]]; then
+            [[ "$REQUESTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            [[ "$EXPECTED_MAVEN_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          fi
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
+        with:
+          validate-wrappers: true
+      - name: Build and verify release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon clean build releaseBundle
+          python3 scripts/stage-release-assets.py --version "$REQUESTED_VERSION" --source-commit "$EXPECTED_COMMIT"
+          cd build/release-assets
+          sha256sum --check SHA256SUMS
+          if [[ "$PUBLISH" == true ]]; then
+            printf '%s  %s\n' "$EXPECTED_MAVEN_SHA256" "tokencore-${REQUESTED_VERSION}-maven.zip" | sha256sum --check
+          fi
+      - name: Save verified artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-release-assets
+          path: build/release-assets/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: inputs.publish && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REQUESTED_VERSION: ${{ inputs.version }}
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      EXPECTED_MAVEN_SHA256: ${{ inputs.maven_sha256 }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-release-assets
+          path: assets
+      - name: Publish once, with no tag rewriting
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$REQUESTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_MAVEN_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          test "$(gh api "repos/$GH_REPO/commits/master" --jq .sha)" = "$EXPECTED_COMMIT"
+          cd assets
+          test "$(cat SOURCE_COMMIT)" = "$EXPECTED_COMMIT"
+          sha256sum --check SHA256SUMS
+          printf '%s  %s\n' "$EXPECTED_MAVEN_SHA256" "tokencore-${REQUESTED_VERSION}-maven.zip" | sha256sum --check
+          tag="v${REQUESTED_VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Refusing to replace an existing release" >&2
+            exit 1
+          fi
+          refs="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" \
+                --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")"
+          if [[ -z "$refs" ]]; then
+            gh api "repos/$GH_REPO/git/refs" --method POST -f "ref=refs/tags/$tag" -f "sha=$EXPECTED_COMMIT" >/dev/null
+          else
+            test "$refs" = "$EXPECTED_COMMIT"
+          fi
+          gh release create "$tag" --verify-tag --title "Tokencore $REQUESTED_VERSION" --generate-notes \
+            "tokencore-${REQUESTED_VERSION}-maven.zip" "tokencore-${REQUESTED_VERSION}.jar" \
+            "tokencore-${REQUESTED_VERSION}.pom" "tokencore-${REQUESTED_VERSION}.module" \
+            "tokencore-${REQUESTED_VERSION}-sources.jar" "tokencore-${REQUESTED_VERSION}-javadoc.jar" \
+            "tokencore-ton-${REQUESTED_VERSION}.jar" "tokencore-ton-${REQUESTED_VERSION}.pom" \
+            "tokencore-ton-${REQUESTED_VERSION}.module" "tokencore-ton-${REQUESTED_VERSION}-sources.jar" \
+            "tokencore-ton-${REQUESTED_VERSION}-javadoc.jar" \
+            "tokencore-cardano-${REQUESTED_VERSION}.jar" "tokencore-cardano-${REQUESTED_VERSION}.pom" \
+            "tokencore-cardano-${REQUESTED_VERSION}.module" "tokencore-cardano-${REQUESTED_VERSION}-sources.jar" \
+            "tokencore-cardano-${REQUESTED_VERSION}-javadoc.jar" "tokencore-${REQUESTED_VERSION}-source.tar.gz" \
+            SHA256SUMS SOURCE_COMMIT

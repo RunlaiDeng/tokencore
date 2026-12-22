@@ -18,6 +18,22 @@ public class AddressCreatorManager {
             return new EthereumAddressCreator();
         }else if (ChainType.FILECOIN.equals(type)) {
             return new FilecoinAddressCreator();
+        } else if (ChainType.COSMOS.equalsIgnoreCase(type)) {
+            return new CosmosAddressCreator("cosmos");
+        } else if (ChainType.APTOS.equalsIgnoreCase(type)) {
+            return new AptosAddressCreator();
+        } else if (ChainType.STELLAR.equalsIgnoreCase(type)) {
+            return new StellarAddressCreator();
+        } else if (ChainType.POLKADOT_ASSET_HUB.equalsIgnoreCase(type)) {
+            return new PolkadotSs58AddressCreator();
+        } else if (ChainType.NEAR.equalsIgnoreCase(type)) {
+            return new NearAddressCreator();
+        } else if (ChainType.SUI.equalsIgnoreCase(type)) {
+            return new SuiAddressCreator();
+        } else if (ChainType.XRP.equalsIgnoreCase(type)) {
+            return new XrpAddressCreator();
+        } else if (ChainType.SOLANA.equalsIgnoreCase(type)) {
+            return new SolanaAddressCreator();
         } else if (ChainType.TRON.equals(type)) {
             return new TronAddressCreator();
         } else if (ChainType.LITECOIN.equals(type)) {

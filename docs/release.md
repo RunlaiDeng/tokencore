@@ -1,0 +1,78 @@
+# Releasing Tokencore without the historical build service
+
+This source tree builds **3.0.0**. An Actions artifact does not become a
+stable distribution until an approved GitHub Release is published. Do not
+create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
+
+## Consumer
+
+A verified stable release will use Maven coordinate
+`io.github.runlaideng:tokencore:3.0.0`. Source candidate versions use their
+explicit suffix (for example `3.0.0-rc.10`). All external dependencies use Maven
+Central; the Tokencore package is provided in a public GitHub Release
+Maven-layout ZIP, not a Central listing or a Maven endpoint.
+
+For an approved artifact, verify the Maven ZIP against the expected SHA-256
+recorded in your dependency configuration, then extract it. Keep the
+repository scoped to this module so it does not shadow Maven Central modules:
+
+```groovy
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri('/path/to/verified-tokencore-maven-directory') } }
+        filter {
+            includeModule('io.github.runlaideng', 'tokencore')
+            includeModule('io.github.runlaideng', 'tokencore-ton')  // optional
+            includeModule('io.github.runlaideng', 'tokencore-cardano')  // optional
+        }
+    }
+    mavenCentral()
+}
+dependencies {
+    implementation 'io.github.runlaideng:tokencore:3.0.0'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0'  // Java 11+
+}
+```
+
+No PAT or paid account is required to download public stable Release assets.
+Never mix these classes with the old build-service artifact on the same classpath.
+
+## Maintainer gates
+
+1. Review and run regression suites on JDK 21/25, Java 8 for the core and
+   Java 11 for the optional TON and Cardano modules.
+   Run java-wallet against the exact candidate Maven ZIP and compare its hash.
+2. Build the staged artifact on the exact tracked source tree. The archive
+   contains a versioned JAR, POM, Gradle module, sources and Javadoc for each
+   artifact. Each asset,
+   and a Git archive of the corresponding GPLv3 source **including the build
+   scripts**, appears in `SHA256SUMS`; `SOURCE_COMMIT` pins the source commit.
+   All runtime dependencies are separately resolvable from Maven Central.
+   Check runtime dependencies for public advisories. The legacy EOS Java
+   adapter continues to work with patched OkHttp 4.12.1; the unused, obsolete
+   HTTP transport for bitcoinj's BIP70 PaymentSession is excluded. BIP70 is
+   not a supported Tokencore API. An offline test or dependency database
+   scan does not replace a security audit or production network acceptance.
+3. After project acceptance, commit the stable X.Y.Z version to `master` and
+   complete its CI and joint candidate test. Run the **Stable release** Actions
+   workflow manually with that version, exact master SHA, expected jointly
+   tested Maven ZIP SHA-256, and explicit `publish`. Without `publish` it only
+   stages verified assets. Upload occurs only in a separate contents-write job
+   after build and checksum validation. Tag conflicts and changed master fail
+   closed; never replace an existing release or tag. Recheck the public release
+   and download/check the published asset from an anonymous session.
+
+Release dependency review on 2026-12-22 queried OSV for the 81 unique public
+Maven coordinates in the three resolved runtime classpaths. No published
+IDs were returned for this candidate after fixing the previous
+[OkHttp advisory](https://github.com/advisories/GHSA-3cqm-mf7h-prrj).
+That check does not cover unreported issues, application configuration,
+test/CI dependencies, or vulnerability reachability. The EOS compatibility
+regression uses a mock response and does not reproduce the advisory.
+
+Release builds intentionally avoid signing real transactions, handling user
+keys, and deploying network infrastructure. Build compatibility minimum is a
+currently supported Gradle JDK, with JDK 21 recommended; Tokencore targets
+Java 8 while Tokencore TON and Tokencore Cardano target Java 11, with
+separate runtime tests.

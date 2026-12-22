@@ -7,8 +7,7 @@ its build on a supported modern JDK.
 - Gradle 9.9.4 with an [official distribution checksum](https://gradle.org/release-checksums/),
   repeatable archive output, a locked dependency graph, and SHA-pinned CI actions.
 - [Jackson 2.21 LTS](https://github.com/FasterXML/jackson/wiki/Jackson-Release-2.21)
-  and aligned components, modern Guava/Commons/JUnit, and a restricted JitPack
-  repository scope. The Filecoin local integration uses only the adapter pieces
+  and aligned components, modern Guava/Commons/JUnit, and a Maven Central-only dependency graph in the 3.0 candidate. The Filecoin local integration uses only the adapter pieces
   it needs; Fastjson 1, the older duplicate Hutool aggregate, and the unused
   Spring Boot autoconfiguration dependencies are not carried in the library graph.
 - [The official TRON SDK](https://github.com/tronprotocol/trident) replaces the
@@ -35,8 +34,8 @@ automatically. Use a local composite test or a dedicated prerelease only after
 checking the selected commit and its graph. Upgrade reproducibility and offline
 vectors are not evidence of production custody safety.
 
-The bitcoinj 0.14.7 type signatures and the Filecoin/EOS legacy signer adapters
-are intentionally retained. A bitcoinj major bump needs a separate migration of
+The bitcoinj 0.14.7 type signatures and the EOS legacy signer adapter
+are intentionally retained. The Filecoin implementation in the 3.0 candidate uses Maven Central libraries and independent protocol-1 transfer vectors. A bitcoinj major bump needs a separate migration of
 the key/network types and independent golden tests for Bitcoin, derived chains,
 format compatibility and historical wallets; changing a version number alone
 is not sufficient. Other remaining work includes validating live testnet RPC
