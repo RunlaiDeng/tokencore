@@ -6,7 +6,7 @@ or a claim of feature equivalence with a consumer wallet. Use the
 a particular address, transaction type or network.
 
 - Java 8 remains supported in the core artifact. Install the separate Java
-  11+ TON and Cardano artifacts only if you use them.
+  11+ TON, Cardano and Bitcoin artifacts only if you use them.
 - Tested payment or signing paths cover EVM, Bitcoin, TRON, Filecoin, Solana,
   Cosmos SDK, XRP Ledger, Aptos, Sui, TON V4R2, Stellar, NEAR, Cardano Conway
   and a specifically pinned Polkadot Asset Hub runtime. EVM and Solana have
@@ -39,7 +39,12 @@ There is an offline standalone builder for idempotent SPL/Token-2022 ATA
 creation. It does not verify cluster state or combine provisioning with a
 checked transfer.
 
-Stage these capabilities separately: Bitcoin Taproot/PSBT; Solana
+The optional Java 11+ Bitcoin module implements single-input BIP86 key-path
+PSBTv0 signing with an independently reviewed transaction and prevout. It
+does not enable Taproot by default or implement PSBTv2 or script paths.
+
+Stage these capabilities separately: broader Bitcoin PSBT and Taproot
+support; Solana
 atomic provision + transfer and additional Token-2022 extensions;
 TON V5/Jetton; Cosmos IBC; additional non-EVM assets and account types;
 and RPC/scan and testnet settlement in applications that provide those

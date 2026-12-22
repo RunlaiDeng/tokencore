@@ -1,0 +1,14 @@
+ext.offlineModuleArtifact = 'tokencore-bitcoin'
+ext.offlineModuleTitle = 'Tokencore Bitcoin'
+ext.offlineModuleDescription = 'Optional offline BIP86/PSBTv0 signing with Bitcoin Core libsecp256k1 JNI'
+ext.offlineModuleTestHome = 'testBitcoinJavaHome'
+apply from: rootProject.file('gradle/offline-chain-module.gradle')
+
+dependencies {
+    // Deliberately not a dependency of the existing Tokencore core JAR.
+    implementation 'fr.acinq.bitcoin:bitcoin-kmp-jvm:0.34.2'
+    runtimeOnly 'fr.acinq.secp256k1:secp256k1-kmp-jni-jvm:0.26.0'
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

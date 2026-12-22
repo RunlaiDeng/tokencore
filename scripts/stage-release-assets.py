@@ -28,7 +28,8 @@ def main() -> None:
                  b"com.github.alphazero", b"com.github.lailaibtc")
     modules = {"tokencore": root / "gradle.lockfile",
                "tokencore-ton": root / "ton" / "gradle.lockfile",
-               "tokencore-cardano": root / "cardano" / "gradle.lockfile"}
+               "tokencore-cardano": root / "cardano" / "gradle.lockfile",
+               "tokencore-bitcoin": root / "bitcoin" / "gradle.lockfile"}
     with zipfile.ZipFile(zip_path) as archive:
         entries = archive.namelist()
         names = set(entries)
@@ -72,7 +73,8 @@ def main() -> None:
             ):
                 raise SystemExit("Unexpected node dependency in offline Cardano module")
             if artifact_id == "tokencore" and any(
-                blocked in lock for blocked in (b"org.ton.ton4j:", b"com.bloxbean.cardano:")
+                blocked in lock for blocked in (b"org.ton.ton4j:", b"com.bloxbean.cardano:", b"fr.acinq.bitcoin:",
+                                                b"fr.acinq.secp256k1:")
             ):
                 raise SystemExit("Optional chain dependencies should not affect the core artifact")
             if any(needle in payload for payload in (lock, data[".pom"].lower(), data[".module"].lower())
