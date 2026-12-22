@@ -114,14 +114,14 @@ public final class TonV4R2Transfer {
         return StateInit.builder().code(TonWalletCode.v4r2()).data(data).build().getAddress();
     }
 
-    private static Ed25519PrivateKeyParameters privateKey(byte[] seed) {
+    static Ed25519PrivateKeyParameters privateKey(byte[] seed) {
         if (seed == null || seed.length != 32) {
             throw new IllegalArgumentException("Expected a raw 32-byte Ed25519 seed");
         }
         return new Ed25519PrivateKeyParameters(seed, 0);
     }
 
-    private static Address parseAddress(String value, Network network, Boolean expectedBounce) {
+    static Address parseAddress(String value, Network network, Boolean expectedBounce) {
         if (value == null || value.length() > 66) {
             throw new IllegalArgumentException("Expected a TON basechain address");
         }
@@ -151,7 +151,7 @@ public final class TonV4R2Transfer {
         return address;
     }
 
-    private static long uint32(long value, String name, boolean allowZero) {
+    static long uint32(long value, String name, boolean allowZero) {
         if (value < (allowZero ? 0 : 1) || value > UINT32_MAX) {
             throw new IllegalArgumentException("Invalid TON " + name);
         }

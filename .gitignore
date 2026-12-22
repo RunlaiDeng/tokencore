@@ -31,3 +31,6 @@ bin/
 
 # Release tooling cache
 __pycache__/
+
+# Optional TON sandbox tooling
+/ton/interop/node_modules/

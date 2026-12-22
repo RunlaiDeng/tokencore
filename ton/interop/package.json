@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "@ton/core": "0.63.1",
+    "@ton/crypto": "4.0.2",
+    "@ton/sandbox": "0.45.0"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node verify-v5r1.mjs"
+  }
+}

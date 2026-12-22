@@ -41,7 +41,7 @@ or tests.
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
-| TON (optional Java 11 module) | Basechain Wallet V4R2 Ed25519 raw/friendly addresses | Offline native transfer from an already active V4R2 wallet with a positive seqno |
+| TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.13`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.14`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.13 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.14 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -122,6 +122,29 @@ from a trusted node or equivalent verified source. The library does not check
 the UTXO set, relay policy, fee market or confirmations. The result includes
 signed hex, txid and wtxid. P2WSH, Taproot, PSBT, RBF and other script types are
 not covered by this entry point.
+
+### TON Wallet V5R1 and Jettons (optional)
+
+The Java 11 `tokencore-ton` module keeps Wallet V4R2 and adds
+`TonV5R1Transfer` for active, workchain-0 wallets using the client wallet ID
+scheme. Choose mainnet/testnet and the original subwallet number explicitly;
+they affect the wallet's address. The signer requires the matching public
+address, a positive, independently confirmed `seqno`, and an absolute
+expiry. It derives and checks the address before signing.
+
+`TonV5R1Transfer.nativePayment(...)` prepares one native message.
+`TonV5R1Transfer.jettonPayment(...)` prepares one
+[TEP-74 transfer request](https://github.com/ton-blockchain/TEPs/blob/master/text/0074-jettons-standard.md);
+verify the sender's jetton wallet using the token master's
+`get_wallet_address` and that wallet's `get_wallet_data`. Pass the correct
+master, owner, jetton amount in base units, explicit attached and forwarded
+TON, and a query ID. A `ReviewedJettonWallet` records this caller review,
+not a proof. The SDK doesn't check balances, fees, or whether a jetton is
+the token the caller intended. External-message hash and signed BOC do not
+mean on-chain acceptance or token receipt. No gasless flow or extensions.
+The official SDK wire fixtures are tested in Java. Optionally reproduce the
+wallet-side execution in the in-memory TVM with
+`(cd ton/interop && npm ci --ignore-scripts && npm test)` (no node or real tokens).
 
 ### Reviewed Bitcoin Taproot spends (optional)
 

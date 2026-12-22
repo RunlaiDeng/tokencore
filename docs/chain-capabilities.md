@@ -19,7 +19,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
 | Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
 | Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
-| TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, Wallet V5, plugin, Jetton, or NFT builder | Not implemented |
+| TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, plugins, Jetton, or NFT builder | Not implemented |
+| TON Wallet V5R1, same optional module | Basechain Ed25519, explicitly distinct main/test client wallet IDs | Single signed native external message for a deployed wallet, verified with official SDK BOC and hash fixtures | Standard TEP-74 transfer request for an independently reviewed sender jetton wallet; no gasless, extensions, batches, deployment, or token discovery | Not implemented |
 | Stellar | Ed25519 standard G-addresses; raw seed | Native XLM Payment with exact sequence, fee, expiry and optional memo ID; Stellar SDK XDR vector | No create account, muxed address, issued assets or Soroban | Not implemented |
 | NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
 | Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | No multi-assets, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
@@ -43,8 +44,9 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 3. Extend native families in separate candidates: Aptos and Sui native
    payments are present (distinct BCS, accounts and transaction formats);
    Cosmos SDK bank transfers are present, IBC remains; XRP native payments
-   support tags, other capabilities remain. TON native V4R2 payments are in
-   an independent Java 11 module; V5 and tokens remain. Stellar and NEAR native
+   support tags, other capabilities remain. TON V4R2 native and V5R1 offline
+   native/TEP-74 requests are in an optional Java 11 module; richer wallets,
+   extension actions and settlement verification remain open. Stellar and NEAR native
    payments are present. Cardano Conway supports explicit ADA-only UTXOs in a
    Java 11 module. Polkadot Asset Hub now has a pinned native DOT V4 Ed25519
    adapter; no relay chain, alternative signature or XCM support. For each,

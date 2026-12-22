@@ -43,10 +43,14 @@ The optional Java 11+ Bitcoin module implements single-input BIP86 key-path
 PSBTv0 signing with an independently reviewed transaction and prevout. It
 does not enable Taproot by default or implement PSBTv2 or script paths.
 
+TON Wallet V5R1 supports offline native and standard TEP-74 transfer
+requests with the reviewed token wallet, explicit gas and no broadcast.
+Signed-message fixtures do not establish live settlement.
+
 Stage these capabilities separately: broader Bitcoin PSBT and Taproot
-support; Solana
-atomic provision + transfer and additional Token-2022 extensions;
-TON V5/Jetton; Cosmos IBC; additional non-EVM assets and account types;
+support; Solana atomic provision + transfer and additional Token-2022
+extensions; TON extensions, sponsored flows and NFT support; Cosmos IBC;
+additional non-EVM assets and account types;
 and RPC/scan and testnet settlement in applications that provide those
 functions. Polkadot runtime changes fail closed until an updated profile
 has been reviewed.
