@@ -1,0 +1,53 @@
+{
+  "vectors": [
+    {
+      "label": "EIP-712 official Ether Mail",
+      "wire": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"Person\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"wallet\",\"type\":\"address\"}],\"Mail\":[{\"name\":\"from\",\"type\":\"Person\"},{\"name\":\"to\",\"type\":\"Person\"},{\"name\":\"contents\",\"type\":\"string\"}]},\"primaryType\":\"Mail\",\"domain\":{\"name\":\"Ether Mail\",\"version\":\"1\",\"chainId\":1,\"verifyingContract\":\"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\"},\"message\":{\"from\":{\"name\":\"Cow\",\"wallet\":\"0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826\"},\"to\":{\"name\":\"Bob\",\"wallet\":\"0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB\"},\"contents\":\"Hello, Bob!\"}}",
+      "digest": "0xbe609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2",
+      "signature": "0x5318aee9942b84885761bb20e768372b76e7ee454fc4d39b59ce07338d15a06c5e585a2f4882ec3228a9303244798b47a9102e4be72f48159d890c73e4511d791b",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    },
+    {
+      "label": "legacy scalar text",
+      "wire": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"}],\"Message\":[{\"name\":\"text\",\"type\":\"string\"}]},\"primaryType\":\"Message\",\"domain\":{\"name\":\"TestDomain\"},\"message\":{\"text\":\"hello\"}}",
+      "digest": "0x525f8651c26f5578a7f57c1176add1cb25dbdd3b7a628115e584d93c59308e0c",
+      "signature": "0x45bb7e1e051afcd8efb058f8d4fe447259ab56cc7bbb9f973d46b1568b523e251b79e8a804331da4a4aed6b1971d3bf65cd448ba0ad4d71db87f26b7c0b2da601c",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    },
+    {
+      "label": "small exact numeric and Unicode",
+      "wire": "{\"types\":{\"EIP712Domain\":[],\"Message\":[{\"name\":\"label\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"uint8\"},{\"name\":\"balance\",\"type\":\"int8\"},{\"name\":\"ok\",\"type\":\"bool\"}]},\"primaryType\":\"Message\",\"domain\":{},\"message\":{\"label\":\"星际 🚀\",\"amount\":255,\"balance\":-128,\"ok\":true}}",
+      "digest": "0x553202b452bcc628cbb5cd2ed0490a228632a1e1ce2d9e094ff72271c5c6c6d1",
+      "signature": "0x4deabaecb06923304012e1230797dc727f621d5058c27c7c74008fb40d35e3f5642960661e54d0fb341f29032029ac5ce8c7cb55a4406dcc88e70ef16abb4de21b",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    },
+    {
+      "label": "unsigned and signed maximum-width raw integers",
+      "wire": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"Bounds\":[{\"name\":\"unsigned\",\"type\":\"uint256\"},{\"name\":\"minimum\",\"type\":\"int256\"},{\"name\":\"maximum\",\"type\":\"int256\"},{\"name\":\"wide\",\"type\":\"uint72\"},{\"name\":\"negative\",\"type\":\"int72\"}]},\"primaryType\":\"Bounds\",\"domain\":{\"name\":\"Ether Mail\",\"version\":\"1\",\"chainId\":1569275433846670190958947355801916604025588861116008628224,\"verifyingContract\":\"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\"},\"message\":{\"unsigned\":115792089237316195423570985008687907853269984665640564039457584007913129639935,\"minimum\":-57896044618658097711785492504343953926634992332820282019728792003956564819968,\"maximum\":57896044618658097711785492504343953926634992332820282019728792003956564819967,\"wide\":1180591620717411303424,\"negative\":-1180591620717411303423}}",
+      "digest": "0x47058be19a9129fb34851e04cfaf90f4c94d718fec74f08cb1e4807ef0127a13",
+      "signature": "0x60cdc6d87af37f501f9a1844474100d793b9129f59c2779a07156a1cc6f039fa2ab8eed3f6df6fcf6220524274f0b39b72bb2edfc43bc338e831bd28e44b33d51c",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    },
+    {
+      "label": "prefixed hexadecimal integers and all fixed-byte alignment",
+      "wire": "{\"types\":{\"EIP712Domain\":[],\"Hex\":[{\"name\":\"magnitude\",\"type\":\"uint256\"},{\"name\":\"positive\",\"type\":\"int248\"},{\"name\":\"id\",\"type\":\"bytes32\"},{\"name\":\"marker\",\"type\":\"bytes1\"},{\"name\":\"owner\",\"type\":\"address\"},{\"name\":\"contents\",\"type\":\"bytes\"}]},\"primaryType\":\"Hex\",\"domain\":{},\"message\":{\"magnitude\":\"0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\",\"positive\":\"0x000ff\",\"id\":\"0x1212121212121212121212121212121212121212121212121212121212121212\",\"marker\":\"0xf1\",\"owner\":\"0x0000000000000000000000000000000000001234\",\"contents\":\"0x\"}}",
+      "digest": "0x58c708ac06858f768b0df627773a31a7fe2875626583e58d032ec109f951bcdf",
+      "signature": "0x0a53e4c08e4bdeaaf8aa0304a24ea69df2968d1e8fc0550a058e3f743a06464d074b6b0314ee5d38fac07b8cdc0e6155a39c007465b6ecaec72995e4a900c36a1c",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    },
+    {
+      "label": "struct arrays with nested fixed and dynamic dimensions",
+      "wire": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"ZPlan\":[{\"name\":\"steps\",\"type\":\"Step[2][]\"},{\"name\":\"checkpoints\",\"type\":\"int16[][2]\"},{\"name\":\"digests\",\"type\":\"bytes3[]\"},{\"name\":\"owners\",\"type\":\"address[2]\"},{\"name\":\"empty\",\"type\":\"Item[]\"}],\"Step\":[{\"name\":\"cost\",\"type\":\"uint256\"},{\"name\":\"item\",\"type\":\"Item\"},{\"name\":\"flags\",\"type\":\"bool[2]\"}],\"Item\":[{\"name\":\"counter\",\"type\":\"int256\"},{\"name\":\"payload\",\"type\":\"bytes\"}]},\"primaryType\":\"ZPlan\",\"domain\":{\"name\":\"Ether Mail\",\"version\":\"1\",\"chainId\":1,\"verifyingContract\":\"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\"},\"message\":{\"steps\":[[{\"cost\":18446744073709551617,\"item\":{\"counter\":-9007199254740993,\"payload\":\"0x00ff\"},\"flags\":[true,false]},{\"cost\":17,\"item\":{\"counter\":57896044618658097711785492504343953926634992332820282019728792003956564819967,\"payload\":\"0x1234\"},\"flags\":[false,true]}],[{\"cost\":57896044618658097711785492504343953926634992332820282019728792003956564819968,\"item\":{\"counter\":-57896044618658097711785492504343953926634992332820282019728792003956564819968,\"payload\":\"0x\"},\"flags\":[false,false]},{\"cost\":0,\"item\":{\"counter\":0,\"payload\":\"0xff\"},\"flags\":[true,true]}]],\"checkpoints\":[[-32768,32767],[]],\"digests\":[\"0x000102\",\"0x030405\"],\"owners\":[\"0x0000000000000000000000000000000000001234\",\"0x0000000000000000000000000000000000001234\"],\"empty\":[]}}",
+      "digest": "0xcba52f4382040a2958a9942e8347ee452887d08f676ccd641656baf0216cd30c",
+      "signature": "0x5d3d37e5d48df17e05207e66362a119693b1fca35efbb7002d05241b0b3d9ca4305f516a9dcbc9b868501444bbe71ed9f644c74f490bb7b54c98a11093e4c3321b",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    },
+    {
+      "label": "same struct arrays with lossless decimal strings",
+      "wire": "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"},{\"name\":\"chainId\",\"type\":\"uint256\"},{\"name\":\"verifyingContract\",\"type\":\"address\"}],\"ZPlan\":[{\"name\":\"steps\",\"type\":\"Step[2][]\"},{\"name\":\"checkpoints\",\"type\":\"int16[][2]\"},{\"name\":\"digests\",\"type\":\"bytes3[]\"},{\"name\":\"owners\",\"type\":\"address[2]\"},{\"name\":\"empty\",\"type\":\"Item[]\"}],\"Step\":[{\"name\":\"cost\",\"type\":\"uint256\"},{\"name\":\"item\",\"type\":\"Item\"},{\"name\":\"flags\",\"type\":\"bool[2]\"}],\"Item\":[{\"name\":\"counter\",\"type\":\"int256\"},{\"name\":\"payload\",\"type\":\"bytes\"}]},\"primaryType\":\"ZPlan\",\"domain\":{\"name\":\"Ether Mail\",\"version\":\"1\",\"chainId\":\"1\",\"verifyingContract\":\"0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC\"},\"message\":{\"steps\":[[{\"cost\":\"18446744073709551617\",\"item\":{\"counter\":\"-9007199254740993\",\"payload\":\"0x00ff\"},\"flags\":[true,false]},{\"cost\":\"17\",\"item\":{\"counter\":\"57896044618658097711785492504343953926634992332820282019728792003956564819967\",\"payload\":\"0x1234\"},\"flags\":[false,true]}],[{\"cost\":\"57896044618658097711785492504343953926634992332820282019728792003956564819968\",\"item\":{\"counter\":\"-57896044618658097711785492504343953926634992332820282019728792003956564819968\",\"payload\":\"0x\"},\"flags\":[false,false]},{\"cost\":\"0\",\"item\":{\"counter\":\"0\",\"payload\":\"0xff\"},\"flags\":[true,true]}]],\"checkpoints\":[[-32768,32767],[]],\"digests\":[\"0x000102\",\"0x030405\"],\"owners\":[\"0x0000000000000000000000000000000000001234\",\"0x0000000000000000000000000000000000001234\"],\"empty\":[]}}",
+      "digest": "0xcba52f4382040a2958a9942e8347ee452887d08f676ccd641656baf0216cd30c",
+      "signature": "0x5d3d37e5d48df17e05207e66362a119693b1fca35efbb7002d05241b0b3d9ca4305f516a9dcbc9b868501444bbe71ed9f644c74f490bb7b54c98a11093e4c3321b",
+      "sender": "0x9d8A62f656a8d1615C1294fd71e9CFb3E4855A4F"
+    }
+  ]
+}

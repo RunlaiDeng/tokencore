@@ -90,6 +90,13 @@ jobs:
           ./gradlew --no-daemon writeEvmInteropClasspath
           node interop/evm/verify-eip155.mjs --classpath build/interop/evm-classpath.txt
 
+      - name: Verify packaged EIP-712 hashing, signature and recovery with Ethers
+        if: matrix.java == '21'
+        run: |
+          node interop/evm/verify-eip712.mjs --classpath build/interop/evm-classpath.txt \
+            --fixtures build/interop/ethers-v6-vectors.json
+          cmp src/test/resources/eip712/ethers-v6-vectors.json build/interop/ethers-v6-vectors.json
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash

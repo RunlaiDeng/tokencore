@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.20`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.21`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.20 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.21 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -110,6 +110,29 @@ authorize transaction intent. The caller must independently review the
 prepared payload, amounts, fees, chain context and expiration. The older
 node-assisted signing methods keep their legacy return format; configure
 their RPC client explicitly for your intended network.
+
+### Sign EIP-712 typed data offline
+
+Pass already parsed EIP-712 v4 data to
+`TypedDataSigner.signTypedDataV4Hex(jsonNode, privateKeyBytes)`. Its output is a
+65-byte recoverable signature in unprefixed hex. `Eip712Hasher.hashTypedDataV4`
+returns the digest if signing is handled separately.
+
+Every declared `int8`–`int256` or `uint8`–`uint256` value must fit its width.
+Use an exact JSON integer, a decimal string such as `"9007199254740993"`, or a
+nonnegative `0x` integer string. Decimal strings must use ASCII digits without
+leading zeros, plus signs or whitespace; negative numbers use a leading minus.
+Floating point/exponent JSON nodes, missing/null/undeclared fields, coercion
+between JSON types, malformed byte strings and wrong fixed-array sizes are
+rejected. Fixed-length and dynamic nested arrays and structs follow EIP-712
+hashing, with value nesting limited to 64 levels.
+
+When reading untrusted JSON, configure the parser to reject duplicate keys
+(for Jackson, enable `JsonParser.Feature.STRICT_DUPLICATE_DETECTION`); a
+`JsonNode` cannot recover keys previously discarded by the parser. Review the
+expected domain, verifying contract, chain, operations and expiry before
+signing. The SDK hashes the supplied domain; it does not tell you whether
+the requested authorization is safe or provide application-level replay protection.
 
 ### Native SegWit on Bitcoin
 
