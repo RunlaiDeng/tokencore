@@ -43,9 +43,9 @@ jobs:
         if: matrix.java == '21'
         run: ./gradlew --no-daemon :test --rerun-tasks -PtestJavaHome="$JAVA_HOME_8_X64"
 
-      - name: Verify TON on its minimum Java 11 runtime
+      - name: Verify optional modules on their minimum Java 11 runtime
         if: matrix.java == '21'
-        run: ./gradlew --no-daemon :ton:test --rerun-tasks -PtestTonJavaHome="$JAVA_HOME_11_X64"
+        run: ./gradlew --no-daemon :ton:test :cardano:test --rerun-tasks -PtestTonJavaHome="$JAVA_HOME_11_X64" -PtestCardanoJavaHome="$JAVA_HOME_11_X64"
 
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
@@ -74,4 +74,6 @@ jobs:
             build/test-results/test/
             ton/build/reports/tests/test/
             ton/build/test-results/test/
+            cardano/build/reports/tests/test/
+            cardano/build/test-results/test/
           retention-days: 7

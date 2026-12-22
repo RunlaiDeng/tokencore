@@ -1,6 +1,6 @@
 # Releasing Tokencore without the historical build service
 
-The source branch currently builds **3.0.0-rc.5**. An Actions candidate is not
+The source branch currently builds **3.0.0-rc.6**. An Actions candidate is not
 a published stable version. Do not create `v3.0.0` while 3.0 acceptance remains
 open. Historical tags are not rewritten.
 
@@ -8,7 +8,7 @@ open. Historical tags are not rewritten.
 
 A verified stable release will use Maven coordinate
 `io.github.runlaideng:tokencore:3.0.0`. Source candidate versions use their
-explicit suffix (for example `3.0.0-rc.5`). All external dependencies use Maven
+explicit suffix (for example `3.0.0-rc.6`). All external dependencies use Maven
 Central; the Tokencore package is provided in a public GitHub Release
 Maven-layout ZIP, not a Central listing or a Maven endpoint.
 
@@ -23,13 +23,15 @@ repositories {
         filter {
             includeModule('io.github.runlaideng', 'tokencore')
             includeModule('io.github.runlaideng', 'tokencore-ton')  // optional
+            includeModule('io.github.runlaideng', 'tokencore-cardano')  // optional
         }
     }
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.5'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.5'  // Java 11+
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.6'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.6'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.6'  // Java 11+
 }
 ```
 
@@ -39,7 +41,7 @@ Never mix these classes with the old build-service artifact on the same classpat
 ## Maintainer gates
 
 1. Review and run regression suites on JDK 21/25, Java 8 for the core and
-   Java 11 for the optional TON module.
+   Java 11 for the optional TON and Cardano modules.
    Run java-wallet against the exact candidate Maven ZIP and compare its hash.
 2. Build the staged artifact on the exact tracked source tree. The archive
    contains a versioned JAR, POM, Gradle module, sources and Javadoc for each
@@ -60,4 +62,5 @@ Never mix these classes with the old build-service artifact on the same classpat
 Release builds intentionally avoid signing real transactions, handling user
 keys, and deploying network infrastructure. Build compatibility minimum is a
 currently supported Gradle JDK, with JDK 21 recommended; Tokencore targets
-Java 8 and Tokencore TON targets Java 11, with separate runtime tests.
+Java 8 while Tokencore TON and Tokencore Cardano target Java 11, with
+separate runtime tests.

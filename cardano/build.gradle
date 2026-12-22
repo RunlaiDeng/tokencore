@@ -1,0 +1,21 @@
+ext.offlineModuleArtifact = 'tokencore-cardano'
+ext.offlineModuleTitle = 'Tokencore Cardano'
+ext.offlineModuleDescription = 'Offline native Cardano UTXO transfer module for Java 11+'
+ext.offlineModuleTestHome = 'testCardanoJavaHome'
+apply from: rootProject.file('gradle/offline-chain-module.gradle')
+
+dependencies {
+    // Stable, offline address, transaction and CBOR types; no backend or node module.
+    implementation('com.bloxbean.cardano:cardano-client-transaction-spec:0.7.3') {
+        // Normal-key signing below uses only Bouncy Castle, not the HD SDK's older EdDSA library.
+        exclude group: 'com.bloxbean.cardano', module: 'net-i2p-crypto-eddsa'
+    }
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+    implementation 'com.google.guava:guava:33.8.0-jre'
+    implementation platform('com.fasterxml.jackson:jackson-bom:2.21.10')
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

@@ -27,7 +27,8 @@ def main() -> None:
     forbidden = (b"jitpack.io", b"com.github.galaxyscitech", b"com.github.paipaipaipai",
                  b"com.github.alphazero", b"com.github.lailaibtc")
     modules = {"tokencore": root / "gradle.lockfile",
-               "tokencore-ton": root / "ton" / "gradle.lockfile"}
+               "tokencore-ton": root / "ton" / "gradle.lockfile",
+               "tokencore-cardano": root / "cardano" / "gradle.lockfile"}
     with zipfile.ZipFile(zip_path) as archive:
         entries = archive.namelist()
         names = set(entries)
@@ -49,7 +50,7 @@ def main() -> None:
                 if fields.findtext(f"m:{key}", namespaces=ns) != expected:
                     raise SystemExit(f"Unexpected Maven {key} for {artifact_id}")
             module = json.loads(data[".module"])
-            jvm = 11 if artifact_id == "tokencore-ton" else 8
+            jvm = 8 if artifact_id == "tokencore" else 11
             variants = {v["name"]: v.get("attributes", {}) for v in module["variants"]}
             for variant in ("apiElements", "runtimeElements"):
                 if variants.get(variant, {}).get("org.gradle.jvm.version") != jvm:
@@ -60,8 +61,14 @@ def main() -> None:
                                                 b"org.ton.ton4j:adnl:", b"org.ton.ton4j:smartcontract:")
             ):
                 raise SystemExit("Unexpected native/RPC dependency in offline TON module")
-            if artifact_id == "tokencore" and b"org.ton.ton4j:" in lock:
-                raise SystemExit("Optional TON dependencies should not affect the core artifact")
+            if artifact_id == "tokencore-cardano" and any(
+                blocked in lock for blocked in (b"cardano-client-backend", b"cardano-client-api:")
+            ):
+                raise SystemExit("Unexpected node dependency in offline Cardano module")
+            if artifact_id == "tokencore" and any(
+                blocked in lock for blocked in (b"org.ton.ton4j:", b"com.bloxbean.cardano:")
+            ):
+                raise SystemExit("Optional chain dependencies should not affect the core artifact")
             if any(needle in payload for payload in (lock, data[".pom"].lower(), data[".module"].lower())
                    for needle in forbidden):
                 raise SystemExit(f"Legacy dependency present in {artifact_id} metadata")

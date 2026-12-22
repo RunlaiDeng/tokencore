@@ -43,6 +43,7 @@ or tests.
 | TON (optional Java 11 module) | Basechain Wallet V4R2 Ed25519 raw/friendly addresses | Offline native transfer from an already active V4R2 wallet with a positive seqno |
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
+| Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
@@ -53,7 +54,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.5`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.6`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -62,13 +63,14 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.5 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.6 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
 After verification, extract the Maven ZIP to a controlled local directory and
 configure that directory as a Maven repository restricted to
-`io.github.runlaideng:tokencore` and, if needed, `io.github.runlaideng:tokencore-ton`. Do not put a different historical tokencore
+`io.github.runlaideng:tokencore` and, if needed, `io.github.runlaideng:tokencore-ton` or
+`io.github.runlaideng:tokencore-cardano`. Do not put a different historical tokencore
 artifact on the same runtime classpath.
 
 ### Configure chains before loading wallets
@@ -193,6 +195,18 @@ the account's authorized key independently. Neither key registration nor
 RPC, tokens, delegated actions, gas-key/nonced V1 transfers or broadcast is
 implemented. These checks verify bytes and signatures, not live settlement.
 
+### Native ADA in the optional Cardano module
+
+Use `io.github.runlaideng:tokencore-cardano` on **Java 11+**. The independent
+`CardanoAdaPayment` API derives a Shelley enterprise address from a normal
+32-byte Ed25519 key and builds a Conway native ADA payment with one witness.
+Supply independently checked ADA-only UTXOs from one payment credential, the
+reviewed recipient, amount and fee in lovelace, and expiry slot. Change returns
+to the sender. This does not select inputs, look up UTXOs or fee/minimum-output
+parameters, or broadcast. Mainnet and testnet address network IDs are checked;
+testnet address bytes do not distinguish Preview and Preprod. No extended HD,
+multi-asset, staking or Plutus transaction builders are included.
+
 ### Local encrypted wallets
 
 Set `WalletManager.storage` to a dedicated, access-controlled directory, call
@@ -208,7 +222,7 @@ multiple processes, and never log mnemonics, passwords, or decrypted keys.
 ```bash
 ./gradlew clean build generatePomFileForMavenPublication
 ./gradlew :test --rerun-tasks -PtestJavaHome=/path/to/jdk8
-./gradlew :ton:test --rerun-tasks -PtestTonJavaHome=/path/to/jdk11
+./gradlew :ton:test :cardano:test --rerun-tasks -PtestTonJavaHome=/path/to/jdk11 -PtestCardanoJavaHome=/path/to/jdk11
 ```
 
 The wrapper is checksum-pinned, dependencies are locked, and CI builds on

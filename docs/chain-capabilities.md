@@ -21,6 +21,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, Wallet V5, plugin, Jetton, or NFT builder | Not implemented |
 | Stellar | Ed25519 standard G-addresses; raw seed | Native XLM Payment with exact sequence, fee, expiry and optional memo ID; Stellar SDK XDR vector | No create account, muxed address, issued assets or Soroban | Not implemented |
 | NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
+| Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | No multi-assets, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
 ## 3.0 acceptance by protocol family
@@ -37,7 +38,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    Cosmos SDK bank transfers are present, IBC remains; XRP native payments
    support tags, other capabilities remain. TON native V4R2 payments are in
    an independent Java 11 module; V5 and tokens remain. Stellar and NEAR native
-   payments are present. Cardano and Polkadot still need native adapters. For each,
+   payments are present. Cardano Conway supports explicit ADA-only UTXOs in a
+   Java 11 module. Polkadot still requires a native adapter. For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.
 4. Use a maintained standards implementation for each explicitly supported

@@ -2,3 +2,4 @@ rootProject.name = 'tokencore'
 
 
 include 'ton'
+include 'cardano'

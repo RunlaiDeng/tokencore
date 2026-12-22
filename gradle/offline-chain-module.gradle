@@ -1,0 +1,83 @@
+apply plugin: 'java-library'
+apply plugin: 'maven-publish'
+
+group = rootProject.group
+version = rootProject.version
+
+repositories {
+    mavenCentral()
+}
+
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 11
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+    options.addBooleanOption('notimestamp', true)
+}
+
+test {
+    useJUnitPlatform()
+    if (providers.gradleProperty(project.offlineModuleTestHome).isPresent()) {
+        executable = file("${providers.gradleProperty(project.offlineModuleTestHome).get()}/bin/java").absolutePath
+    }
+    testLogging { events 'passed', 'skipped', 'failed' }
+}
+
+['jar', 'sourcesJar'].each { archive ->
+    tasks.named(archive) { from(rootProject.file('LICENSE')) { into('META-INF') } }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = 'releaseStaging'
+            url = rootProject.layout.buildDirectory.dir('maven-repository')
+        }
+    }
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            artifactId = project.offlineModuleArtifact
+            pom {
+                name = project.offlineModuleTitle
+                description = project.offlineModuleDescription
+                url = 'https://github.com/RunlaiDeng/tokencore'
+                licenses {
+                    license {
+                        name = 'GNU General Public License, version 3'
+                        url = 'https://www.gnu.org/licenses/gpl-3.0.html'
+                        distribution = 'repo'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/RunlaiDeng/tokencore'
+                    connection = 'scm:git:https://github.com/RunlaiDeng/tokencore.git'
+                }
+            }
+            versionMapping {
+                usage('java-api') { fromResolutionOf('runtimeClasspath') }
+                usage('java-runtime') { fromResolutionResult() }
+            }
+        }
+    }
+}
