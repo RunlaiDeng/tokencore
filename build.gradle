@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.12'
+version = '3.0.0-rc.13'
 
 repositories {
     mavenCentral()
@@ -142,7 +142,8 @@ tasks.register('releaseBundle', Zip) {
     description = 'Build a credential-free, Maven-layout archive for a stable GitHub release'
     dependsOn tasks.named('check'), ':ton:check', tasks.named('publishMavenPublicationToReleaseStagingRepository'),
             ':ton:publishMavenPublicationToReleaseStagingRepository',
-            ':cardano:check', ':cardano:publishMavenPublicationToReleaseStagingRepository'
+            ':cardano:check', ':cardano:publishMavenPublicationToReleaseStagingRepository',
+            ':bitcoin:check', ':bitcoin:publishMavenPublicationToReleaseStagingRepository'
     archiveFileName = "tokencore-${project.version}-maven.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     String releasePath = "${project.group.toString().replace('.', '/')}/tokencore/${project.version}"
@@ -150,6 +151,7 @@ tasks.register('releaseBundle', Zip) {
         include "${releasePath}/**"
         include "${project.group.toString().replace('.', '/')}/tokencore-ton/${project.version}/**"
         include "${project.group.toString().replace('.', '/')}/tokencore-cardano/${project.version}/**"
+        include "${project.group.toString().replace('.', '/')}/tokencore-bitcoin/${project.version}/**"
     }
     from('LICENSE')
 }

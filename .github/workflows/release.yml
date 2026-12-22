@@ -132,5 +132,8 @@ jobs:
             "tokencore-ton-${REQUESTED_VERSION}-javadoc.jar" \
             "tokencore-cardano-${REQUESTED_VERSION}.jar" "tokencore-cardano-${REQUESTED_VERSION}.pom" \
             "tokencore-cardano-${REQUESTED_VERSION}.module" "tokencore-cardano-${REQUESTED_VERSION}-sources.jar" \
-            "tokencore-cardano-${REQUESTED_VERSION}-javadoc.jar" "tokencore-${REQUESTED_VERSION}-source.tar.gz" \
+            "tokencore-cardano-${REQUESTED_VERSION}-javadoc.jar" \
+            "tokencore-bitcoin-${REQUESTED_VERSION}.jar" "tokencore-bitcoin-${REQUESTED_VERSION}.pom" \
+            "tokencore-bitcoin-${REQUESTED_VERSION}.module" "tokencore-bitcoin-${REQUESTED_VERSION}-sources.jar" \
+            "tokencore-bitcoin-${REQUESTED_VERSION}-javadoc.jar" "tokencore-${REQUESTED_VERSION}-source.tar.gz" \
             SHA256SUMS SOURCE_COMMIT

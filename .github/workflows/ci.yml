@@ -52,7 +52,10 @@ jobs:
 
       - name: Verify optional modules on their minimum Java 11 runtime
         if: matrix.java == '21'
-        run: ./gradlew --no-daemon :ton:test :cardano:test --rerun-tasks -PtestTonJavaHome="$JAVA_HOME_11_X64" -PtestCardanoJavaHome="$JAVA_HOME_11_X64"
+        run: |
+          ./gradlew --no-daemon :ton:test :cardano:test :bitcoin:test --rerun-tasks \
+            -PtestTonJavaHome="$JAVA_HOME_11_X64" -PtestCardanoJavaHome="$JAVA_HOME_11_X64" \
+            -PtestBitcoinJavaHome="$JAVA_HOME_11_X64"
 
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
@@ -82,4 +85,6 @@ jobs:
             ton/build/test-results/test/
             cardano/build/reports/tests/test/
             cardano/build/test-results/test/
+            bitcoin/build/reports/tests/test/
+            bitcoin/build/test-results/test/
           retention-days: 7
