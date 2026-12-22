@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.22`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.23`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.22 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.23 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -155,6 +155,22 @@ generating keystores. Existing exports retain their format and KDF settings.
 New passwords are encoded as supplied UTF-8 without normalization. Reads
 on legacy non-UTF-8 runtimes can also authenticate a historical export made
 with that platform charset.
+
+### Raw secp256k1 key support
+
+The raw Ethereum, Filecoin, TRON, Cosmos and native Bitcoin routes use
+exactly 32 unsigned key bytes. Hexadecimal input to the modern key
+validator accepts 64 ASCII hex digits with an optional 0x prefix. The
+supported scalar interval is the full SEC 1 range from 1 through n−1; the SDK
+does not reduce invalid values modulo the curve order. Never use public
+boundary fixtures as production keys.
+
+This does not broaden the legacy bitcoinj WIF, legacy UTXO, EOS or identity HD
+providers. In particular, the old bitcoinj entry points still refuse
+scalar 1. For Bitcoin, select the dedicated native SegWit or optional
+Taproot API rather than assuming the legacy wallet and transaction
+classes accept the same raw keys. Offline address or signature compatibility
+does not establish network confirmation.
 
 ### Native SegWit on Bitcoin
 

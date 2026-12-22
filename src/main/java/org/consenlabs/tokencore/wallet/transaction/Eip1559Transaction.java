@@ -1,6 +1,5 @@
 package org.consenlabs.tokencore.wallet.transaction;
 
-import org.bitcoinj.core.ECKey;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
 import org.consenlabs.tokencore.foundation.rlp.RlpEncoder;
 import org.consenlabs.tokencore.foundation.rlp.RlpList;
@@ -96,8 +95,11 @@ public class Eip1559Transaction implements TransactionSigner {
     List<RlpType> all = unsignedList();
     byte[] unsigned = RlpEncoder.encode(new RlpList(all));
     byte[] hash = Hash.keccak256(ByteUtil.concat(new byte[] {(byte) TYPE_2}, unsigned));
-    SignatureData base = EthereumSign.signAsRecoverable(hash, ECKey.fromPrivate(privateKey));
-    int yParity = (base.getV() - 27) & 1;
+    SignatureData base = EthereumSign.signDigest(hash, privateKey);
+    int yParity = base.getV() - 27;
+    if (yParity < 0 || yParity > 1) {
+      throw new IllegalStateException("Signer returned an unsupported Ethereum recovery parity");
+    }
     all.add(RlpString.create(yParity));
     all.add(RlpString.create(ByteUtil.trimLeadingZeroes(base.getR())));
     all.add(RlpString.create(ByteUtil.trimLeadingZeroes(base.getS())));

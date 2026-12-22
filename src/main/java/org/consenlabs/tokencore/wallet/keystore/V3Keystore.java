@@ -12,6 +12,7 @@ import org.consenlabs.tokencore.wallet.model.TokenException;
 import org.consenlabs.tokencore.wallet.validators.PrivateKeyValidator;
 import org.consenlabs.tokencore.wallet.validators.WIFValidator;
 
+import java.util.Arrays;
 import java.util.UUID;
 
 /**
@@ -45,24 +46,25 @@ public class V3Keystore extends IMTKeystore implements ExportableKeystore {
                 this.address = new BitcoinAddressCreator(network).fromPrivateKey(prvKeyHex);
             }
         } else if (metadata.getChainType().equals(ChainType.ETHEREUM)) {
-            prvKeyBytes = NumericUtil.hexToBytes(prvKeyHex);
-            new PrivateKeyValidator(prvKeyHex).validate();
+            prvKeyBytes = PrivateKeyValidator.validatedBytes(prvKeyHex);
             this.address = new EthereumAddressCreator().fromPrivateKey(prvKeyBytes);
         } else if (metadata.getChainType().equals(ChainType.TRON)) {
-            prvKeyBytes = NumericUtil.hexToBytes(prvKeyHex);
-            new PrivateKeyValidator(prvKeyHex).validate();
+            prvKeyBytes = PrivateKeyValidator.validatedBytes(prvKeyHex);
             this.address = new TronAddressCreator().fromPrivateKey(prvKeyBytes);
         } else if (ChainType.SOLANA.equals(metadata.getChainType())) {
             prvKeyBytes = SolanaAddressCreator.decodeSeedHex(prvKeyHex);
             this.address = new SolanaAddressCreator().fromPrivateKey(prvKeyBytes);
         } else if (metadata.getChainType().equals(ChainType.FILECOIN)) {
-            prvKeyBytes = NumericUtil.hexToBytes(prvKeyHex);
-            new PrivateKeyValidator(prvKeyHex).validate();
+            prvKeyBytes = PrivateKeyValidator.validatedBytes(prvKeyHex);
             this.address = new FilecoinAddressCreator().fromPrivateKey(prvKeyBytes);
         } else {
             throw new TokenException(String.format("Unsupported chain type for V3Keystore: %s", metadata.getChainType()));
         }
-        initialize(metadata, password, prvKeyBytes, id);
+        try {
+            initialize(metadata, password, prvKeyBytes, id);
+        } finally {
+            Arrays.fill(prvKeyBytes, (byte) 0);
+        }
     }
 
     /**

@@ -1,9 +1,8 @@
 package org.consenlabs.tokencore.wallet.transaction;
 
 import com.google.protobuf.CodedOutputStream;
-import org.bitcoinj.core.ECKey;
-import org.bitcoinj.core.Sha256Hash;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.address.CosmosAddressCreator;
@@ -12,7 +11,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.Objects;
 
@@ -53,23 +51,11 @@ final class CosmosDirectSigner {
         if (!chainId.equals(expectedChainId)) {
             throw new IllegalArgumentException("Cosmos signing chain ID does not match");
         }
-        if (privateKey == null || privateKey.length != 32) {
-            throw new IllegalArgumentException("Cosmos secp256k1 key must contain 32 bytes");
-        }
-        byte[] copy = privateKey.clone();
-        try {
-            BigInteger scalar = new BigInteger(1, copy);
-            if (scalar.signum() == 0 || scalar.compareTo(ECKey.CURVE.getN()) >= 0) {
-                throw new IllegalArgumentException("Invalid Cosmos secp256k1 signing-key scalar");
-            }
-            return signMessage(typeUrl, message, ECKey.fromPrivate(scalar, true));
-        } finally {
-            Arrays.fill(copy, (byte) 0);
-        }
+        return signMessage(typeUrl, message, new Secp256k1PrivateKey(privateKey));
     }
 
-    private TxSignResult signMessage(String typeUrl, byte[] message, ECKey key) {
-        byte[] publicKey = key.getPubKey();
+    private TxSignResult signMessage(String typeUrl, byte[] message, Secp256k1PrivateKey key) {
+        byte[] publicKey = key.publicKey(true);
         if (!sender.equals(addresses.fromPublicKey(publicKey))) {
             throw new IllegalArgumentException("Cosmos signing key does not match sender");
         }
@@ -87,9 +73,9 @@ final class CosmosDirectSigner {
             output.writeString(3, chainId);
             writeUInt64(output, 4, accountNumber);
         });
-        ECKey.ECDSASignature signature = key.sign(Sha256Hash.wrap(Hash.sha256(signDoc)));
-        byte[] rs = ByteUtil.concat(NumericUtil.bigIntegerToBytesWithZeroPadded(signature.r, 32),
-                NumericUtil.bigIntegerToBytesWithZeroPadded(signature.s, 32));
+        BigInteger[] signature = key.signDigest(Hash.sha256(signDoc));
+        byte[] rs = ByteUtil.concat(NumericUtil.bigIntegerToBytesWithZeroPadded(signature[0], 32),
+                NumericUtil.bigIntegerToBytesWithZeroPadded(signature[1], 32));
         byte[] txRaw = proto(output -> {
             output.writeByteArray(1, txBody);
             output.writeByteArray(2, authInfo);

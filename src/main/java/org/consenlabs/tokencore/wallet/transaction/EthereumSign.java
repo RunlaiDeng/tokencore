@@ -5,6 +5,7 @@ import com.subgraph.orchid.encoders.Hex;
 import org.bitcoinj.core.ECKey;
 import org.bitcoinj.core.Sha256Hash;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.address.EthereumAddressCreator;
@@ -70,14 +71,13 @@ public class EthereumSign {
    * Sign a pre-hashed 32-byte digest (used by EIP-712 and other callers).
    */
   public static SignatureData signDigest(byte[] digest32, byte[] prvKeyBytes) {
-    ECKey ecKey = ECKey.fromPrivate(prvKeyBytes);
-    return signAsRecoverable(digest32, ecKey);
+    Secp256k1PrivateKey key = new Secp256k1PrivateKey(prvKeyBytes);
+    BigInteger[] signature = key.signDigest(digest32);
+    return encodeRecoverable(digest32, new ECKey.ECDSASignature(signature[0], signature[1]), key.publicKey(false));
   }
 
   static SignatureData signMessage(byte[] message, byte[] prvKeyBytes) {
-    ECKey ecKey = ECKey.fromPrivate(prvKeyBytes);
-    byte[] messageHash = Hash.keccak256(message);
-    return signAsRecoverable(messageHash, ecKey);
+    return signDigest(Hash.keccak256(message), prvKeyBytes);
   }
 
   /**
@@ -121,13 +121,16 @@ public class EthereumSign {
 
   public static SignatureData signAsRecoverable(byte[] value, ECKey ecKey) {
 
-    ECKey.ECDSASignature sig = ecKey.sign(Sha256Hash.wrap(value));
+    return encodeRecoverable(value, ecKey.sign(Sha256Hash.wrap(value)), ecKey.getPubKeyPoint().getEncoded(false));
+  }
 
-    // Now we have to work backwards to figure out the recId needed to recover the signature.
+  // Bitcoinj is used only for public-key recovery here; raw private keys enter Bouncy Castle.
+  private static SignatureData encodeRecoverable(byte[] value, ECKey.ECDSASignature sig, byte[] publicKey) {
+    Sha256Hash digest = Sha256Hash.wrap(value);
     int recId = -1;
     for (int i = 0; i < 4; i++) {
-      ECKey recoverKey = ECKey.recoverFromSignature(i, sig, Sha256Hash.wrap(value), false);
-      if (recoverKey != null && recoverKey.getPubKeyPoint().equals(ecKey.getPubKeyPoint())) {
+      ECKey recoverKey = ECKey.recoverFromSignature(i, sig, digest, false);
+      if (recoverKey != null && Arrays.equals(recoverKey.getPubKeyPoint().getEncoded(false), publicKey)) {
         recId = i;
         break;
       }

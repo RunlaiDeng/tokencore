@@ -1,10 +1,9 @@
 package org.consenlabs.tokencore.wallet.address;
 
 import com.google.common.io.BaseEncoding;
-import org.bitcoinj.core.ECKey;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
-import org.consenlabs.tokencore.foundation.utils.NumericUtil;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 
 import java.security.MessageDigest;
 import java.util.Arrays;
@@ -26,18 +25,18 @@ public class FilecoinAddressCreator implements AddressCreator {
 
     @Override
     public String fromPrivateKey(String prvKeyHex) {
-        return fromPrivateKey(NumericUtil.hexToBytes(prvKeyHex));
+        return publicKeyToAddress(Secp256k1PrivateKey.fromHex(prvKeyHex).publicKey(false), false, true);
     }
 
     @Override
     public String fromPrivateKey(byte[] prvKeyBytes) {
         // Preserve the historically padded spelling used for existing wallet lookup/storage.
-        return publicKeyToAddress(ECKey.fromPrivate(prvKeyBytes, false).getPubKey(), false, true);
+        return publicKeyToAddress(new Secp256k1PrivateKey(prvKeyBytes).publicKey(false), false, true);
     }
 
     /** Unpadded Filecoin protocol-1 address for external consumers; existing wallet IDs are unchanged. */
     public String canonicalFromPrivateKey(byte[] prvKeyBytes, boolean mainnet) {
-        return publicKeyToAddress(ECKey.fromPrivate(prvKeyBytes, false).getPubKey(), true, mainnet);
+        return publicKeyToAddress(new Secp256k1PrivateKey(prvKeyBytes).publicKey(false), true, mainnet);
     }
 
     /** Parses the canonical or historical padded display spelling into on-chain address bytes. */

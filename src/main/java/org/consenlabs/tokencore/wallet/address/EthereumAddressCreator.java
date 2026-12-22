@@ -1,7 +1,7 @@
 package org.consenlabs.tokencore.wallet.address;
 
-import org.bitcoinj.core.ECKey;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 
 import java.math.BigInteger;
@@ -29,18 +29,16 @@ public class EthereumAddressCreator implements AddressCreator {
 
   @Override
   public String fromPrivateKey(String prvKeyHex) {
-    ECKey key = ECKey.fromPrivate(NumericUtil.hexToBytes(prvKeyHex), false);
-    return fromECKey(key);
+    return fromSecpKey(Secp256k1PrivateKey.fromHex(prvKeyHex));
   }
 
   @Override
   public String fromPrivateKey(byte[] prvKeyBytes) {
-    ECKey key = ECKey.fromPrivate(prvKeyBytes, false);
-    return fromECKey(key);
+    return fromSecpKey(new Secp256k1PrivateKey(prvKeyBytes));
   }
 
-  private String fromECKey(ECKey key) {
-    byte[] pubKeyBytes = key.getPubKey();
+  private String fromSecpKey(Secp256k1PrivateKey key) {
+    byte[] pubKeyBytes = key.publicKey(false);
     return publicKeyToAddress(Arrays.copyOfRange(pubKeyBytes, 1, pubKeyBytes.length));
   }
 }

@@ -101,6 +101,10 @@ jobs:
         if: matrix.java == '21'
         run: node interop/evm/verify-web3-v3.mjs --classpath build/interop/evm-classpath.txt
 
+      - name: Verify packed secp256k1 boundary keys and signatures
+        if: matrix.java == '21'
+        run: node interop/evm/verify-secp256k1-endpoints.mjs --classpath build/interop/evm-classpath.txt
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash

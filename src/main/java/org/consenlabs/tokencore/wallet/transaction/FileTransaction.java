@@ -4,7 +4,6 @@ import co.nstant.in.cbor.CborBuilder;
 import co.nstant.in.cbor.CborEncoder;
 import co.nstant.in.cbor.CborException;
 import com.google.common.io.BaseEncoding;
-import org.bitcoinj.core.ECKey;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
@@ -143,7 +142,7 @@ public class FileTransaction implements TransactionSigner {
         if (!MessageDigest.isEqual(source, signingAddress)) {
             throw new IllegalArgumentException("Filecoin signing key does not match the sender");
         }
-        SignatureData signature = EthereumSign.signAsRecoverable(digest, ECKey.fromPrivate(privateKey));
+        SignatureData signature = EthereumSign.signDigest(digest, privateKey);
         byte[] rsv = ByteUtil.concat(ByteUtil.concat(signature.getR(), signature.getS()),
                 new byte[] {(byte) (signature.getV() - 27)});
         return new TxSignResult(Base64.getEncoder().encodeToString(rsv), NumericUtil.bytesToHex(digest));

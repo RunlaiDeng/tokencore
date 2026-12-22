@@ -1,11 +1,7 @@
 package org.consenlabs.tokencore.wallet.address;
 
-import org.bitcoinj.core.ECKey;
 import org.bitcoinj.core.Utils;
-import org.consenlabs.tokencore.foundation.utils.NumericUtil;
-
-import java.math.BigInteger;
-import java.util.Arrays;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 
 /** Standard Cosmos SDK 20-byte secp256k1 account addresses (not Ethermint addresses). */
 public final class CosmosAddressCreator implements AddressCreator {
@@ -20,28 +16,12 @@ public final class CosmosAddressCreator implements AddressCreator {
 
     @Override
     public String fromPrivateKey(String hex) {
-        String clean = hex == null ? "" : hex.replaceFirst("^(0x|0X)", "");
-        if (!clean.matches("[a-fA-F0-9]{64}")) {
-            throw new IllegalArgumentException("Cosmos secp256k1 key must contain 32 hexadecimal bytes");
-        }
-        byte[] key = NumericUtil.hexToBytes(clean);
-        try {
-            return fromPrivateKey(key);
-        } finally {
-            Arrays.fill(key, (byte) 0);
-        }
+        return fromPublicKey(Secp256k1PrivateKey.fromHex(hex).publicKey(true));
     }
 
     @Override
     public String fromPrivateKey(byte[] key) {
-        if (key == null || key.length != 32) {
-            throw new IllegalArgumentException("Cosmos secp256k1 key must contain 32 bytes");
-        }
-        BigInteger scalar = new BigInteger(1, key);
-        if (scalar.signum() == 0 || scalar.compareTo(ECKey.CURVE.getN()) >= 0) {
-            throw new IllegalArgumentException("Invalid Cosmos secp256k1 signing-key scalar");
-        }
-        return fromPublicKey(ECKey.fromPrivate(scalar, true).getPubKey());
+        return fromPublicKey(new Secp256k1PrivateKey(key).publicKey(true));
     }
 
     public String fromPublicKey(byte[] compressed) {

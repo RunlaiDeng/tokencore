@@ -1,6 +1,7 @@
 package org.consenlabs.tokencore.wallet.transaction;
 
 
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.wallet.Wallet;
 import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
@@ -159,9 +160,7 @@ public class TronTransaction implements TransactionSigner {
                 || unsigned.getSignatureCount() != 0) {
             throw new IllegalArgumentException("Expected an unsigned, single-contract TRON transaction");
         }
-        if (privateKey == null || privateKey.length != 32) {
-            throw new IllegalArgumentException("TRON private key must be 32 bytes");
-        }
+        Secp256k1PrivateKey.validate(privateKey);
         byte[] hash = ApiWrapper.calculateTransactionHash(unsigned);
         KeyPair keyPair = new KeyPair(Hex.toHexString(privateKey));
         byte[] signature = KeyPair.signTransaction(hash, keyPair);
