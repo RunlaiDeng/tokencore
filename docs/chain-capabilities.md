@@ -24,7 +24,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | Stellar | Ed25519 standard G-addresses; raw seed | Native XLM Payment with exact sequence, fee, expiry and optional memo ID; Stellar SDK XDR vector | No create account, muxed address, issued assets or Soroban | Not implemented |
 | NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
 | Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | No multi-assets, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
-| Polkadot Asset Hub | SS58 prefix 0 AccountId32; Ed25519 raw seed | Native DOT keep-alive V4, current pinned Asset Hub runtime + RFC78 metadata hash, real metadata SDK fixture | No sr25519, XCM, relay chain/other parachains, V5, tokens or other fee assets | Not implemented |
+| Polkadot Asset Hub | SS58 prefix 0 AccountId32; Ed25519 raw seed | Native DOT keep-alive signed V4, plus XCM V5 native DOT teleport signing Asset Hub → People only, both runtimes pinned | No sr25519, other XCM routes, relay chain, V5 extrinsics, tokens or other fee assets | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
 ## 3.0 acceptance by protocol family
@@ -50,7 +50,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    extension actions and settlement verification remain open. Stellar and NEAR native
    payments are present. Cardano Conway supports explicit ADA-only UTXOs in a
    Java 11 module. Polkadot Asset Hub now has a pinned native DOT V4 Ed25519
-   adapter; no relay chain, alternative signature or XCM support. For each,
+   adapter and a single pinned XCM V5 DOT teleport signer to People; no relay chain, alternative signature or generic XCM. For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.
 4. Use a maintained standards implementation for each explicitly supported

@@ -51,10 +51,14 @@ Cosmos SDK classic ICS-20 signs a source transaction using an explicitly
 reviewed transfer channel, sender/receiver prefixes and packet expiry. SDK
 wire fixtures do not verify the live channel or recipient credit.
 
+The Polkadot SDK builds a bounded XCM V5 native DOT teleport from Asset Hub
+to People only, with two pinned runtime profiles and a signed V4 source
+extrinsic. This is not generic XCM routing or a settlement flow.
+
 Stage these capabilities separately: broader Bitcoin PSBT and Taproot
 support; Solana atomic provision + transfer and additional Token-2022
 extensions; TON extensions, sponsored flows and NFT support; IBC v2 and
-relaying/settlement verification; Polkadot XCM; additional non-EVM assets
+relaying/settlement verification; other Polkadot XCM routes and refund handling; additional non-EVM assets
 and account types;
 and RPC/scan and testnet settlement in applications that provide those
 functions. Polkadot runtime changes fail closed until an updated profile

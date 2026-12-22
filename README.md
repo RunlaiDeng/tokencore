@@ -45,7 +45,7 @@ or tests.
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
-| Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive payment, bound to reviewed runtime 2007002 / tx version 15 |
+| Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive and one pinned XCM V5 DOT signer to People (1004); no broadcast |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 The core JAR has no Taproot or PSBT signer; the optional Bitcoin module
@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.15`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.16`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.15 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.16 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -327,6 +327,17 @@ will not silently switch metadata checking off. See the [runtime profile](docs/p
 before use. Relay chains, other parachains, sr25519 signing, custom calls,
 alternative fee assets, XCM, account restoration and broadcasting are not
 implemented by this entry point.
+
+### XCM V5 DOT from Asset Hub to People
+
+`PolkadotPeopleDotTeleport` signs one bounded native DOT teleport from Asset
+Hub (1000) to People (1004). Both runtime profiles must match, and the caller
+supplies a fresh source checkpoint and an independently reviewed remote
+weight. The amount is gross, with destination fees taken from it. Before
+signing, verify both chain states, the route, both execution outcomes and
+costs separately; a destination failure can strand funds. No generic XCM
+calls, other destinations, tokens, execution, or settlement tracking are
+provided. See the [route evidence and safety boundaries](docs/polkadot-people-dot-teleport.md).
 
 ### Local encrypted wallets
 

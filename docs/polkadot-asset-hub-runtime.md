@@ -44,3 +44,5 @@ The pinned fixture in this repository was generated using
 accounts and checkpoint. It demonstrates serialization and signature
 interoperability; it is not a funded on-chain transfer or production
 wallet audit.
+
+This profile also anchors the separate [bounded People DOT teleport signer](polkadot-people-dot-teleport.md). It does not change the ABI or semantics of the local keep-alive transfer.

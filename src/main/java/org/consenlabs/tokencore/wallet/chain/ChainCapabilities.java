@@ -10,7 +10,9 @@ import java.util.Map;
 public final class ChainCapabilities {
     public enum Feature {
         ADDRESS, ENCRYPTED_KEY_IMPORT, MNEMONIC_DERIVATION, NATIVE_TRANSFER,
-        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN, POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER
+        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN,
+        POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER,
+        XCM_PEOPLE_DOT_TELEPORT_SIGNING
     }
 
     public enum Level {
@@ -69,8 +71,11 @@ public final class ChainCapabilities {
             case XRP:
             case APTOS:
             case STELLAR:
-            case POLKADOT_ASSET_HUB:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
+                break;
+            case POLKADOT_ASSET_HUB:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,
+                        Feature.XCM_PEOPLE_DOT_TELEPORT_SIGNING);
                 break;
             case SUI:
             case NEAR:

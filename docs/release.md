@@ -1,12 +1,12 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.15**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.16**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.15`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.16`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -28,10 +28,10 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.15'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.15'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.15'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.15'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.16'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.16'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.16'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.16'  // Java 11+; native libsecp256k1
 }
 ```
 
