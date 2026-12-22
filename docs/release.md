@@ -1,6 +1,6 @@
 # Releasing Tokencore without the historical build service
 
-The source branch currently builds **3.0.0-rc.1**. An Actions candidate is not
+The source branch currently builds **3.0.0-rc.2**. An Actions candidate is not
 a published stable version. Do not create `v3.0.0` while 3.0 acceptance remains
 open. Historical tags are not rewritten.
 
@@ -8,7 +8,7 @@ open. Historical tags are not rewritten.
 
 A verified stable release will use Maven coordinate
 `io.github.runlaideng:tokencore:3.0.0`. Source candidate versions use their
-explicit suffix (for example `3.0.0-rc.1`). All external dependencies use Maven
+explicit suffix (for example `3.0.0-rc.2`). All external dependencies use Maven
 Central; the Tokencore package is provided in a public GitHub Release
 Maven-layout ZIP, not a Central listing or a Maven endpoint.
 
@@ -25,7 +25,7 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.1'
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.2'
 }
 ```
 

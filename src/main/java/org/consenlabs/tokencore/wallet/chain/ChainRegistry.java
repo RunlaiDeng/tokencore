@@ -105,6 +105,7 @@ public final class ChainRegistry {
   private static boolean isBuiltIn(String key) {
     return ChainType.ETHEREUM.equals(key) || ChainType.TRON.equals(key)
         || ChainType.FILECOIN.equals(key) || ChainType.EOS.equals(key) || ChainType.SOLANA.equals(key)
+        || ChainType.COSMOS.equals(key) || ChainType.XRP.equals(key)
         || BITCOIN_STYLE_BUILTIN.contains(key);
   }
 
@@ -154,6 +155,12 @@ public final class ChainRegistry {
     }
     if (ChainType.SOLANA.equals(key)) {
       return ChainFamily.SOLANA;
+    }
+    if (ChainType.COSMOS.equals(key)) {
+      return ChainFamily.COSMOS;
+    }
+    if (ChainType.XRP.equals(key)) {
+      return ChainFamily.XRP;
     }
     if (BITCOIN_STYLE_BUILTIN.contains(key) || current.utxo.containsKey(key)) {
       return ChainFamily.BITCOIN_STYLE_UTXO;

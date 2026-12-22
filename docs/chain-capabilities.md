@@ -14,6 +14,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | TRON | Address and legacy key/HD paths | Prepared transaction signing offline; older TRX flow requires node preparation | Older TRC-10 and TRC-20 flow is node-assisted | No broadcasting or indexing API in this module |
 | Filecoin | Protocol-1 `f1/t1` addresses; encrypted key storage; existing HD path | Canonical version-0 method-0 transfer; independent CBOR, CID and RSV signature vectors | No BLS/delegated/actor contract builder | Not implemented |
 | Solana | Base58, 32-byte Ed25519 encrypted seed import | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | No mnemonic/HD, SPL Token/Token-2022, address lookup tables, durable nonce or multisig | Not implemented |
+| Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | No IBC, Ethermint accounts, CosmWasm builder, or generic token flow | Not implemented |
+| XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
 ## 3.0 acceptance by protocol family
@@ -27,8 +29,9 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    the SDK, but is not evidence of funds arriving on devnet.
 3. Add native families in separate candidates: Sui and Aptos (distinct BCS,
    account and transaction semantics); Cosmos/IBC (Bech32, chain-bound
-   protobuf signing); XRP, Stellar and NEAR (distinct payment and account
-   formats); TON (cells and network-specific wallet versions); Cardano and
+   protobuf signing; bank transfers present, IBC remains); XRP (native
+   payments present, tags supported, other capabilities pending), Stellar and
+   NEAR (distinct payment and account formats); TON (cells and network-specific wallet versions); Cardano and
    Polkadot (their native address/derivation and transaction formats). For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.

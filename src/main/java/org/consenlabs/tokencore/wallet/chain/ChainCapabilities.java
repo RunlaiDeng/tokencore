@@ -59,6 +59,10 @@ public final class ChainCapabilities {
             case SOLANA:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.NATIVE_TRANSFER);
                 break;
+            case COSMOS:
+            case XRP:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
+                break;
             default:
                 throw new IllegalStateException("Unclassified chain family");
         }

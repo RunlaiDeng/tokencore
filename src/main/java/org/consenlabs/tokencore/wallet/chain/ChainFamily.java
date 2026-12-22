@@ -9,5 +9,7 @@ public enum ChainFamily {
   TRON,
   FILECOIN,
   EOS,
-  SOLANA
+  SOLANA,
+  COSMOS,
+  XRP
 }

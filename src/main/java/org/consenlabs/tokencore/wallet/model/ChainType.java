@@ -14,6 +14,8 @@ public class ChainType {
     public final static String TRON = "TRON";
     public final static String FILECOIN = "FILECOIN";
     public final static String SOLANA = "SOLANA";
+    public final static String COSMOS = "COSMOS";
+    public final static String XRP = "XRP";
 
 
     public static void validate(String type) {

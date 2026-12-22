@@ -36,6 +36,8 @@ or tests.
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses and encrypted 32-byte Ed25519 seeds | Offline single-payer native SOL transfer, legacy or v0 static accounts |
+| Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline single-signer bank `MsgSend` with direct sign mode |
+| XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
@@ -46,7 +48,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.1`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.2`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -55,7 +57,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.1 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.2 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -115,6 +117,23 @@ positive lamports, a recent blockhash obtained from the intended cluster, and
 fee payer and returns a base64 transaction and base58 transaction signature.
 This does not fetch blockhashes, estimate fees, sign multiple payers, or send
 to a node.
+
+### Cosmos SDK and XRP Ledger offline payments
+
+`CosmosBankSend` builds a single-signer `cosmos.bank.v1beta1.MsgSend` for
+standard secp256k1 SDK accounts. Supply the network's HRP, exact consensus chain
+ID, account number, sequence, fees, and gas. The signer checks the chain ID and
+derived sender address. It returns base64 protobuf `TxRaw` and the SHA-256
+transaction ID. Ethermint accounts, IBC transfers and contract calls are out of
+scope for this entry point.
+
+`XrpPayment` takes classic addresses, positive XRP drops, explicit fee,
+sequence, a last-ledger upper bound, and an optional destination tag. It signs
+an ordinary XRPL Payment from a raw 32-byte Ed25519 signing seed, not the
+human-readable family seed. The sender must match the signing key. It returns
+a canonical hex transaction blob and its ID. It does not implement X-addresses,
+issued assets, sidechains requiring NetworkID, or multisig. Obtain and verify
+fees, sequence and ledger state independently on the intended network.
 
 ### Local encrypted wallets
 

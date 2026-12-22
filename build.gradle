@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.1'
+version = '3.0.0-rc.2'
 
 repositories {
     mavenCentral()
@@ -37,6 +37,7 @@ dependencies {
 
     implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
     implementation 'co.nstant.in:cbor:0.9'
+    implementation 'com.google.protobuf:protobuf-java:3.25.9'
     api 'io.github.tronprotocol:trident:1.0.1'
     implementation 'com.google.guava:guava:33.8.0-jre'
 

@@ -88,6 +88,8 @@ public final class ChainCatalogLoader {
         case "FILECOIN":
         case "EOS":
         case "SOLANA":
+        case "COSMOS":
+        case "XRP":
           // Built-ins: catalog row is informational only
           break;
         default:
