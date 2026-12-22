@@ -2,6 +2,7 @@
 import argparse
 import gzip
 import hashlib
+import json
 import pathlib
 import re
 import shutil
@@ -19,36 +20,57 @@ def main() -> None:
     root = pathlib.Path(__file__).resolve().parents[1]
     artifact = f"tokencore-{args.version}"
     zip_path = root / "build" / "distributions" / f"{artifact}-maven.zip"
-    version_path = f"io/github/runlaideng/tokencore/{args.version}"
     output = root / "build" / "release-assets"
     output.mkdir(parents=True, exist_ok=True)
-
+    assets = []
+    suffixes = (".jar", ".pom", ".module", "-sources.jar", "-javadoc.jar")
+    forbidden = (b"jitpack.io", b"com.github.galaxyscitech", b"com.github.paipaipaipai",
+                 b"com.github.alphazero", b"com.github.lailaibtc")
+    modules = {"tokencore": root / "gradle.lockfile",
+               "tokencore-ton": root / "ton" / "gradle.lockfile"}
     with zipfile.ZipFile(zip_path) as archive:
-        names = set(archive.namelist())
-        required = [f"{artifact}{suffix}" for suffix in (".jar", ".pom", ".module", "-sources.jar", "-javadoc.jar")]
-        if "LICENSE" not in names or any(f"{version_path}/{name}" not in names for name in required):
-            raise SystemExit("Incomplete Maven release archive")
-        if any(name.startswith("/") or ".." in pathlib.PurePosixPath(name).parts for name in names):
-            raise SystemExit("Unexpected Maven release archive path")
-
-        pom = archive.read(f"{version_path}/{artifact}.pom")
-        fields = ET.fromstring(pom)
-        ns = {"m": "http://maven.apache.org/POM/4.0.0"}
-        for key, expected in (
-            ("groupId", "io.github.runlaideng"), ("artifactId", "tokencore"), ("version", args.version)
+        entries = archive.namelist()
+        names = set(entries)
+        if len(entries) != len(names) or "LICENSE" not in names or any(
+            name.startswith("/") or ".." in pathlib.PurePosixPath(name).parts or chr(92) in name
+            for name in names
         ):
-            if fields.findtext(f"m:{key}", namespaces=ns) != expected:
-                raise SystemExit(f"Unexpected Maven {key}")
-        lock = (root / "gradle.lockfile").read_bytes().lower()
-        module = archive.read(f"{version_path}/{artifact}.module").lower()
-        forbidden = (b"jitpack.io", b"com.github.galaxyscitech", b"com.github.paipaipaipai",
-                     b"com.github.alphazero", b"com.github.lailaibtc")
-        if any(needle in payload for payload in (lock, pom.lower(), module) for needle in forbidden):
-            raise SystemExit("Legacy dependency present in resolved or published metadata")
-        for name in required:
-            (output / name).write_bytes(archive.read(f"{version_path}/{name}"))
+            raise SystemExit("Unexpected Maven release archive path")
+        for artifact_id, lock_path in modules.items():
+            prefix = f"io/github/runlaideng/{artifact_id}/{args.version}/{artifact_id}-{args.version}"
+            if any(prefix + suffix not in names for suffix in suffixes):
+                raise SystemExit(f"Incomplete Maven release archive for {artifact_id}")
+            data = {suffix: archive.read(prefix + suffix) for suffix in suffixes}
+            fields = ET.fromstring(data[".pom"])
+            ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+            for key, expected in (
+                ("groupId", "io.github.runlaideng"), ("artifactId", artifact_id), ("version", args.version)
+            ):
+                if fields.findtext(f"m:{key}", namespaces=ns) != expected:
+                    raise SystemExit(f"Unexpected Maven {key} for {artifact_id}")
+            module = json.loads(data[".module"])
+            jvm = 11 if artifact_id == "tokencore-ton" else 8
+            variants = {v["name"]: v.get("attributes", {}) for v in module["variants"]}
+            for variant in ("apiElements", "runtimeElements"):
+                if variants.get(variant, {}).get("org.gradle.jvm.version") != jvm:
+                    raise SystemExit(f"Unexpected JVM minimum for {artifact_id}")
+            lock = lock_path.read_bytes().lower()
+            if artifact_id == "tokencore-ton" and any(
+                blocked in lock for blocked in (b"net.java.dev.jna:", b"org.ton.ton4j:tonlib:",
+                                                b"org.ton.ton4j:adnl:", b"org.ton.ton4j:smartcontract:")
+            ):
+                raise SystemExit("Unexpected native/RPC dependency in offline TON module")
+            if artifact_id == "tokencore" and b"org.ton.ton4j:" in lock:
+                raise SystemExit("Optional TON dependencies should not affect the core artifact")
+            if any(needle in payload for payload in (lock, data[".pom"].lower(), data[".module"].lower())
+                   for needle in forbidden):
+                raise SystemExit(f"Legacy dependency present in {artifact_id} metadata")
+            for suffix, binary in data.items():
+                file = output / f"{artifact_id}-{args.version}{suffix}"
+                file.write_bytes(binary)
+                assets.append(file)
     shutil.copyfile(zip_path, output / zip_path.name)
-    assets = [output / name for name in [*required, zip_path.name]]
+    assets.append(output / zip_path.name)
     if args.source_commit is not None:
         source_commit = args.source_commit
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()

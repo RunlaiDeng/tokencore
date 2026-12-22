@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.3'
+version = '3.0.0-rc.4'
 
 repositories {
     mavenCentral()
@@ -129,12 +129,14 @@ tasks.named('sourcesJar') {
 tasks.register('releaseBundle', Zip) {
     group = 'distribution'
     description = 'Build a credential-free, Maven-layout archive for a stable GitHub release'
-    dependsOn tasks.named('check'), tasks.named('publishMavenPublicationToReleaseStagingRepository')
+    dependsOn tasks.named('check'), ':ton:check', tasks.named('publishMavenPublicationToReleaseStagingRepository'),
+            ':ton:publishMavenPublicationToReleaseStagingRepository'
     archiveFileName = "tokencore-${project.version}-maven.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     String releasePath = "${project.group.toString().replace('.', '/')}/tokencore/${project.version}"
     from(layout.buildDirectory.dir('maven-repository')) {
         include "${releasePath}/**"
+        include "${project.group.toString().replace('.', '/')}/tokencore-ton/${project.version}/**"
     }
     from('LICENSE')
 }

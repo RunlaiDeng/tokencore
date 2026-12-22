@@ -40,6 +40,7 @@ or tests.
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
+| TON (optional Java 11 module) | Basechain Wallet V4R2 Ed25519 raw/friendly addresses | Offline native transfer from an already active V4R2 wallet with a positive seqno |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
@@ -50,7 +51,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.3`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.4`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -59,13 +60,13 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.3 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.4 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
 After verification, extract the Maven ZIP to a controlled local directory and
 configure that directory as a Maven repository restricted to
-`io.github.runlaideng:tokencore`. Do not put a different historical tokencore
+`io.github.runlaideng:tokencore` and, if needed, `io.github.runlaideng:tokencore-ton`. Do not put a different historical tokencore
 artifact on the same runtime classpath.
 
 ### Configure chains before loading wallets
@@ -157,6 +158,19 @@ object and epoch with a separate trusted node client before signing. Neither
 path fetches chain state, sponsors or broadcasts a transaction. Sui and Aptos
 provide raw-key APIs here, not new mnemonic or keystore integration.
 
+### Native TON in the optional module
+
+The separate `io.github.runlaideng:tokencore-ton` artifact requires **Java
+11+**; the core jar does not depend on it. `TonV4R2Transfer` derives and signs
+for an already active basechain Wallet V4R2. Supply the network, the wallet
+ID, sender and recipient, amount in nanotons, positive seqno, explicit Unix
+expiry, and an intentional bounce setting. The result is a signed base64
+bag of cells and a normalized **message** hash, not an executed transaction
+ID. Confirm the wallet state and expiry with an independent trusted client.
+Raw addresses do not encode a network; never reuse a wallet ID and key
+across networks. Wallet deployment, Wallet V5, Jettons and RPC are not
+implemented in this module.
+
 ### Local encrypted wallets
 
 Set `WalletManager.storage` to a dedicated, access-controlled directory, call
@@ -171,7 +185,8 @@ multiple processes, and never log mnemonics, passwords, or decrypted keys.
 
 ```bash
 ./gradlew clean build generatePomFileForMavenPublication
-./gradlew test --rerun-tasks -PtestJavaHome=/path/to/jdk8
+./gradlew :test --rerun-tasks -PtestJavaHome=/path/to/jdk8
+./gradlew :ton:test --rerun-tasks -PtestTonJavaHome=/path/to/jdk11
 ```
 
 The wrapper is checksum-pinned, dependencies are locked, and CI builds on

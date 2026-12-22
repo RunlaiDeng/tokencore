@@ -18,6 +18,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
 | Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
 | Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
+| TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, Wallet V5, plugin, Jetton, or NFT builder | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
 ## 3.0 acceptance by protocol family
@@ -32,8 +33,9 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 3. Extend native families in separate candidates: Aptos and Sui native
    payments are present (distinct BCS, accounts and transaction formats);
    Cosmos SDK bank transfers are present, IBC remains; XRP native payments
-   support tags, other capabilities remain. Stellar, NEAR, TON, Cardano and
-   Polkadot still require their native address and transaction formats. For each,
+   support tags, other capabilities remain. TON native V4R2 payments are in
+   an independent Java 11 module; V5 and tokens remain. Stellar, NEAR, Cardano
+   and Polkadot still require their native address and transaction formats. For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.
 4. Use a maintained standards implementation for each explicitly supported

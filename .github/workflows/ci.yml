@@ -28,6 +28,7 @@ jobs:
         with:
           java-version: |
             8
+            11
             ${{ matrix.java }}
           distribution: temurin
 
@@ -40,7 +41,11 @@ jobs:
 
       - name: Verify Java 8 consumer runtime
         if: matrix.java == '21'
-        run: ./gradlew --no-daemon test --rerun-tasks -PtestJavaHome="$JAVA_HOME_8_X64"
+        run: ./gradlew --no-daemon :test --rerun-tasks -PtestJavaHome="$JAVA_HOME_8_X64"
+
+      - name: Verify TON on its minimum Java 11 runtime
+        if: matrix.java == '21'
+        run: ./gradlew --no-daemon :ton:test --rerun-tasks -PtestTonJavaHome="$JAVA_HOME_11_X64"
 
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
@@ -67,4 +72,6 @@ jobs:
           path: |
             build/reports/tests/test/
             build/test-results/test/
+            ton/build/reports/tests/test/
+            ton/build/test-results/test/
           retention-days: 7

@@ -1,6 +1,6 @@
 # Releasing Tokencore without the historical build service
 
-The source branch currently builds **3.0.0-rc.3**. An Actions candidate is not
+The source branch currently builds **3.0.0-rc.4**. An Actions candidate is not
 a published stable version. Do not create `v3.0.0` while 3.0 acceptance remains
 open. Historical tags are not rewritten.
 
@@ -8,7 +8,7 @@ open. Historical tags are not rewritten.
 
 A verified stable release will use Maven coordinate
 `io.github.runlaideng:tokencore:3.0.0`. Source candidate versions use their
-explicit suffix (for example `3.0.0-rc.3`). All external dependencies use Maven
+explicit suffix (for example `3.0.0-rc.4`). All external dependencies use Maven
 Central; the Tokencore package is provided in a public GitHub Release
 Maven-layout ZIP, not a Central listing or a Maven endpoint.
 
@@ -20,12 +20,16 @@ repository scoped to this module so it does not shadow Maven Central modules:
 repositories {
     exclusiveContent {
         forRepository { maven { url = uri('/path/to/verified-tokencore-maven-directory') } }
-        filter { includeModule('io.github.runlaideng', 'tokencore') }
+        filter {
+            includeModule('io.github.runlaideng', 'tokencore')
+            includeModule('io.github.runlaideng', 'tokencore-ton')  // optional
+        }
     }
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.3'
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.4'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.4'  // Java 11+
 }
 ```
 
@@ -34,10 +38,12 @@ Never mix these classes with the old build-service artifact on the same classpat
 
 ## Maintainer gates
 
-1. Review and run regression suites on JDK 21/25 and Java 8 consumer runtime.
+1. Review and run regression suites on JDK 21/25, Java 8 for the core and
+   Java 11 for the optional TON module.
    Run java-wallet against the exact candidate Maven ZIP and compare its hash.
 2. Build the staged artifact on the exact tracked source tree. The archive
-   contains a versioned JAR, POM, Gradle module, sources and Javadoc. Each asset,
+   contains a versioned JAR, POM, Gradle module, sources and Javadoc for each
+   artifact. Each asset,
    and a Git archive of the corresponding GPLv3 source **including the build
    scripts**, appears in `SHA256SUMS`; `SOURCE_COMMIT` pins the source commit.
    All runtime dependencies are separately resolvable from Maven Central.
@@ -53,5 +59,5 @@ Never mix these classes with the old build-service artifact on the same classpat
 
 Release builds intentionally avoid signing real transactions, handling user
 keys, and deploying network infrastructure. Build compatibility minimum is a
-currently supported Gradle JDK, with JDK 21 recommended; the artifact targets
-Java 8 and has an explicit Java 8 runtime test.
+currently supported Gradle JDK, with JDK 21 recommended; Tokencore targets
+Java 8 and Tokencore TON targets Java 11, with separate runtime tests.

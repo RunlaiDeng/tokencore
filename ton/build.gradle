@@ -1,0 +1,104 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = rootProject.group
+version = rootProject.version
+
+repositories {
+    mavenCentral()
+}
+
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+    withSourcesJar()
+    withJavadocJar()
+}
+
+dependencies {
+    // Only offline TON primitives. Do not pull in a node, native Tonlib or ADNL client.
+    implementation('org.ton.ton4j:tlb:2.2.0') {
+        // The adapter uses TON data structures only, not SDK helpers for native libraries,
+        // machine-specific tooling, annotation processing or installing a logging backend.
+        exclude group: 'ch.qos.logback'
+        exclude group: 'net.java.dev.jna'
+        exclude group: 'org.projectlombok'
+    }
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+    implementation 'com.google.code.gson:gson:2.15.0'
+    implementation 'commons-codec:commons-codec:1.23.0'
+    implementation 'commons-io:commons-io:2.22.0'
+    implementation 'org.apache.commons:commons-lang3:3.22.0'
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 11
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+    options.addBooleanOption('notimestamp', true)
+}
+
+test {
+    useJUnitPlatform()
+    if (providers.gradleProperty('testTonJavaHome').isPresent()) {
+        executable = file("${providers.gradleProperty('testTonJavaHome').get()}/bin/java").absolutePath
+    }
+    testLogging { events 'passed', 'skipped', 'failed' }
+}
+
+['jar', 'sourcesJar'].each { archive ->
+    tasks.named(archive) { from(rootProject.file('LICENSE')) { into('META-INF') } }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = 'releaseStaging'
+            url = rootProject.layout.buildDirectory.dir('maven-repository')
+        }
+    }
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            artifactId = 'tokencore-ton'
+            pom {
+                name = 'Tokencore TON'
+                description = 'Offline TON Wallet V4R2 transfer module for Java 11+'
+                url = 'https://github.com/RunlaiDeng/tokencore'
+                licenses {
+                    license {
+                        name = 'GNU General Public License, version 3'
+                        url = 'https://www.gnu.org/licenses/gpl-3.0.html'
+                        distribution = 'repo'
+                    }
+                }
+                scm {
+                    url = 'https://github.com/RunlaiDeng/tokencore'
+                    connection = 'scm:git:https://github.com/RunlaiDeng/tokencore.git'
+                }
+            }
+            versionMapping {
+                usage('java-api') { fromResolutionOf('runtimeClasspath') }
+                usage('java-runtime') { fromResolutionResult() }
+            }
+        }
+    }
+}

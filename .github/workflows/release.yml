@@ -126,4 +126,7 @@ jobs:
             "tokencore-${REQUESTED_VERSION}-maven.zip" "tokencore-${REQUESTED_VERSION}.jar" \
             "tokencore-${REQUESTED_VERSION}.pom" "tokencore-${REQUESTED_VERSION}.module" \
             "tokencore-${REQUESTED_VERSION}-sources.jar" "tokencore-${REQUESTED_VERSION}-javadoc.jar" \
-            "tokencore-${REQUESTED_VERSION}-source.tar.gz" SHA256SUMS SOURCE_COMMIT
+            "tokencore-ton-${REQUESTED_VERSION}.jar" "tokencore-ton-${REQUESTED_VERSION}.pom" \
+            "tokencore-ton-${REQUESTED_VERSION}.module" "tokencore-ton-${REQUESTED_VERSION}-sources.jar" \
+            "tokencore-ton-${REQUESTED_VERSION}-javadoc.jar" "tokencore-${REQUESTED_VERSION}-source.tar.gz" \
+            SHA256SUMS SOURCE_COMMIT
