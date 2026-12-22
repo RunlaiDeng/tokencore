@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.16'
+version = '3.0.0-rc.17'
 
 repositories {
     mavenCentral()
@@ -127,6 +127,22 @@ tasks.register('quickStart', JavaExec) {
     description = 'Run the offline walkthrough using a public test key'
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'org.consenlabs.tokencore.examples.OfflineQuickStart'
+}
+
+def solanaSvmClasspath = layout.buildDirectory.file('interop/solana-classpath.txt')
+tasks.register('writeSolanaSvmClasspath') {
+    group = 'verification'
+    description = 'Prepare classpath for the local SVM runner with the packaged core JAR'
+    dependsOn tasks.named('jar'), tasks.named('testClasses')
+    def candidate = tasks.named('jar').flatMap { it.archiveFile }
+    def interopClasses = files(sourceSets.test.output.classesDirs, candidate, configurations.testRuntimeClasspath)
+    inputs.files(interopClasses)
+    outputs.file(solanaSvmClasspath)
+    doLast {
+        File output = solanaSvmClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interopClasses.asPath + System.lineSeparator()
+    }
 }
 
 tasks.named('jar') {

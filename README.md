@@ -36,7 +36,7 @@ or tests.
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
-| Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/limited Token-2022 and standalone idempotent ATA creation, legacy or static-key v0 |
+| Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay, legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
@@ -50,15 +50,15 @@ or tests.
 
 The core JAR has no Taproot or PSBT signer; the optional Bitcoin module
 implements only the bounded flow listed above. No capability is implied for
-P2WSH, general PSBT, Solana
-address lookup tables, Token-2022 extension accounts, or other transaction formats not listed above. Use
+P2WSH, general PSBT, Solana address lookup tables, additional Token-2022
+extensions, or other transaction formats not listed above. Use
 `ChainCapabilities.describe(chainType)` and the [coverage matrix](docs/chain-capabilities.md)
 instead of assuming that an address handler implies RPC, indexing, or full
 wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.16`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.17`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.16 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.17 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -187,7 +187,14 @@ It derives the address from the owner, exact token program and mint, then
 prepares ATA creation for the payer or another owner. Program-owned
 addresses require explicit opt-in. The payer covers rent for new accounts.
 This SDK cannot check rent, mint owner, balance, account existence, or
-confirmation. ATA creation and a subsequent transfer are not one atomic flow.
+confirmation. That standalone builder never pays a recipient.
+
+For a single transaction that works whether the recipient ATA is already
+present or still absent, use `SolanaAtomicTokenPayment`. It derives both
+canonical ATAs, validates reviewed mint/token-account snapshots, and signs
+CreateIdempotent and TransferChecked together. The sender pays any new ATA
+rent in addition to the transaction fee. See the
+[exact scope and local rollback proof](docs/solana-atomic-token-payment.md).
 
 ### Filecoin and Solana offline transfers
 

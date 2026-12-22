@@ -55,9 +55,13 @@ The Polkadot SDK builds a bounded XCM V5 native DOT teleport from Asset Hub
 to People only, with two pinned runtime profiles and a signed V4 source
 extrinsic. This is not generic XCM routing or a settlement flow.
 
+Solana atomic ATA create + checked transfer now signs one transaction for
+classic SPL and the no-extra-extension Token-2022 profile. The packed JAR
+is exercised against both programs in LiteSVM, including rollback when
+the transfer instruction fails after the ATA instruction succeeds.
+
 Stage these capabilities separately: broader Bitcoin PSBT and Taproot
-support; Solana atomic provision + transfer and additional Token-2022
-extensions; TON extensions, sponsored flows and NFT support; IBC v2 and
+support; additional Solana Token-2022 extensions; TON extensions, sponsored flows and NFT support; IBC v2 and
 relaying/settlement verification; other Polkadot XCM routes and refund handling; additional non-EVM assets
 and account types;
 and RPC/scan and testnet settlement in applications that provide those

@@ -1,0 +1,4 @@
+# Test-only packages. Wheel hashes from PyPI; compatible with CPython 3.10+.
+solders==0.29.0 --hash=sha256:00524baf575ae5edb2ba43cdb1d80491c59efdc16b48fec96a6f929c0401d0e4
+jsonalias==0.1.1 --hash=sha256:a56d2888e6397812c606156504e861e8ec00e188005af149f003c787db3d3f18
+typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8

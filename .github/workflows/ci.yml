@@ -57,6 +57,17 @@ jobs:
             -PtestTonJavaHome="$JAVA_HOME_11_X64" -PtestCardanoJavaHome="$JAVA_HOME_11_X64" \
             -PtestBitcoinJavaHome="$JAVA_HOME_11_X64"
 
+      - name: Verify atomic Solana transfer and rollback in local LiteSVM
+        if: matrix.java == '21'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tokencore-solana-svm"
+          "$RUNNER_TEMP/tokencore-solana-svm/bin/python" -m pip --isolated --disable-pip-version-check install \
+            --index-url https://pypi.org/simple --require-hashes --only-binary=:all: \
+            -r interop/solana/requirements-linux-x86_64.txt
+          ./gradlew --no-daemon writeSolanaSvmClasspath
+          "$RUNNER_TEMP/tokencore-solana-svm/bin/python" interop/solana/oracle.py \
+            --candidate-classpath build/interop/solana-classpath.txt
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash
