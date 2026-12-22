@@ -1,12 +1,14 @@
 package org.consenlabs.tokencore.wallet;
 
 import org.consenlabs.tokencore.foundation.utils.MnemonicUtil;
+import org.consenlabs.tokencore.wallet.address.SolanaKeyMaterial;
 import org.consenlabs.tokencore.wallet.model.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -198,6 +200,44 @@ class WalletManagerTest {
     void mustFindWalletById_nonExistent_shouldThrow() {
         assertThrows(TokenException.class, () ->
                 WalletManager.mustFindWalletById("nonexistent-id"));
+    }
+
+    @Test
+    void restoresSolanaDerivationIntoAnEncryptedWalletAndReloadsIt() {
+        Identity.createIdentity("test", "password123", "", Network.TESTNET, Metadata.NONE);
+        // Public Solana Cookbook recovery phrase, not a customer secret.
+        String words = "neither lonely flavor argue grass remind eye tag avocado spot unusual intact";
+        byte[] seed = SolanaKeyMaterial.deriveSeed(words, SolanaKeyMaterial.accountPath(0));
+        byte[] expected = seed.clone();
+        Metadata metadata = new Metadata(ChainType.SOLANA, Network.TESTNET, "Solana test", "");
+        metadata.setSource(Metadata.FROM_MNEMONIC);
+        try {
+            Wallet wallet = WalletManager.importSolanaSeed(metadata, seed, "test-only-password");
+            assertArrayEquals(expected, seed);
+            assertEquals("5vftMkHL72JaJG6ExQfGAsT2uGVHpRR7oTNUPMs68Y2N", wallet.getAddress());
+            assertFalse(wallet.hasMnemonic());
+            String keystore = WalletManager.exportKeystore(wallet.getId(), "test-only-password");
+            assertFalse(keystore.contains(words));
+            assertFalse(keystore.contains("95756468025e5f69cf191815b443d5aedf7f6d613ef729b3e2a3031fd7aa4f31"));
+            assertThrows(TokenException.class,
+                    () -> WalletManager.importSolanaSeed(metadata, seed, "test-only-password"));
+            WalletManager.scanWallets();
+            Wallet loaded = WalletManager.findWalletByAddress(ChainType.SOLANA, wallet.getAddress());
+            assertNotNull(loaded);
+            assertEquals(wallet.getId(), loaded.getId());
+            assertArrayEquals(seed, loaded.getKeystore().decryptCiphertext("test-only-password"));
+        } finally {
+            Arrays.fill(seed, (byte) 0);
+            Arrays.fill(expected, (byte) 0);
+        }
+    }
+
+    @Test
+    void rejectsSolanaSeedImportWithoutAnIdentityBeforeWritingTheWallet() {
+        Metadata metadata = new Metadata(ChainType.SOLANA, Network.TESTNET, "unconfigured", "");
+        assertThrows(TokenException.class,
+                () -> WalletManager.importSolanaSeed(metadata, new byte[32], "test-only-password"));
+        assertTrue(WalletManager.getKeyMap().isEmpty());
     }
 
     @Test

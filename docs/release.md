@@ -1,16 +1,15 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.12**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-A verified stable release will use Maven coordinate
-`io.github.runlaideng:tokencore:3.0.0`. Source candidate versions use their
-explicit suffix (for example `3.0.0-rc.10`). All external dependencies use Maven
-Central; the Tokencore package is provided in a public GitHub Release
-Maven-layout ZIP, not a Central listing or a Maven endpoint.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.12`.
+The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
+build. Dependencies resolve from Maven Central; Tokencore itself is not a
+Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
 
 For an approved artifact, verify the Maven ZIP against the expected SHA-256
 recorded in your dependency configuration, then extract it. Keep the
@@ -29,9 +28,9 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0'  // Java 11+
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.12'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.12'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.12'  // Java 11+
 }
 ```
 

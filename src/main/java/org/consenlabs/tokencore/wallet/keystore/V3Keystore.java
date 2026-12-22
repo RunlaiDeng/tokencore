@@ -62,7 +62,25 @@ public class V3Keystore extends IMTKeystore implements ExportableKeystore {
         } else {
             throw new TokenException(String.format("Unsupported chain type for V3Keystore: %s", metadata.getChainType()));
         }
-        this.crypto = Crypto.createPBKDF2Crypto(password, prvKeyBytes);
+        initialize(metadata, password, prvKeyBytes, id);
+    }
+
+    /**
+     * Stores the already-derived Solana seed in the existing V3 format.
+     * The caller owns and clears the seed; a mnemonic or CLI export is never stored.
+     */
+    public static V3Keystore createSolana(Metadata metadata, String password, byte[] seed) {
+        if (metadata == null || !ChainType.SOLANA.equals(metadata.getChainType())) {
+            throw new IllegalArgumentException("Solana keystore requires SOLANA metadata");
+        }
+        V3Keystore keystore = new V3Keystore();
+        keystore.address = new SolanaAddressCreator().fromPrivateKey(seed);
+        keystore.initialize(metadata, password, seed, "");
+        return keystore;
+    }
+
+    private void initialize(Metadata metadata, String password, byte[] keyBytes, String id) {
+        this.crypto = Crypto.createPBKDF2Crypto(password, keyBytes);
         metadata.setWalletType(Metadata.V3);
         this.metadata = metadata;
         this.version = VERSION;
