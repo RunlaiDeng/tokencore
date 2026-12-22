@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.21`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.22`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.21 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.22 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -133,6 +133,28 @@ When reading untrusted JSON, configure the parser to reject duplicate keys
 expected domain, verifying contract, chain, operations and expiry before
 signing. The SDK hashes the supplied domain; it does not tell you whether
 the requested authorization is safe or provide application-level replay protection.
+
+### Import a Web3 V3 keystore offline
+
+With a local identity initialized, use `WalletManager.importWalletFromKeystore(
+metadata, json, password, false)` for an Ethereum V3 keystore. An absent
+`address` is valid: the wallet derives it after verifying the password.
+If present it must match the locally derived address. Before receiving funds,
+compare the derived address with a trusted backup or independent record. A wrong password
+returns `mac_unmatch`; invalid formats are rejected before key derivation.
+This also applies to lookup via `findWalletByKeystore`. Solana still
+requires an exact matching declared address.
+
+The importer accepts AES-128-CTR, PBKDF2-HMAC-SHA256 or scrypt, and retains
+legacy AES-128-CBC reading. KDF output is 32–64 bytes with 1–1024 bytes of
+salt. The import budget is at most two million PBKDF2 iterations across
+SHA-256 output blocks, or 256 MiB of scrypt ROM, plus its bounded scratch
+space; scrypt requires a power-of-two order and limits aggregate work.
+These are local compatibility/resource ceilings, not recommendations for
+generating keystores. Existing exports retain their format and KDF settings.
+New passwords are encoded as supplied UTF-8 without normalization. Reads
+on legacy non-UTF-8 runtimes can also authenticate a historical export made
+with that platform charset.
 
 ### Native SegWit on Bitcoin
 

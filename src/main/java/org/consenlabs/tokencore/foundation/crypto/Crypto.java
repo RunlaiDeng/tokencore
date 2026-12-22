@@ -4,12 +4,14 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.google.common.base.Strings;
 import org.consenlabs.tokencore.foundation.utils.CachedDerivedKey;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Arrays;
 
 @JsonTypeInfo(
@@ -42,10 +44,14 @@ public class Crypto<T extends KDFParams> {
   }
 
   @JsonIgnore
-  private CachedDerivedKey cachedDerivedKey;
+  private volatile CachedDerivedKey cachedDerivedKey;
 
-  private void setCachedDerivedKey(CachedDerivedKey cachedDerivedKey) {
-    this.cachedDerivedKey = cachedDerivedKey;
+  private synchronized void setCachedDerivedKey(CachedDerivedKey replacement) {
+    CachedDerivedKey previous = this.cachedDerivedKey;
+    this.cachedDerivedKey = replacement;
+    if (previous != null) {
+      previous.clear();
+    }
   }
 
   String kdf;
@@ -67,6 +73,9 @@ public class Crypto<T extends KDFParams> {
 
 
   private static Crypto createCrypto(String password, byte[] origin, String kdfType, boolean isCached) {
+    if (origin == null || origin.length == 0 || origin.length > KeystoreLimits.MAX_CIPHERTEXT_BYTES) {
+      throw new TokenException(Messages.WALLET_INVALID);
+    }
     Crypto crypto = PBKDF2Crypto.PBKDF2.equals(kdfType) ? PBKDF2Crypto.createPBKDF2Crypto() : SCryptCrypto.createSCryptCrypto();
 
     crypto.setCipher(CTR);
@@ -75,20 +84,18 @@ public class Crypto<T extends KDFParams> {
     cipherparams.setIv(NumericUtil.bytesToHex(iv));
     crypto.setCipherparams(cipherparams);
 
-    byte[] derivedKey = crypto.getValidDerivedKey(password);
-
-    if (isCached) {
-      crypto.setCachedDerivedKey(new CachedDerivedKey(password, derivedKey));
+    byte[] derivedKey = crypto.derive(password, StandardCharsets.UTF_8);
+    try {
+      byte[] encrypted = crypto.encrypt(derivedKey, iv, origin);
+      crypto.ciphertext = NumericUtil.bytesToHex(encrypted);
+      crypto.mac = NumericUtil.bytesToHex(Hash.generateMac(derivedKey, encrypted));
+      if (isCached) {
+        crypto.setCachedDerivedKey(new CachedDerivedKey(password, derivedKey));
+      }
+      return crypto;
+    } finally {
+      Arrays.fill(derivedKey, (byte) 0);
     }
-
-    byte[] encrypted = crypto.encrypt(derivedKey, iv, origin);
-
-    crypto.ciphertext = NumericUtil.bytesToHex(encrypted);
-
-    byte[] mac = Hash.generateMac(derivedKey, encrypted);
-    crypto.mac = NumericUtil.bytesToHex(mac);
-
-    return crypto;
   }
 
   Crypto() {
@@ -96,57 +103,90 @@ public class Crypto<T extends KDFParams> {
 
   public boolean verifyPassword(String password) {
     try {
-      getCachedDerivedKey(password);
+      byte[] derivedKey = verifiedDerivedKey(password);
+      Arrays.fill(derivedKey, (byte) 0);
       return true;
-    } catch (Exception ignored) {
+    } catch (RuntimeException ignored) {
       return false;
     }
   }
 
   public void cacheDerivedKey(String password) {
-    byte[] derivedKey = getValidDerivedKey(password);
-    this.cachedDerivedKey = new CachedDerivedKey(password, derivedKey);
-  }
-
-  private byte[] getCachedDerivedKey(String password) {
-    if (cachedDerivedKey != null) {
-      byte[] derivedKey = cachedDerivedKey.getDerivedKey(password);
-      if (derivedKey != null) {
-        return derivedKey;
-      }
+    byte[] derivedKey = verifiedDerivedKey(password);
+    try {
+      setCachedDerivedKey(new CachedDerivedKey(password, derivedKey));
+    } finally {
+      Arrays.fill(derivedKey, (byte) 0);
     }
-
-    return getValidDerivedKey(password);
   }
 
   public void clearCachedDerivedKey() {
-    this.cachedDerivedKey = null;
+    setCachedDerivedKey(null);
   }
 
-  private byte[] getValidDerivedKey(String password) {
-    byte[] derivedKey = generateDerivedKey(password.getBytes());
-    if (this.mac == null) return derivedKey;
-    byte[] mac = NumericUtil.hexToBytes(this.mac);
-    byte[] cipherText = NumericUtil.hexToBytes(getCiphertext());
-
-    byte[] derivedMac = Hash.generateMac(derivedKey, cipherText);
-    if (Arrays.equals(derivedMac, mac)) {
-      return derivedKey;
-    } else {
+  private byte[] verifiedDerivedKey(String password) {
+    validate();
+    if (password == null) {
       throw new TokenException(Messages.WALLET_INVALID_PASSWORD);
+    }
+    byte[] expectedMac = KeystoreLimits.decodeHex(mac);
+    byte[] encrypted = KeystoreLimits.decodeHex(ciphertext);
+    CachedDerivedKey cache = cachedDerivedKey;
+    if (cache != null) {
+      byte[] key = cache.getDerivedKey(password);
+      if (key != null) {
+        if (macMatches(key, expectedMac, encrypted)) {
+          return key;
+        }
+        Arrays.fill(key, (byte) 0);
+      }
+    }
+    byte[] key = derive(password, StandardCharsets.UTF_8);
+    if (macMatches(key, expectedMac, encrypted)) {
+      return key;
+    }
+    Arrays.fill(key, (byte) 0);
+    // Historical writers used the platform charset. Allow reading such files on
+    // those same runtimes while all newly written passwords use explicit UTF-8.
+    Charset originalCharset = Charset.defaultCharset();
+    if (!StandardCharsets.UTF_8.equals(originalCharset)) {
+      byte[] legacy = derive(password, originalCharset);
+      if (macMatches(legacy, expectedMac, encrypted)) {
+        return legacy;
+      }
+      Arrays.fill(legacy, (byte) 0);
+    }
+    throw new TokenException(Messages.WALLET_INVALID_PASSWORD);
+  }
+
+  private static boolean macMatches(byte[] key, byte[] expected, byte[] encrypted) {
+    return MessageDigest.isEqual(expected, Hash.generateMac(key, encrypted));
+  }
+
+  private byte[] derive(String password, Charset charset) {
+    if (password == null) {
+      throw new TokenException(Messages.WALLET_INVALID_PASSWORD);
+    }
+    byte[] bytes = password.getBytes(charset);
+    try {
+      return generateDerivedKey(bytes);
+    } finally {
+      Arrays.fill(bytes, (byte) 0);
     }
   }
 
   public void validate() {
     if ((!CTR.equals(cipher) && !CBC.equals(cipher)) || cipherparams == null
-        || Strings.isNullOrEmpty(mac) || Strings.isNullOrEmpty(ciphertext)
+        || !KeystoreLimits.validHex(mac, KeystoreLimits.MAC_BYTES, KeystoreLimits.MAC_BYTES)
+        || !KeystoreLimits.validHex(ciphertext, 1, KeystoreLimits.MAX_CIPHERTEXT_BYTES)
         || kdfparams == null) {
       throw new TokenException(Messages.WALLET_INVALID);
     }
-
     cipherparams.validate();
     kdfparams.validate();
-
+    if (CBC.equals(cipher) && KeystoreLimits.decodeHex(ciphertext).length % IV_LENGTH != 0) {
+      throw new TokenException(Messages.WALLET_INVALID);
+    }
   }
 
   byte[] generateDerivedKey(byte[] password) {
@@ -155,49 +195,59 @@ public class Crypto<T extends KDFParams> {
 
   private byte[] encrypt(byte[] derivedKey, byte[] iv, byte[] text) {
 
-    byte[] encryptKey = Arrays.copyOfRange(derivedKey, 0, 16);
+    byte[] encryptKey = Arrays.copyOfRange(derivedKey, 0, IV_LENGTH);
 
-    if (CTR.equals(cipher)) {
-      return AES.encryptByCTRNoPadding(text, encryptKey, iv);
-    } else {
-      return AES.encryptByCBCNoPadding(text, encryptKey, iv);
+    try {
+      return CTR.equals(cipher) ? AES.encryptByCTRNoPadding(text, encryptKey, iv)
+          : AES.encryptByCBCNoPadding(text, encryptKey, iv);
+    } finally {
+      Arrays.fill(encryptKey, (byte) 0);
     }
   }
 
   public byte[] decrypt(String password) {
-    byte[] derivedKey = getCachedDerivedKey(password);
-    byte[] iv = NumericUtil.hexToBytes(this.getCipherparams().getIv());
-    byte[] encrypted = NumericUtil.hexToBytes(this.getCiphertext());
-
-    return decrypt(derivedKey, iv, encrypted);
+    byte[] derivedKey = verifiedDerivedKey(password);
+    try {
+      return decrypt(derivedKey, KeystoreLimits.decodeHex(cipherparams.getIv()), KeystoreLimits.decodeHex(ciphertext));
+    } finally {
+      Arrays.fill(derivedKey, (byte) 0);
+    }
   }
 
   private byte[] decrypt(byte[] derivedKey, byte[] iv, byte[] text) {
-    byte[] encryptKey = Arrays.copyOfRange(derivedKey, 0, 16);
-
-    if (CTR.equals(cipher)) {
-      return AES.decryptByCTRNoPadding(text, encryptKey, iv);
-    } else {
-      return AES.decryptByCBCNoPadding(text, encryptKey, iv);
+    byte[] encryptKey = Arrays.copyOfRange(derivedKey, 0, IV_LENGTH);
+    try {
+      return CTR.equals(cipher) ? AES.decryptByCTRNoPadding(text, encryptKey, iv)
+          : AES.decryptByCBCNoPadding(text, encryptKey, iv);
+    } finally {
+      Arrays.fill(encryptKey, (byte) 0);
     }
   }
 
   public EncPair deriveEncPair(String password, byte[] origin) {
-    byte[] derivedKey = getCachedDerivedKey(password);
-    EncPair encPair = new EncPair();
-    byte[] iv = NumericUtil.generateRandomBytes(16);
-    byte[] encrypted = this.encrypt(derivedKey, iv, origin);
-
-    encPair.setEncStr(NumericUtil.bytesToHex(encrypted));
-    encPair.setNonce(NumericUtil.bytesToHex(iv));
-
-    return encPair;
+    byte[] derivedKey = verifiedDerivedKey(password);
+    try {
+      EncPair pair = new EncPair();
+      byte[] iv = NumericUtil.generateRandomBytes(IV_LENGTH);
+      pair.setEncStr(NumericUtil.bytesToHex(encrypt(derivedKey, iv, origin)));
+      pair.setNonce(NumericUtil.bytesToHex(iv));
+      return pair;
+    } finally {
+      Arrays.fill(derivedKey, (byte) 0);
+    }
   }
 
-  public byte[] decryptEncPair(String password, EncPair encPair) {
-    byte[] derivedKey = getCachedDerivedKey(password);
-    byte[] iv = NumericUtil.hexToBytes(encPair.getNonce());
-    return decrypt(derivedKey, iv, NumericUtil.hexToBytes(encPair.getEncStr()));
+  public byte[] decryptEncPair(String password, EncPair pair) {
+    if (pair == null || !KeystoreLimits.validHex(pair.getNonce(), IV_LENGTH, IV_LENGTH)
+        || !KeystoreLimits.validHex(pair.getEncStr(), 0, KeystoreLimits.MAX_CIPHERTEXT_BYTES)) {
+      throw new TokenException(Messages.WALLET_INVALID);
+    }
+    byte[] derivedKey = verifiedDerivedKey(password);
+    try {
+      return decrypt(derivedKey, KeystoreLimits.decodeHex(pair.getNonce()), KeystoreLimits.decodeHex(pair.getEncStr()));
+    } finally {
+      Arrays.fill(derivedKey, (byte) 0);
+    }
   }
 
   @JsonProperty(required = true)
@@ -232,26 +282,32 @@ public class Crypto<T extends KDFParams> {
 
   public void setCiphertext(String ciphertext) {
     this.ciphertext = ciphertext;
+    clearCachedDerivedKey();
   }
 
   public void setMac(String mac) {
     this.mac = mac;
+    clearCachedDerivedKey();
   }
 
   public void setCipher(String cipher) {
     this.cipher = cipher;
+    clearCachedDerivedKey();
   }
 
   public void setCipherparams(CipherParams cipherparams) {
     this.cipherparams = cipherparams;
+    clearCachedDerivedKey();
   }
 
   public void setKdf(String kdf) {
     this.kdf = kdf;
+    clearCachedDerivedKey();
   }
 
   public void setKdfparams(T kdfparams) {
     this.kdfparams = kdfparams;
+    clearCachedDerivedKey();
   }
 
   @Override

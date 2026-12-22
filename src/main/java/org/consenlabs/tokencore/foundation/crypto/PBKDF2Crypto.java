@@ -1,11 +1,9 @@
 package org.consenlabs.tokencore.foundation.crypto;
 
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
-import org.consenlabs.tokencore.wallet.model.Messages;
-import org.consenlabs.tokencore.wallet.model.TokenException;
-import org.spongycastle.crypto.digests.SHA256Digest;
-import org.spongycastle.crypto.generators.PKCS5S2ParametersGenerator;
-import org.spongycastle.crypto.params.KeyParameter;
+import org.bouncycastle.crypto.digests.SHA256Digest;
+import org.bouncycastle.crypto.generators.PKCS5S2ParametersGenerator;
+import org.bouncycastle.crypto.params.KeyParameter;
 
 /**
  * Created by xyz on 2018/2/3.
@@ -31,13 +29,10 @@ public final class PBKDF2Crypto extends Crypto<PBKDF2Params> {
   @Override
   public byte[] generateDerivedKey(byte[] password) {
     PBKDF2Params params = this.kdfparams;
-    if (!PBKDF2Params.PRF.equals(params.getPrf())) {
-      throw new TokenException(Messages.PRF_UNSUPPORTED);
-    }
-
+    params.validate();
     PKCS5S2ParametersGenerator generator = new PKCS5S2ParametersGenerator(new SHA256Digest());
-    generator.init(password, NumericUtil.hexToBytes(params.getSalt()), params.getC());
-    return ((KeyParameter) generator.generateDerivedParameters(256)).getKey();
+    generator.init(password, KeystoreLimits.decodeHex(params.getSalt()), params.getC());
+    return ((KeyParameter) generator.generateDerivedParameters(params.getDklen() * Byte.SIZE)).getKey();
   }
 
 }

@@ -203,7 +203,7 @@ class WalletManagerTest {
     }
 
     @Test
-    void restoresSolanaDerivationIntoAnEncryptedWalletAndReloadsIt() {
+    void restoresSolanaDerivationIntoAnEncryptedWalletAndReloadsIt() throws Exception {
         Identity.createIdentity("test", "password123", "", Network.TESTNET, Metadata.NONE);
         // Public Solana Cookbook recovery phrase, not a customer secret.
         String words = "neither lonely flavor argue grass remind eye tag avocado spot unusual intact";
@@ -219,6 +219,14 @@ class WalletManagerTest {
             String keystore = WalletManager.exportKeystore(wallet.getId(), "test-only-password");
             assertFalse(keystore.contains(words));
             assertFalse(keystore.contains("95756468025e5f69cf191815b443d5aedf7f6d613ef729b3e2a3031fd7aa4f31"));
+            assertEquals(wallet.getId(),
+                    WalletManager.findWalletByKeystore(ChainType.SOLANA, keystore, "test-only-password").getId());
+            com.fasterxml.jackson.databind.node.ObjectNode v3 =
+                    (com.fasterxml.jackson.databind.node.ObjectNode) new com.fasterxml.jackson.databind.ObjectMapper()
+                            .readTree(keystore);
+            v3.remove("address");
+            assertEquals(Messages.WALLET_INVALID_KEYSTORE, assertThrows(TokenException.class,
+                    () -> WalletManager.findWalletByKeystore(ChainType.SOLANA, v3.toString(), "test-only-password")).getMessage());
             assertThrows(TokenException.class,
                     () -> WalletManager.importSolanaSeed(metadata, seed, "test-only-password"));
             WalletManager.scanWallets();

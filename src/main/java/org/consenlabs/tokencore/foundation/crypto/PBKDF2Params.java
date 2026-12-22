@@ -1,6 +1,5 @@
 package org.consenlabs.tokencore.foundation.crypto;
 
-import com.google.common.base.Strings;
 import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
@@ -57,7 +56,12 @@ public class PBKDF2Params implements KDFParams {
 
   @Override
   public void validate() {
-    if (dklen == 0 || c == 0 || Strings.isNullOrEmpty(salt) || Strings.isNullOrEmpty(prf)) {
+    KeystoreLimits.requireCommonKdf(dklen, salt);
+    if (!PRF.equals(prf)) {
+      throw new TokenException(Messages.PRF_UNSUPPORTED);
+    }
+    long work = (long) c * ((dklen + 31) / 32);
+    if (c <= 0 || work > KeystoreLimits.MAX_PBKDF2_WORK) {
       throw new TokenException(Messages.KDF_PARAMS_INVALID);
     }
   }

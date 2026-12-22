@@ -97,6 +97,10 @@ jobs:
             --fixtures build/interop/ethers-v6-vectors.json
           cmp src/test/resources/eip712/ethers-v6-vectors.json build/interop/ethers-v6-vectors.json
 
+      - name: Verify Web3 V3 import and export with Ethers
+        if: matrix.java == '21'
+        run: node interop/evm/verify-web3-v3.mjs --classpath build/interop/evm-classpath.txt
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash

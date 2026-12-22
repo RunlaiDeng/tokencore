@@ -1,6 +1,7 @@
 package org.consenlabs.tokencore.wallet;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class WalletManager {
+    private static final int MAX_IMPORT_JSON_CHARS = 2_200_000;
     private static final Pattern KEYSTORE_ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,127}");
     private static final ConcurrentHashMap<String, IMTKeystore> keystoreMap = new ConcurrentHashMap<>();
 
@@ -44,6 +46,9 @@ public class WalletManager {
         READ_MAPPER.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_PROPERTIES, true);
         READ_MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         READ_MAPPER.configure(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES, true);
+        READ_MAPPER.configure(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, true);
+        READ_MAPPER.configure(DeserializationFeature.ACCEPT_FLOAT_AS_INT, false);
+        READ_MAPPER.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
     }
 
     public static KeystoreStorage storage;
@@ -101,26 +106,16 @@ public class WalletManager {
     }
 
     public static Wallet importWalletFromKeystore(Metadata metadata, String keystoreContent, String password, boolean overwrite) {
-        WalletKeystore importedKeystore = validateKeystore(keystoreContent, password, metadata.getChainType());
-
-        if (metadata.getSource() == null)
-            metadata.setSource(Metadata.FROM_KEYSTORE);
-
-        String privateKey = NumericUtil.bytesToHex(importedKeystore.decryptCiphertext(password));
-        try {
-            if (ChainType.SOLANA.equals(metadata.getChainType())) {
-                SolanaAddressCreator.decodeSeedHex(privateKey);
-            } else {
-                new PrivateKeyValidator(privateKey).validate();
+        try (DecodedV3 decoded = decodeKeystore(keystoreContent, password, metadata.getChainType())) {
+            if (metadata.getSource() == null) {
+                metadata.setSource(Metadata.FROM_KEYSTORE);
             }
-        } catch (TokenException ex) {
-            if (Messages.PRIVATE_KEY_INVALID.equals(ex.getMessage())) {
-                throw new TokenException(Messages.KEYSTORE_CONTAINS_INVALID_PRIVATE_KEY);
-            } else {
-                throw ex;
+            String privateKey = NumericUtil.bytesToHex(decoded.privateKey);
+            if (!isEvmFamily(metadata.getChainType()) && !ChainType.SOLANA.equals(metadata.getChainType())) {
+                validateKeystorePrivateKey(privateKey);
             }
+            return importWalletFromPrivateKey(metadata, privateKey, password, overwrite);
         }
-        return importWalletFromPrivateKey(metadata, privateKey, password, overwrite);
     }
 
     public static Wallet importWalletFromPrivateKey(Metadata metadata, String prvKeyHex, String password, boolean overwrite) {
@@ -220,12 +215,9 @@ public class WalletManager {
     }
 
     public static Wallet findWalletByKeystore(String chainType, String keystoreContent, String password) {
-        WalletKeystore walletKeystore = validateKeystore(keystoreContent, password, chainType);
-
-        byte[] prvKeyBytes = walletKeystore.decryptCiphertext(password);
-        Metadata metadata = ((IMTKeystore) walletKeystore).getMetadata();
-        String address = deriveAddressByChain(chainType, metadata, prvKeyBytes);
-        return findWalletByAddress(chainType, address);
+        try (DecodedV3 decoded = decodeKeystore(keystoreContent, password, chainType)) {
+            return findWalletByAddress(chainType, decoded.address);
+        }
     }
 
     public static Wallet findWalletByMnemonic(String chainType, String network, String mnemonic, String path, String segWit) {
@@ -406,29 +398,81 @@ public class WalletManager {
         return dir.delete();
     }
 
-    private static V3Keystore validateKeystore(String keystoreContent, String password, String chainType) {
-        V3Keystore importedKeystore = unmarshalKeystore(keystoreContent, V3Keystore.class);
-        if (Strings.isNullOrEmpty(importedKeystore.getAddress()) || importedKeystore.getCrypto() == null) {
+    private static DecodedV3 decodeKeystore(String content, String password, String chainType) {
+        if (content == null || content.length() > MAX_IMPORT_JSON_CHARS) {
+            throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+        }
+        V3Keystore imported = unmarshalKeystore(content, V3Keystore.class);
+        boolean evm = isEvmFamily(chainType);
+        if (imported == null || imported.getVersion() != V3Keystore.VERSION || imported.getCrypto() == null
+                || (!evm && Strings.isNullOrEmpty(imported.getAddress()))) {
             throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
         }
 
-        importedKeystore.getCrypto().validate();
-
-        if (!importedKeystore.verifyPassword(password))
-            throw new TokenException(Messages.MAC_UNMATCH);
-
-        byte[] prvKey = importedKeystore.decryptCiphertext(password);
-        Metadata metadata = importedKeystore.getMetadata();
-        String derivedAddress = deriveAddressByChain(chainType, metadata, prvKey);
-        if (isEvmFamily(chainType)) {
-            if (Strings.isNullOrEmpty(derivedAddress) || !derivedAddress.equalsIgnoreCase(importedKeystore.getAddress())) {
+        byte[] key;
+        try {
+            key = imported.decryptCiphertext(password);
+        } catch (TokenException error) {
+            if (Messages.WALLET_INVALID_PASSWORD.equals(error.getMessage())) {
+                throw new TokenException(Messages.MAC_UNMATCH);
+            }
+            throw error;
+        }
+        boolean returned = false;
+        try {
+            if (evm) {
+                validateKeystorePrivateKey(NumericUtil.bytesToHex(key));
+            }
+            if (ChainType.SOLANA.equals(chainType) && key.length != 32) {
+                throw new TokenException(Messages.KEYSTORE_CONTAINS_INVALID_PRIVATE_KEY);
+            }
+            String address = deriveAddressByChain(chainType, imported.getMetadata(), key);
+            if (evm && imported.getAddress() != null) {
+                String declared = imported.getAddress();
+                if (declared.startsWith("0x") || declared.startsWith("0X")) {
+                    declared = declared.substring(2);
+                }
+                if (!address.equalsIgnoreCase(declared)) {
+                    throw new TokenException(Messages.PRIVATE_KEY_ADDRESS_NOT_MATCH);
+                }
+            }
+            if (ChainType.SOLANA.equals(chainType) && !address.equals(imported.getAddress())) {
                 throw new TokenException(Messages.PRIVATE_KEY_ADDRESS_NOT_MATCH);
             }
+            DecodedV3 decoded = new DecodedV3(key, address);
+            returned = true;
+            return decoded;
+        } finally {
+            if (!returned) {
+                Arrays.fill(key, (byte) 0);
+            }
         }
-        if (ChainType.SOLANA.equals(chainType) && !derivedAddress.equals(importedKeystore.getAddress())) {
-            throw new TokenException(Messages.PRIVATE_KEY_ADDRESS_NOT_MATCH);
+    }
+
+    private static void validateKeystorePrivateKey(String privateKey) {
+        try {
+            new PrivateKeyValidator(privateKey).validate();
+        } catch (TokenException error) {
+            if (Messages.PRIVATE_KEY_INVALID.equals(error.getMessage())) {
+                throw new TokenException(Messages.KEYSTORE_CONTAINS_INVALID_PRIVATE_KEY);
+            }
+            throw error;
         }
-        return importedKeystore;
+    }
+
+    private static final class DecodedV3 implements AutoCloseable {
+        final byte[] privateKey;
+        final String address;
+
+        DecodedV3(byte[] privateKey, String address) {
+            this.privateKey = privateKey;
+            this.address = address;
+        }
+
+        @Override
+        public void close() {
+            Arrays.fill(privateKey, (byte) 0);
+        }
     }
 
     private static String deriveAddressByChain(String chainType, Metadata metadata, byte[] prvKey) {

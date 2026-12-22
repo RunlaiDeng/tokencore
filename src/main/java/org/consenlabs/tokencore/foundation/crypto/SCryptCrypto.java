@@ -31,13 +31,12 @@ public class SCryptCrypto extends Crypto<SCryptParams> {
 
   @Override
   public byte[] generateDerivedKey(byte[] password) {
-    int dkLen = this.kdfparams.getDklen();
-    int n = this.kdfparams.getN();
-    int p = this.kdfparams.getP();
-    int r = this.kdfparams.getR();
-    byte[] salt = NumericUtil.hexToBytes(this.kdfparams.getSalt());
+    SCryptParams params = this.kdfparams;
+    params.validate();
+    byte[] salt = KeystoreLimits.decodeHex(params.getSalt());
     try {
-      return SCrypt.scrypt(password, salt, n, r, p, dkLen);
+      // The pinned bitcoinj dependency also supports historical Web3 scrypt r=1 files.
+      return SCrypt.scrypt(password, salt, params.getN(), params.getR(), params.getP(), params.getDklen());
     } catch (GeneralSecurityException e) {
       throw new TokenException(Messages.SCRYPT_PARAMS_INVALID, e);
     }

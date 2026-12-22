@@ -34,7 +34,11 @@ public class Hash {
     System.arraycopy(derivedKey, 16, result, 0, 16);
     System.arraycopy(cipherText, 0, result, 16, cipherText.length);
 
-    return Hash.keccak256(result);
+    try {
+      return Hash.keccak256(result);
+    } finally {
+      Arrays.fill(result, (byte) 0);
+    }
   }
 
   /** BLAKE2b with its digest size configured in bits (not a truncated 512-bit hash). */

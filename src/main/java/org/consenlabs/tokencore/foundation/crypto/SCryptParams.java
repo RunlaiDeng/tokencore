@@ -1,6 +1,5 @@
 package org.consenlabs.tokencore.foundation.crypto;
 
-import com.google.common.base.Strings;
 import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
@@ -67,7 +66,15 @@ public class SCryptParams implements KDFParams {
 
   @Override
   public void validate() {
-    if (n == 0 || dklen == 0 || p == 0 ||  r == 0 || Strings.isNullOrEmpty(salt)) {
+    KeystoreLimits.requireCommonKdf(dklen, salt);
+    if (n < 2 || n > KeystoreLimits.MAX_SCRYPT_ORDER || (n & (n - 1)) != 0
+        || r < 1 || r > KeystoreLimits.MAX_SCRYPT_FACTOR
+        || p < 1 || p > KeystoreLimits.MAX_SCRYPT_FACTOR) {
+      throw new TokenException(Messages.KDF_PARAMS_INVALID);
+    }
+    long memory = 128L * n * r;
+    long work = (long) n * r * p;
+    if (memory > KeystoreLimits.MAX_SCRYPT_ROM_BYTES || work > KeystoreLimits.MAX_SCRYPT_WORK) {
       throw new TokenException(Messages.KDF_PARAMS_INVALID);
     }
   }
