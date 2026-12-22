@@ -44,6 +44,7 @@ or tests.
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
+| Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive payment, bound to reviewed runtime 2007002 / tx version 15 |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 No capability is implied for P2WSH, Taproot, PSBT, Solana
@@ -54,7 +55,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.8`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.9`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -63,7 +64,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.8 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.9 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -236,6 +237,18 @@ to the sender. This does not select inputs, look up UTXOs or fee/minimum-output
 parameters, or broadcast. Mainnet and testnet address network IDs are checked;
 testnet address bytes do not distinguish Preview and Preprod. No extended HD,
 multi-asset, staking or Plutus transaction builders are included.
+
+### Native DOT on Polkadot Asset Hub
+
+`PolkadotAssetHubTransfer` builds `Balances.transfer_keep_alive` with a
+64-block mortal era, native DOT fees, and a single Ed25519 signature. The
+caller supplies a recent finalized checkpoint, nonce, raw amount in planck,
+tip and the independently confirmed runtime profile. The signer requires the
+pinned Asset Hub genesis, spec/runtime version and RFC78 metadata digest; it
+will not silently switch metadata checking off. See the [runtime profile](docs/polkadot-asset-hub-runtime.md)
+before use. Relay chains, other parachains, sr25519 signing, custom calls,
+alternative fee assets, XCM, account restoration and broadcasting are not
+implemented by this entry point.
 
 ### Local encrypted wallets
 

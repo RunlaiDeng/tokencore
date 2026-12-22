@@ -24,6 +24,8 @@ public class AddressCreatorManager {
             return new AptosAddressCreator();
         } else if (ChainType.STELLAR.equalsIgnoreCase(type)) {
             return new StellarAddressCreator();
+        } else if (ChainType.POLKADOT_ASSET_HUB.equalsIgnoreCase(type)) {
+            return new PolkadotSs58AddressCreator();
         } else if (ChainType.NEAR.equalsIgnoreCase(type)) {
             return new NearAddressCreator();
         } else if (ChainType.SUI.equalsIgnoreCase(type)) {

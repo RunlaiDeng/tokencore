@@ -67,6 +67,7 @@ public final class ChainCapabilities {
             case XRP:
             case APTOS:
             case STELLAR:
+            case POLKADOT_ASSET_HUB:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
                 break;
             case SUI:

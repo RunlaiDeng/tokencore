@@ -94,6 +94,7 @@ public final class ChainCatalogLoader {
         case "SUI":
         case "STELLAR":
         case "NEAR":
+        case "POLKADOT_ASSET_HUB":
           // Built-ins: catalog row is informational only
           break;
         default:

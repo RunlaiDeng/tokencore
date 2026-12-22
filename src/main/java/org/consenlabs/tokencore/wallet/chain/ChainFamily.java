@@ -15,5 +15,6 @@ public enum ChainFamily {
   APTOS,
   STELLAR,
   NEAR,
+  POLKADOT_ASSET_HUB,
   SUI
 }

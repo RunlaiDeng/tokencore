@@ -20,6 +20,7 @@ public class ChainType {
     public final static String SUI = "SUI";
     public final static String STELLAR = "STELLAR";
     public final static String NEAR = "NEAR";
+    public final static String POLKADOT_ASSET_HUB = "POLKADOT_ASSET_HUB";
 
 
     public static void validate(String type) {
