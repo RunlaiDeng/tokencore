@@ -35,7 +35,7 @@ or tests.
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
-| Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline single-payer SOL and checked SPL/limited Token-2022 transfers, legacy or static-key v0 |
+| Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/limited Token-2022 and standalone idempotent ATA creation, legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline single-signer bank `MsgSend` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
@@ -55,7 +55,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.11`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.12`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -64,7 +64,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.11 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.12 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -135,8 +135,17 @@ payer/authority, source and destination token accounts, mint, mint decimals,
 amount in base units and recent blockhash, and choose the classic Token
 Program or limited **Token-2022** mode. The latter is only for transfers not
 requiring any extension data, extra account, or extra instruction. Neither
-mode automatically creates associated token accounts, selects a token
-program, supports multisig or sends anything.
+mode automatically provisions accounts, selects a token program, supports
+multisig, or sends anything. `SolanaTokenTransfer.betweenExistingAssociatedAccounts(...)`
+derives two standard ATAs for a checked transfer, but requires both to exist.
+
+Use the separate `SolanaAssociatedTokenAccount` builder to sign one
+[CreateIdempotent instruction](https://solana.com/developers/docs/tokens/basics/create-token-account).
+It derives the address from the owner, exact token program and mint, then
+prepares ATA creation for the payer or another owner. Program-owned
+addresses require explicit opt-in. The payer covers rent for new accounts.
+This SDK cannot check rent, mint owner, balance, account existence, or
+confirmation. ATA creation and a subsequent transfer are not one atomic flow.
 
 ### Filecoin and Solana offline transfers
 

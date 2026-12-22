@@ -19,6 +19,10 @@ public final class SolanaTokenTransfer implements TransactionSigner {
         Program(String address) {
             this.address = SolanaAddressCreator.decodeAddress(address);
         }
+
+        byte[] addressBytes() {
+            return address.clone();
+        }
     }
 
     private static final int TRANSFER_CHECKED = 12;
@@ -69,6 +73,19 @@ public final class SolanaTokenTransfer implements TransactionSigner {
         }
         this.amount = amount;
         this.decimals = decimals;
+    }
+
+    /**
+     * Builds a checked transfer between existing associated accounts. The
+     * signing payer is the source owner. This never creates the recipient's ATA.
+     */
+    public static SolanaTokenTransfer betweenExistingAssociatedAccounts(String senderOwner, String recipientOwner,
+            String mintAddress, BigInteger amount, int decimals, String recentBlockhash, Program program,
+            SolanaTransfer.Format format) {
+        String source = SolanaAssociatedTokenAccount.deriveAddress(senderOwner, mintAddress, program);
+        String destination = SolanaAssociatedTokenAccount.deriveAddress(recipientOwner, mintAddress, program);
+        return new SolanaTokenTransfer(senderOwner, source, destination, mintAddress, amount, decimals,
+                recentBlockhash, program, format);
     }
 
     public byte[] encodeUnsigned() {

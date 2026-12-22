@@ -35,9 +35,12 @@ keys; never fund them.
 Explicit Solana English BIP-39 restoration and verified CLI keypair import
 are supported offline. Keep the original path/passphrase as part of the
 user's backup; the keystore does not store them or scan addresses.
+There is an offline standalone builder for idempotent SPL/Token-2022 ATA
+creation. It does not verify cluster state or combine provisioning with a
+checked transfer.
 
 Stage these capabilities separately: Bitcoin Taproot/PSBT; Solana
-ATA creation and additional Token-2022 extensions;
+atomic provision + transfer and additional Token-2022 extensions;
 TON V5/Jetton; Cosmos IBC; additional non-EVM assets and account types;
 and RPC/scan and testnet settlement in applications that provide those
 functions. Polkadot runtime changes fail closed until an updated profile
