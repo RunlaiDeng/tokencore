@@ -20,6 +20,10 @@ public class AddressCreatorManager {
             return new FilecoinAddressCreator();
         } else if (ChainType.COSMOS.equalsIgnoreCase(type)) {
             return new CosmosAddressCreator("cosmos");
+        } else if (ChainType.APTOS.equalsIgnoreCase(type)) {
+            return new AptosAddressCreator();
+        } else if (ChainType.SUI.equalsIgnoreCase(type)) {
+            return new SuiAddressCreator();
         } else if (ChainType.XRP.equalsIgnoreCase(type)) {
             return new XrpAddressCreator();
         } else if (ChainType.SOLANA.equalsIgnoreCase(type)) {

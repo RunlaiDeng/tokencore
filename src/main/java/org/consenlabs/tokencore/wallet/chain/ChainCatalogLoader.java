@@ -90,6 +90,8 @@ public final class ChainCatalogLoader {
         case "SOLANA":
         case "COSMOS":
         case "XRP":
+        case "APTOS":
+        case "SUI":
           // Built-ins: catalog row is informational only
           break;
         default:

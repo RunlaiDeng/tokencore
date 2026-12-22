@@ -10,7 +10,7 @@ import java.util.Map;
 public final class ChainCapabilities {
     public enum Feature {
         ADDRESS, ENCRYPTED_KEY_IMPORT, MNEMONIC_DERIVATION, NATIVE_TRANSFER,
-        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN
+        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN, POST_QUANTUM_SIGNATURE
     }
 
     public enum Level {
@@ -61,7 +61,11 @@ public final class ChainCapabilities {
                 break;
             case COSMOS:
             case XRP:
+            case APTOS:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
+                break;
+            case SUI:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.POST_QUANTUM_SIGNATURE);
                 break;
             default:
                 throw new IllegalStateException("Unclassified chain family");

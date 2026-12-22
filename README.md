@@ -38,6 +38,8 @@ or tests.
 | Solana | Base58 addresses and encrypted 32-byte Ed25519 seeds | Offline single-payer native SOL transfer, legacy or v0 static accounts |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline single-signer bank `MsgSend` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
+| Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
+| Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
@@ -48,7 +50,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.2`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.3`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -57,7 +59,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.2 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.3 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -134,6 +136,26 @@ human-readable family seed. The sender must match the signing key. It returns
 a canonical hex transaction blob and its ID. It does not implement X-addresses,
 issued assets, sidechains requiring NetworkID, or multisig. Obtain and verify
 fees, sequence and ledger state independently on the intended network.
+
+### Aptos and Sui offline transfers
+
+`AptosTransfer` builds a native APT transfer for an unrotated Ed25519
+account. Supply the sender, recipient, amount in octas, sequence, gas options,
+expiration timestamp and network chain ID. The signer rejects a wrong chain
+ID or a signing key that does not derive the sender address. The output is
+hex-encoded signed BCS and the transaction hash. Rotated keys, token and
+contract builders, sponsorship and multisig are not implemented.
+
+`SuiTransfer` builds a native SUI transfer from an explicit gas coin. Supply
+the exact object ID, version and digest, amount in mist, gas price/budget and
+expiry epoch. It returns the transaction bytes and flag-prefixed signature in
+base64, and the transaction digest separately. Select `signEd25519`, or
+explicitly derive an ML-DSA-65 address with `SuiAddressCreator` and use
+`signMldsa65` with its own dedicated raw seed. The latter is Sui-specific; do
+not reuse an Ed25519 seed for ML-DSA. Confirm network support and the gas
+object and epoch with a separate trusted node client before signing. Neither
+path fetches chain state, sponsors or broadcasts a transaction. Sui and Aptos
+provide raw-key APIs here, not new mnemonic or keystore integration.
 
 ### Local encrypted wallets
 

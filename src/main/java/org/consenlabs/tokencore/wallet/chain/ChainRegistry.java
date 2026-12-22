@@ -106,6 +106,7 @@ public final class ChainRegistry {
     return ChainType.ETHEREUM.equals(key) || ChainType.TRON.equals(key)
         || ChainType.FILECOIN.equals(key) || ChainType.EOS.equals(key) || ChainType.SOLANA.equals(key)
         || ChainType.COSMOS.equals(key) || ChainType.XRP.equals(key)
+        || ChainType.APTOS.equals(key) || ChainType.SUI.equals(key)
         || BITCOIN_STYLE_BUILTIN.contains(key);
   }
 
@@ -161,6 +162,12 @@ public final class ChainRegistry {
     }
     if (ChainType.XRP.equals(key)) {
       return ChainFamily.XRP;
+    }
+    if (ChainType.APTOS.equals(key)) {
+      return ChainFamily.APTOS;
+    }
+    if (ChainType.SUI.equals(key)) {
+      return ChainFamily.SUI;
     }
     if (BITCOIN_STYLE_BUILTIN.contains(key) || current.utxo.containsKey(key)) {
       return ChainFamily.BITCOIN_STYLE_UTXO;

@@ -16,6 +16,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | Solana | Base58, 32-byte Ed25519 encrypted seed import | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | No mnemonic/HD, SPL Token/Token-2022, address lookup tables, durable nonce or multisig | Not implemented |
 | Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | No IBC, Ethermint accounts, CosmWasm builder, or generic token flow | Not implemented |
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
+| Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
+| Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
 ## 3.0 acceptance by protocol family
@@ -27,18 +29,20 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    instruction/account handling, then devnet build, fee/blockhash handling,
    confirmation and failure recovery. A byte-for-byte native transfer matches
    the SDK, but is not evidence of funds arriving on devnet.
-3. Add native families in separate candidates: Sui and Aptos (distinct BCS,
-   account and transaction semantics); Cosmos/IBC (Bech32, chain-bound
-   protobuf signing; bank transfers present, IBC remains); XRP (native
-   payments present, tags supported, other capabilities pending), Stellar and
-   NEAR (distinct payment and account formats); TON (cells and network-specific wallet versions); Cardano and
-   Polkadot (their native address/derivation and transaction formats). For each,
+3. Extend native families in separate candidates: Aptos and Sui native
+   payments are present (distinct BCS, accounts and transaction formats);
+   Cosmos SDK bank transfers are present, IBC remains; XRP native payments
+   support tags, other capabilities remain. Stellar, NEAR, TON, Cardano and
+   Polkadot still require their native address and transaction formats. For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.
-4. Add optional post-quantum application features only through maintained
-   standards implementations in a separate, measured scope. This build makes
-   no claim of post-quantum chain signing. Ed25519 and secp256k1 continue to
-   follow each chain's current rules.
+4. Use a maintained standards implementation for each explicitly supported
+   post-quantum path. Sui is the only chain in this candidate with opt-in
+   FIPS 204 ML-DSA-65 signing, using its documented flag and address format.
+   Bouncy Castle signing and the official Sui SDK are interoperable in
+   offline positive and altered-message tests; activation or live payments
+   are not proven on any particular network. ML-KEM and SLH-DSA are not
+   included. Other chains' current signature algorithms are unchanged.
 
 Before advertising a network in a backend, independently verify its key type,
 account/recipient format, intent-to-wire mapping, tests for fees and failed

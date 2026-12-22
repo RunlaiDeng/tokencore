@@ -11,5 +11,7 @@ public enum ChainFamily {
   EOS,
   SOLANA,
   COSMOS,
-  XRP
+  XRP,
+  APTOS,
+  SUI
 }
