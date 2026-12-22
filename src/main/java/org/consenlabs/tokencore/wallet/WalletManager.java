@@ -131,6 +131,21 @@ public class WalletManager {
     }
 
     /**
+     * Imports a verified, already-derived 32-byte Solana seed without an intermediate
+     * secret hex string. The caller retains ownership of the byte array.
+     * Requires an existing identity and never silently replaces a stored account.
+     */
+    public static Wallet importSolanaSeed(Metadata metadata, byte[] seed, String password) {
+        Identity identity = Identity.getCurrentIdentity();
+        if (identity == null) {
+            throw new TokenException("Initialize the wallet identity before importing a Solana seed");
+        }
+        Wallet wallet = flushWallet(V3Keystore.createSolana(metadata, password, seed), false);
+        identity.addWallet(wallet);
+        return wallet;
+    }
+
+    /**
      * Just for import EOS wallet
      */
     public static Wallet importWalletFromPrivateKeys(Metadata metadata, String accountName, List<String> prvKeys, List<EOSKeystore.PermissionObject> permissions, String password, boolean overwrite) {
@@ -215,7 +230,7 @@ public class WalletManager {
 
     public static Wallet findWalletByMnemonic(String chainType, String network, String mnemonic, String path, String segWit) {
         if (ChainType.SOLANA.equalsIgnoreCase(chainType)) {
-            throw new TokenException("Solana mnemonic derivation is not implemented; import an explicit Ed25519 seed");
+            throw new TokenException("Use SolanaKeyMaterial with the original path and passphrase, then look up the exact address");
         }
         List<String> mnemonicCodes = MnemonicUtil.toMnemonicCodes(mnemonic);
         MnemonicUtil.validateMnemonics(mnemonicCodes);

@@ -61,7 +61,7 @@ public final class ChainCapabilities {
                 break;
             case SOLANA:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.ENCRYPTED_KEY_IMPORT, Feature.NATIVE_TRANSFER,
-                        Feature.TOKEN_TRANSFER);
+                        Feature.MNEMONIC_DERIVATION, Feature.TOKEN_TRANSFER);
                 break;
             case COSMOS:
             case XRP:

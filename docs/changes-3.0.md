@@ -32,8 +32,12 @@ UTXOs, balance, fees, minimum output and confirmation policies remain the
 integrator's responsibility. Examples use deliberately public synthetic
 keys; never fund them.
 
+Explicit Solana English BIP-39 restoration and verified CLI keypair import
+are supported offline. Keep the original path/passphrase as part of the
+user's backup; the keystore does not store them or scan addresses.
+
 Stage these capabilities separately: Bitcoin Taproot/PSBT; Solana
-mnemonic/HD support, ATA creation and additional Token-2022 extensions;
+ATA creation and additional Token-2022 extensions;
 TON V5/Jetton; Cosmos IBC; additional non-EVM assets and account types;
 and RPC/scan and testnet settlement in applications that provide those
 functions. Polkadot runtime changes fail closed until an updated profile
