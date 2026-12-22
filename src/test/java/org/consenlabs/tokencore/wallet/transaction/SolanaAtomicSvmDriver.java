@@ -27,15 +27,28 @@ public final class SolanaAtomicSvmDriver {
         byte[] seed = NumericUtil.hexToBytes(input.required("seed").asText());
         try {
             TxSignResult tx = payment.sign(seed);
-            return mapper.createObjectNode().put("recipientAta", payment.recipientTokenAccount())
+            ObjectNode result = mapper.createObjectNode().put("recipientAta", payment.recipientTokenAccount())
                     .put("unsigned", Base64.getEncoder().encodeToString(payment.encodeUnsigned()))
                     .put("signed", tx.getSignedTx()).put("txid", tx.getTxHash());
+            payment.transferFeeQuote().ifPresent(q -> result.putObject("feeQuote").put("mintAddress", q.mintAddress())
+                    .put("decimals", q.decimals()).put("observedEpoch", q.observedEpoch().toString())
+                    .put("grossAmount", q.grossAmount().toString()).put("expectedFee", q.expectedFee().toString())
+                    .put("netAmount", q.netAmount().toString()).put("feeScheduleStartEpoch", q.feeScheduleStartEpoch().toString())
+                    .put("feeBasisPoints", q.feeBasisPoints()).put("maximumFee", q.maximumFee().toString()));
+            return result;
         } finally {
             Arrays.fill(seed, (byte) 0);
         }
     }
 
     static SolanaAtomicTokenPayment payment(JsonNode input) {
+        if (input.has("observedEpoch")) {
+            SolanaAtomicTokenPayment.TransferFeeQuote fee = SolanaAtomicTokenPayment.quoteToken2022TransferFee(
+                    input.required("mint").asText(), new BigInteger(input.required("amount").asText()),
+                    input.required("decimals").intValue(), new BigInteger(input.required("observedEpoch").asText()),
+                    snapshot(input.required("mintSnapshot")));
+            return againstQuote(input, fee);
+        }
         return new SolanaAtomicTokenPayment(input.required("payer").asText(), input.required("recipient").asText(),
                 input.required("mint").asText(), new BigInteger(input.required("amount").asText()),
                 input.required("decimals").intValue(), input.required("blockhash").asText(),
@@ -45,7 +58,15 @@ public final class SolanaAtomicSvmDriver {
                 Optional.ofNullable(snapshot(input.required("destinationSnapshot"))));
     }
 
-    private static SolanaAtomicTokenPayment.AccountSnapshot snapshot(JsonNode account) {
+    static SolanaAtomicTokenPayment againstQuote(JsonNode input, SolanaAtomicTokenPayment.TransferFeeQuote fee) {
+        return SolanaAtomicTokenPayment.withToken2022TransferFee(input.required("payer").asText(),
+                input.required("recipient").asText(), fee, input.required("blockhash").asText(),
+                SolanaTransfer.Format.valueOf(input.required("format").asText()),
+                snapshot(input.required("mintSnapshot")), snapshot(input.required("sourceSnapshot")),
+                Optional.ofNullable(snapshot(input.required("destinationSnapshot"))));
+    }
+
+    static SolanaAtomicTokenPayment.AccountSnapshot snapshot(JsonNode account) {
         if (account.isNull()) return null;
         return new SolanaAtomicTokenPayment.AccountSnapshot(account.required("address").asText(),
                 account.required("owner").asText(), account.required("executable").asBoolean(),

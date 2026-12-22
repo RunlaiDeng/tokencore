@@ -56,9 +56,10 @@ to People only, with two pinned runtime profiles and a signed V4 source
 extrinsic. This is not generic XCM routing or a settlement flow.
 
 Solana atomic ATA create + checked transfer now signs one transaction for
-classic SPL and the no-extra-extension Token-2022 profile. The packed JAR
-is exercised against both programs in LiteSVM, including rollback when
-the transfer instruction fails after the ATA instruction succeeds.
+classic SPL and a plain Token-2022 profile. The opt-in Token-2022 fee-only
+profile binds a reviewed gross, fee and net to `TransferCheckedWithFee`.
+The packed JAR is exercised against both programs in LiteSVM, including
+rollback after a fee change or insufficient token balance.
 
 Stage these capabilities separately: broader Bitcoin PSBT and Taproot
 support; additional Solana Token-2022 extensions; TON extensions, sponsored flows and NFT support; IBC v2 and

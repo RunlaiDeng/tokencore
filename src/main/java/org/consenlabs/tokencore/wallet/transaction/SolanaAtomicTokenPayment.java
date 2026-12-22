@@ -24,6 +24,8 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
     private static final int TOKEN_2022_ACCOUNT_TYPE = 2;
     private static final int IMMUTABLE_OWNER = 7;
     private static final int TRANSFER_CHECKED = 12;
+    private static final int TRANSFER_FEE_EXTENSION = 26;
+    private static final int TRANSFER_CHECKED_WITH_FEE = 1;
 
     private final byte[] payer;
     private final byte[] recipient;
@@ -35,6 +37,7 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
     private final SolanaTransfer.Format format;
     private final BigInteger amount;
     private final int decimals;
+    private final TransferFeeQuote transferFee;
     private final String sourceAddress;
     private final String recipientAddress;
 
@@ -49,6 +52,14 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
             BigInteger amount, int expectedDecimals, String recentBlockhash, SolanaTokenTransfer.Program tokenProgram,
             SolanaTransfer.Format format, AccountSnapshot mintSnapshot, AccountSnapshot sourceSnapshot,
             Optional<AccountSnapshot> recipientSnapshot) {
+        this(senderOwner, recipientOwner, mintAddress, amount, expectedDecimals, recentBlockhash, tokenProgram,
+                format, mintSnapshot, sourceSnapshot, recipientSnapshot, null);
+    }
+
+    private SolanaAtomicTokenPayment(String senderOwner, String recipientOwner, String mintAddress,
+            BigInteger amount, int expectedDecimals, String recentBlockhash, SolanaTokenTransfer.Program tokenProgram,
+            SolanaTransfer.Format format, AccountSnapshot mintSnapshot, AccountSnapshot sourceSnapshot,
+            Optional<AccountSnapshot> recipientSnapshot, TransferFeeQuote reviewedFee) {
         payer = SolanaAddressCreator.decodeAddress(senderOwner);
         recipient = SolanaAddressCreator.decodeAddress(recipientOwner);
         mint = SolanaAddressCreator.decodeAddress(mintAddress);
@@ -77,20 +88,73 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
             }
         }
 
-        byte[] mintData = requireAccount(mintSnapshot, mint, "mint");
-        if (mintData.length != MINT_SIZE || !optionTag(mintData, 0) || !optionTag(mintData, 46)
-                || mintData[45] != 1 || Byte.toUnsignedInt(mintData[44]) != decimals) {
-            throw new IllegalArgumentException("Unsupported mint layout, state, extension, or decimals");
+        byte[] mintData = requireAccount(mintSnapshot, mint, program, "mint");
+        transferFee = reviewedFee;
+        if (transferFee == null) {
+            if (mintData.length != MINT_SIZE) {
+                throw new IllegalArgumentException("The ordinary payment profile does not support mint extensions");
+            }
+            requireInitializedMint(mintData, decimals);
+        } else {
+            TransferFeeQuote current = quoteToken2022TransferFee(mintAddress, amount, decimals,
+                    transferFee.observedEpoch, mintSnapshot);
+            if (!current.matches(transferFee)) {
+                throw new IllegalArgumentException("Reviewed Token-2022 fee quote has changed");
+            }
         }
 
         boolean token2022 = tokenProgram == SolanaTokenTransfer.Program.TOKEN_2022_NO_EXTRA_ACCOUNTS;
         byte[] source = requireTokenAccount(sourceSnapshot, sourceAta, payer, token2022);
-        if (readU64(source, 64).compareTo(amount) < 0) {
+        if (SolanaToken2022TransferFees.readU64(source, 64).compareTo(amount) < 0) {
             throw new IllegalArgumentException("Reviewed source ATA has insufficient tokens");
         }
         Objects.requireNonNull(recipientSnapshot, "reviewed recipient ATA snapshot or explicit absence")
                 .ifPresent(snapshot -> requireTokenAccount(snapshot, recipientAta, recipient, token2022));
     }
+
+    /**
+     * Calculates an unsigned, reviewable gross/fee/net quote from one trusted fee mint snapshot and epoch.
+     * The mint may have exactly TransferFeeConfig; any additional extension is rejected.
+     */
+    public static TransferFeeQuote quoteToken2022TransferFee(String mintAddress, BigInteger gross,
+            int expectedDecimals, BigInteger observedEpoch, AccountSnapshot mintSnapshot) {
+        SolanaToken2022TransferFees.requireU64(gross, "gross Token-2022 amount");
+        if (gross.signum() == 0 || expectedDecimals < 0 || expectedDecimals > 255) {
+            throw new IllegalArgumentException("Invalid gross amount or expected Token-2022 decimals");
+        }
+        byte[] address = SolanaAddressCreator.decodeAddress(mintAddress);
+        if (Arrays.equals(address, SYSTEM_PROGRAM) || Arrays.equals(address, ASSOCIATED_PROGRAM)
+                || Arrays.equals(address, SolanaTokenTransfer.Program.TOKEN_PROGRAM.addressBytes())
+                || Arrays.equals(address, SolanaTokenTransfer.Program.TOKEN_2022_NO_EXTRA_ACCOUNTS.addressBytes())) {
+            throw new IllegalArgumentException("Expected a Token-2022 mint, not a program address");
+        }
+        byte[] data = requireAccount(mintSnapshot, address,
+                SolanaTokenTransfer.Program.TOKEN_2022_NO_EXTRA_ACCOUNTS.addressBytes(), "fee-bearing mint");
+        SolanaToken2022TransferFees.Schedule schedule = SolanaToken2022TransferFees.schedule(data, observedEpoch);
+        requireInitializedMint(data, expectedDecimals);
+        BigInteger fee = schedule.apply(gross);
+        if (fee.compareTo(gross) >= 0) {
+            throw new IllegalArgumentException("Transfer fee would leave no token amount for the recipient");
+        }
+        return new TransferFeeQuote(mintAddress, expectedDecimals, observedEpoch, gross, fee, schedule);
+    }
+
+    /**
+     * Explicitly opts into fee-bearing Token-2022. The approved quote fixes the
+     * gross amount, decimals and expected fee encoded in TransferCheckedWithFee.
+     */
+    public static SolanaAtomicTokenPayment withToken2022TransferFee(String senderOwner, String recipientOwner,
+            TransferFeeQuote reviewedQuote, String recentBlockhash, SolanaTransfer.Format format,
+            AccountSnapshot mintSnapshot, AccountSnapshot sourceSnapshot, Optional<AccountSnapshot> recipientSnapshot) {
+        Objects.requireNonNull(reviewedQuote, "reviewed Token-2022 fee quote");
+        return new SolanaAtomicTokenPayment(senderOwner, recipientOwner, reviewedQuote.mintAddress,
+                reviewedQuote.grossAmount, reviewedQuote.decimals, recentBlockhash,
+                SolanaTokenTransfer.Program.TOKEN_2022_NO_EXTRA_ACCOUNTS, format, mintSnapshot,
+                sourceSnapshot, recipientSnapshot, reviewedQuote);
+    }
+
+    /** Present only for the explicit fee-bearing Token-2022 profile. */
+    public Optional<TransferFeeQuote> transferFeeQuote() { return Optional.ofNullable(transferFee); }
 
     public String sourceTokenAccount() { return sourceAddress; }
     public String recipientTokenAccount() { return recipientAddress; }
@@ -118,9 +182,18 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
         SolanaMessageSigning.write(out, new byte[]{2,
                 index(readonly, ASSOCIATED_PROGRAM, 3), 6, 0, destinationIndex,
                 index(readonly, recipient, 3), mintIndex, index(readonly, SYSTEM_PROGRAM, 3), tokenIndex, 1, 1,
-                tokenIndex, 4, index(writable, sourceAta, 1), mintIndex, destinationIndex, 0, 10, TRANSFER_CHECKED});
-        for (int i = 0; i < Long.BYTES; i++) out.write(amount.shiftRight(Byte.SIZE * i).intValue() & 255);
+                tokenIndex, 4, index(writable, sourceAta, 1), mintIndex, destinationIndex, 0});
+        if (transferFee == null) {
+            out.write(10);
+            out.write(TRANSFER_CHECKED);
+        } else {
+            out.write(19);
+            out.write(TRANSFER_FEE_EXTENSION);
+            out.write(TRANSFER_CHECKED_WITH_FEE);
+        }
+        writeU64(out, amount);
         out.write(decimals);
+        if (transferFee != null) writeU64(out, transferFee.expectedFee);
         if (v0) out.write(0); // no address lookup table
         return out.toByteArray();
     }
@@ -143,8 +216,8 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
     }
 
     private byte[] requireTokenAccount(AccountSnapshot snapshot, byte[] address, byte[] authority, boolean token2022) {
-        byte[] data = requireAccount(snapshot, address, "ATA");
-        boolean expectedLayout = token2022
+        byte[] data = requireAccount(snapshot, address, program, "ATA");
+        boolean expectedLayout = transferFee != null ? SolanaToken2022TransferFees.isSupportedAta(data) : token2022
                 ? data.length == IMMUTABLE_OWNER_ACCOUNT_SIZE && data[165] == TOKEN_2022_ACCOUNT_TYPE
                     && data[166] == IMMUTABLE_OWNER && data[167] == 0 && data[168] == 0 && data[169] == 0
                 : data.length == TOKEN_ACCOUNT_SIZE;
@@ -156,7 +229,7 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
         return data;
     }
 
-    private byte[] requireAccount(AccountSnapshot snapshot, byte[] address, String role) {
+    private static byte[] requireAccount(AccountSnapshot snapshot, byte[] address, byte[] program, String role) {
         if (snapshot == null || snapshot.executable || !Arrays.equals(address, snapshot.address)
                 || !Arrays.equals(program, snapshot.programOwner)) {
             throw new IllegalArgumentException("Invalid reviewed Solana " + role + " address or token program");
@@ -169,10 +242,14 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
                 && data[offset + 1] == 0 && data[offset + 2] == 0 && data[offset + 3] == 0;
     }
 
-    private static BigInteger readU64(byte[] value, int offset) {
-        byte[] bytes = new byte[Long.BYTES];
-        for (int i = 0; i < bytes.length; i++) bytes[bytes.length - 1 - i] = value[offset + i];
-        return new BigInteger(1, bytes);
+    private static void writeU64(ByteArrayOutputStream out, BigInteger value) {
+        for (int i = 0; i < Long.BYTES; i++) out.write(value.shiftRight(Byte.SIZE * i).intValue() & 255);
+    }
+
+    private static void requireInitializedMint(byte[] data, int decimals) {
+        if (data[45] != 1 || Byte.toUnsignedInt(data[44]) != decimals || !optionTag(data, 0) || !optionTag(data, 46)) {
+            throw new IllegalArgumentException("Invalid initialized Token mint or decimals");
+        }
     }
 
     private static int compareUnsignedBytes(byte[] a, byte[] b) {
@@ -188,6 +265,43 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
         throw new IllegalStateException("Missing fixed Solana message account");
     }
 
+    /** Immutable quote in raw token units. An observed epoch is not a signed runtime field. */
+    public static final class TransferFeeQuote {
+        private final String mintAddress;
+        private final int decimals;
+        private final BigInteger observedEpoch;
+        private final BigInteger grossAmount;
+        private final BigInteger expectedFee;
+        private final SolanaToken2022TransferFees.Schedule schedule;
+
+        private TransferFeeQuote(String mintAddress, int decimals, BigInteger observedEpoch, BigInteger grossAmount,
+                BigInteger expectedFee, SolanaToken2022TransferFees.Schedule schedule) {
+            this.mintAddress = mintAddress;
+            this.decimals = decimals;
+            this.observedEpoch = observedEpoch;
+            this.grossAmount = grossAmount;
+            this.expectedFee = expectedFee;
+            this.schedule = schedule;
+        }
+
+        public String mintAddress() { return mintAddress; }
+        public int decimals() { return decimals; }
+        public BigInteger observedEpoch() { return observedEpoch; }
+        public BigInteger feeScheduleStartEpoch() { return schedule.epoch; }
+        public int feeBasisPoints() { return schedule.bps; }
+        public BigInteger maximumFee() { return schedule.cap; }
+        public BigInteger grossAmount() { return grossAmount; }
+        public BigInteger expectedFee() { return expectedFee; }
+        public BigInteger netAmount() { return grossAmount.subtract(expectedFee); }
+
+        private boolean matches(TransferFeeQuote reviewed) {
+            return mintAddress.equals(reviewed.mintAddress) && decimals == reviewed.decimals
+                    && observedEpoch.equals(reviewed.observedEpoch) && grossAmount.equals(reviewed.grossAmount)
+                    && expectedFee.equals(reviewed.expectedFee) && schedule.epoch.equals(reviewed.schedule.epoch)
+                    && schedule.bps == reviewed.schedule.bps && schedule.cap.equals(reviewed.schedule.cap);
+        }
+    }
+
     /** A bounded, defensively copied RPC account snapshot, not a proof of chain state. */
     public static final class AccountSnapshot {
         private final byte[] address;
@@ -199,7 +313,7 @@ public final class SolanaAtomicTokenPayment implements TransactionSigner {
             this.address = SolanaAddressCreator.decodeAddress(address);
             this.programOwner = SolanaAddressCreator.decodeAddress(programOwner);
             this.executable = executable;
-            if (data == null || data.length > IMMUTABLE_OWNER_ACCOUNT_SIZE) {
+            if (data == null || data.length > SolanaToken2022TransferFees.MINT_ACCOUNT_SIZE) {
                 throw new IllegalArgumentException("Unsupported Solana account snapshot size");
             }
             this.data = data.clone();

@@ -14,7 +14,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | Litecoin, Dogecoin, Dash, BCH, BSV and registered bitcoin-style adapters | Address and key derivation parameters; family fixtures, not per-network sign-off | Existing adapters; transaction/sighash rules require each network's own fixtures before certification | No automatic compatibility for forks or tokens | Not implemented |
 | TRON | Address and legacy key/HD paths | Prepared transaction signing offline; older TRX flow requires node preparation | Older TRC-10 and TRC-20 flow is node-assisted | No broadcasting or indexing API in this module |
 | Filecoin | Protocol-1 `f1/t1` addresses; encrypted key storage; existing HD path | Canonical version-0 method-0 transfer; independent CBOR, CID and RSV signature vectors | No BLS/delegated/actor contract builder | Not implemented |
-| Solana | Base58, English BIP-39 with explicit hardened path, verified 64-byte CLI export import, encrypted 32-byte seed storage | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | Checked SPL and limited Token-2022 for existing accounts; standalone ATA creation and atomic recipient ATA create + checked pay for the restricted profile; no additional extensions, ALT, durable nonce or multisig | Not implemented |
+| Solana | Base58, English BIP-39 with explicit hardened path, verified 64-byte CLI export import, encrypted 32-byte seed storage | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | Checked SPL and limited Token-2022 for existing accounts; standalone ATA creation and atomic recipient ATA create + checked pay for the restricted profiles, including explicit epoch-quoted Token-2022 TransferFeeConfig; no hooks or mixed extensions, ALT, durable nonce or multisig | Not implemented |
 | Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend and classic ICS-20 MsgTransfer / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | One reviewed transfer/channel route, verified 20-byte account prefixes and explicit timeout; no IBC v2, routing, relaying, CosmWasm, Ethermint or settlement | Not implemented |
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
 | Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
@@ -39,7 +39,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    or auto-discovery is performed. Checked token transfers support existing
    accounts, and standalone idempotent ATA instructions match the Rust SDK.
    Atomic recipient ATA create plus transfer is validated in local LiteSVM
-   for classic SPL and the no-extra-extension Token-2022 profile. Devnet fee
+   for classic SPL and Token-2022 plain and single-fee-extension profiles. Devnet fee
    and blockhash handling, confirmation and recovery remain open. Local
    runtime execution is not evidence of funds arriving on devnet.
 3. Extend native families in separate candidates: Aptos and Sui native
