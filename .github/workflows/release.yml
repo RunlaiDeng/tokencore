@@ -61,6 +61,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
         with:
           validate-wrappers: true
+          cache-disabled: true
       - name: Build and verify release assets
         shell: bash
         run: |
