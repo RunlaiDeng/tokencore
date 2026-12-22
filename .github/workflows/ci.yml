@@ -70,6 +70,19 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 "$RUNNER_TEMP/tokencore-solana-svm/bin/python" interop/solana/fee_oracle.py \
             --candidate-classpath build/interop/solana-classpath.txt
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.java == '21'
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+
+      - name: Verify every packaged Bitcoin Taproot witness with an independent SDK
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix bitcoin/interop --ignore-scripts --no-audit --no-fund
+          ./gradlew --no-daemon :bitcoin:writeTaprootInteropClasspath
+          node bitcoin/interop/verify-taproot.mjs --classpath bitcoin/build/interop/taproot-classpath.txt
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash

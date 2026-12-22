@@ -39,9 +39,9 @@ There is an offline standalone builder for idempotent SPL/Token-2022 ATA
 creation. It does not verify cluster state or combine provisioning with a
 checked transfer.
 
-The optional Java 11+ Bitcoin module implements single-input BIP86 key-path
-PSBTv0 signing with an independently reviewed transaction and prevout. It
-does not enable Taproot by default or implement PSBTv2 or script paths.
+The optional Java 11+ Bitcoin module implements reviewed BIP86 key-path
+PSBTv0 signing for one to four same-key inputs. It does not enable Taproot
+by default or implement PSBTv2 or script paths.
 
 TON Wallet V5R1 supports offline native and standard TEP-74 transfer
 requests with the reviewed token wallet, explicit gas and no broadcast.
@@ -68,3 +68,8 @@ and account types;
 and RPC/scan and testnet settlement in applications that provide those
 functions. Polkadot runtime changes fail closed until an updated profile
 has been reviewed.
+
+The optional Bitcoin module also supports up to four ordered BIP86 inputs
+owned by the same internal key in one PSBTv0. The caller independently
+reviews every previous output, the whole transaction and the total fee cap.
+This is not general PSBT or multi-key support.

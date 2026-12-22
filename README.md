@@ -32,7 +32,7 @@ or tests.
 |---|---|---|
 | Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
 | Bitcoin | Legacy Base58, nested SegWit and explicit native P2WPKH | Legacy signing remains; new native P2WPKH uses explicit reviewed UTXOs and fee |
-| Bitcoin Taproot (optional Java 11+ module) | BIP86 key-path output script | Offline review-gated single-input PSBTv0 signing and finalization, P2TR/P2WPKH destinations |
+| Bitcoin Taproot (optional Java 11+ module) | BIP86 key-path output script | Offline review-gated PSBTv0 signing and finalization for one to four same-key BIP86 inputs; P2TR/P2WPKH destinations |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.18`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.19`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.18 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.19 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -148,15 +148,14 @@ wallet-side execution in the in-memory TVM with
 
 ### Reviewed Bitcoin Taproot spends (optional)
 
-`tokencore-bitcoin` (Java 11+) binds a single-input BIP86 key-path PSBTv0
-to the exact unsigned transaction the caller independently reviewed.
-`BitcoinTaprootPsbt.signReviewed(...)` requires a trusted prevout txid,
-index and value separate from the PSBT, and an absolute fee ceiling.
-It supports one or two P2TR/P2WPKH outputs, the default sighash only, and
-returns the signed bytes, txid and fee without sending anything. Sign only
-after reviewing the destination, change, network, prevout and fee. It rejects
-unknown PSBT fields, signatures or scripts supplied by the PSBT, and does
-not handle script-path, multi-input PSBTs, BIP370 or hardware-wallet metadata.
+`tokencore-bitcoin` (Java 11+) binds a reviewed BIP86 key-path PSBTv0 to the
+exact unsigned transaction. The legacy `BitcoinTaprootPsbt.signReviewed(...)`
+still accepts one trusted prevout. For one to four inputs owned by the same
+internal key, `signReviewedInputs(...)` requires the independently confirmed,
+ordered txids, indexes, values and P2TR scripts, plus an absolute total fee
+ceiling. It supports one or two P2TR/P2WPKH outputs and default sighash only.
+It never broadcasts. See the [reviewed multi-input guide](docs/bitcoin-taproot-multi-input.md);
+script paths, PSBTv2, other PSBT metadata and multiple keys are not supported.
 
 Its Schnorr and transaction implementation come from ACINQ Bitcoin SDK
 0.34.2 and Bitcoin Core libsecp256k1 through ACINQ JNI 0.26.0. The native

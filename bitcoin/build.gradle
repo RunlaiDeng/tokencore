@@ -12,3 +12,19 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+def taprootInteropClasspath = layout.buildDirectory.file('interop/taproot-classpath.txt')
+tasks.register('writeTaprootInteropClasspath') {
+    group = 'verification'
+    description = 'Prepare classpath for independent verification of packaged Bitcoin witnesses'
+    dependsOn tasks.named('jar'), tasks.named('testClasses')
+    def candidate = tasks.named('jar').flatMap { it.archiveFile }
+    def interopClasses = files(sourceSets.test.output.classesDirs, candidate, configurations.testRuntimeClasspath)
+    inputs.files(interopClasses)
+    outputs.file(taprootInteropClasspath)
+    doLast {
+        File output = taprootInteropClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interopClasses.asPath + System.lineSeparator()
+    }
+}

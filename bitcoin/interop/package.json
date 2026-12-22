@@ -1,0 +1,6 @@
+{
+  "name": "tokencore-bitcoin-interop",
+  "private": true,
+  "type": "module",
+  "dependencies": { "bitcoinjs-lib": "7.0.5", "tiny-secp256k1": "2.2.5" }
+}
