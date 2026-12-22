@@ -12,11 +12,14 @@ import org.consenlabs.tokencore.wallet.Wallet;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
- * EIP-1559 (type-2) transaction signing. Raw format: {@code 0x02 || rlp([...])}.
+ * Offline EIP-1559 transaction signing. Amounts and prices are in wei.
+ * The returned raw transaction is lowercase hexadecimal without a prefix.
  */
 public class Eip1559Transaction implements TransactionSigner {
 
@@ -27,9 +30,10 @@ public class Eip1559Transaction implements TransactionSigner {
   private final BigInteger maxPriorityFeePerGas;
   private final BigInteger maxFeePerGas;
   private final BigInteger gasLimit;
-  private final String to;
+  private final byte[] to;
   private final BigInteger value;
-  private final String data;
+  private final byte[] data;
+  private final List<AccessListEntry> accessList;
 
   public Eip1559Transaction(
       BigInteger chainId,
@@ -40,46 +44,72 @@ public class Eip1559Transaction implements TransactionSigner {
       String to,
       BigInteger value,
       String data) {
-    this.chainId = chainId;
-    this.nonce = nonce;
-    this.maxPriorityFeePerGas = maxPriorityFeePerGas;
-    this.maxFeePerGas = maxFeePerGas;
-    this.gasLimit = gasLimit;
-    this.to = to;
-    this.value = value;
-    if (data != null) {
-      this.data = NumericUtil.cleanHexPrefix(data);
-    } else {
-      this.data = "";
+    this(chainId, nonce, maxPriorityFeePerGas, maxFeePerGas, gasLimit, to, value, data,
+        Collections.emptyList());
+  }
+
+  /** Uses an explicit EIP-2930 access list. Null or empty destination means contract creation. */
+  public Eip1559Transaction(
+      BigInteger chainId,
+      BigInteger nonce,
+      BigInteger maxPriorityFeePerGas,
+      BigInteger maxFeePerGas,
+      BigInteger gasLimit,
+      String to,
+      BigInteger value,
+      String data,
+      List<AccessListEntry> accessList) {
+    this.chainId = unsigned("chainId", chainId, 256, true);
+    this.nonce = unsigned("nonce", nonce, 64, false);
+    this.maxPriorityFeePerGas = unsigned("maxPriorityFeePerGas", maxPriorityFeePerGas, 256, false);
+    this.maxFeePerGas = unsigned("maxFeePerGas", maxFeePerGas, 256, false);
+    if (this.maxPriorityFeePerGas.compareTo(this.maxFeePerGas) > 0) {
+      throw new IllegalArgumentException("maxPriorityFeePerGas must not exceed maxFeePerGas");
     }
+    this.gasLimit = unsigned("gasLimit", gasLimit, 64, true);
+    this.to = to == null || to.isEmpty() ? new byte[0] : decodeHex("to", to, 20);
+    this.value = unsigned("value", value, 256, false);
+    this.data = data == null ? new byte[0] : decodeHex("data", data, -1);
+    this.accessList = new ArrayList<>(Objects.requireNonNull(accessList, "accessList"));
+    this.accessList.forEach(entry -> Objects.requireNonNull(entry, "accessList entry"));
   }
 
   @Override
   public TxSignResult signTransaction(String chainID, String password, Wallet wallet) {
-    if (chainId.signum() <= 0 || chainId.bitLength() > 31) {
-      throw new IllegalArgumentException("chainId must be a positive 32-bit integer");
+    requireChainId(new BigInteger(Objects.requireNonNull(chainID, "chainID")));
+    byte[] privateKey = wallet.decryptMainKey(password);
+    try {
+      return sign(chainId, privateKey);
+    } finally {
+      Arrays.fill(privateKey, (byte) 0);
     }
-    int expected = chainId.intValue();
-    int provided = Integer.parseInt(chainID);
-    if (expected != provided) {
-      throw new IllegalArgumentException("chainID argument must match transaction chainId");
-    }
-    String signed = sign(expected, wallet.decryptMainKey(password));
-    String txHash = NumericUtil.prependHexPrefix(Hash.keccak256(signed));
-    return new TxSignResult(signed, txHash);
   }
 
+  /** Retains the original signature for callers with a 32-bit chain ID. */
   public String sign(int chainIdInt, byte[] privateKey) {
-    byte[] unsigned = encodeUnsigned();
+    return sign(BigInteger.valueOf(chainIdInt), privateKey).getSignedTx();
+  }
+
+  /** Signs without a network connection; the expected chain ID is checked independently. */
+  public TxSignResult sign(BigInteger expectedChainId, byte[] privateKey) {
+    requireChainId(expectedChainId);
+    List<RlpType> all = unsignedList();
+    byte[] unsigned = RlpEncoder.encode(new RlpList(all));
     byte[] hash = Hash.keccak256(ByteUtil.concat(new byte[] {(byte) TYPE_2}, unsigned));
     SignatureData base = EthereumSign.signAsRecoverable(hash, ECKey.fromPrivate(privateKey));
     int yParity = (base.getV() - 27) & 1;
-    List<RlpType> all = new ArrayList<>(unsignedList());
     all.add(RlpString.create(yParity));
     all.add(RlpString.create(ByteUtil.trimLeadingZeroes(base.getR())));
     all.add(RlpString.create(ByteUtil.trimLeadingZeroes(base.getS())));
     byte[] body = RlpEncoder.encode(new RlpList(all));
-    return NumericUtil.bytesToHex(ByteUtil.concat(new byte[] {(byte) TYPE_2}, body));
+    String signed = NumericUtil.bytesToHex(ByteUtil.concat(new byte[] {(byte) TYPE_2}, body));
+    return new TxSignResult(signed, NumericUtil.prependHexPrefix(Hash.keccak256(signed)));
+  }
+
+  private void requireChainId(BigInteger expectedChainId) {
+    if (!chainId.equals(expectedChainId)) {
+      throw new IllegalArgumentException("chainID argument must match transaction chainId");
+    }
   }
 
   private List<RlpType> unsignedList() {
@@ -89,18 +119,56 @@ public class Eip1559Transaction implements TransactionSigner {
     result.add(RlpString.create(maxPriorityFeePerGas));
     result.add(RlpString.create(maxFeePerGas));
     result.add(RlpString.create(gasLimit));
-    if (to != null && to.length() > 0) {
-      result.add(RlpString.create(NumericUtil.hexToBytes(to)));
-    } else {
-      result.add(RlpString.create(""));
-    }
+    result.add(RlpString.create(to));
     result.add(RlpString.create(value));
-    result.add(RlpString.create(NumericUtil.hexToBytes(data)));
-    result.add(new RlpList(Collections.<RlpType>emptyList()));
+    result.add(RlpString.create(data));
+    List<RlpType> encodedAccessList = new ArrayList<>();
+    for (AccessListEntry item : accessList) {
+      encodedAccessList.add(item.asRlp());
+    }
+    result.add(new RlpList(encodedAccessList));
     return result;
   }
 
-  private byte[] encodeUnsigned() {
-    return RlpEncoder.encode(new RlpList(unsignedList()));
+  private static BigInteger unsigned(String name, BigInteger value, int bits, boolean positive) {
+    if (value == null || value.signum() < (positive ? 1 : 0) || value.bitLength() > bits) {
+      throw new IllegalArgumentException(name + " must be " + (positive ? "positive" : "unsigned")
+          + " and fit " + bits + " bits");
+    }
+    return value;
+  }
+
+  private static byte[] decodeHex(String name, String value, int expectedLength) {
+    Objects.requireNonNull(value, name);
+    String hex = value.startsWith("0x") || value.startsWith("0X") ? value.substring(2) : value;
+    if ((expectedLength >= 0 && hex.length() != expectedLength * 2)
+        || (!hex.isEmpty() && !NumericUtil.isValidHex(hex))
+        || hex.startsWith("0x") || hex.startsWith("0X")) {
+      throw new IllegalArgumentException(name + " must be well-formed hexadecimal"
+          + (expectedLength >= 0 ? " (" + expectedLength + " bytes)" : ""));
+    }
+    return NumericUtil.hexToBytes(hex);
+  }
+
+  /** One access-list address and its storage keys, in signing order. */
+  public static final class AccessListEntry {
+    private final byte[] address;
+    private final List<byte[]> storageKeys;
+
+    public AccessListEntry(String address, List<String> storageKeys) {
+      this.address = decodeHex("access-list address", address, 20);
+      this.storageKeys = new ArrayList<>();
+      for (String key : Objects.requireNonNull(storageKeys, "storageKeys")) {
+        this.storageKeys.add(decodeHex("storage key", key, 32));
+      }
+    }
+
+    private RlpList asRlp() {
+      List<RlpType> keys = new ArrayList<>();
+      for (byte[] key : storageKeys) {
+        keys.add(RlpString.create(key));
+      }
+      return new RlpList(Arrays.asList(RlpString.create(address), new RlpList(keys)));
+    }
   }
 }

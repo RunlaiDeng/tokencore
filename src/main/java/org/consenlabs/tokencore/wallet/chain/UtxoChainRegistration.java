@@ -1,8 +1,6 @@
 package org.consenlabs.tokencore.wallet.chain;
 
-import com.google.common.base.Preconditions;
 import org.bitcoinj.core.NetworkParameters;
-import org.consenlabs.tokencore.wallet.model.TokenException;
 
 import java.util.Objects;
 
@@ -15,16 +13,9 @@ public final class UtxoChainRegistration {
   private final String defaultMnemonicPath;
 
   public UtxoChainRegistration(String chainType, NetworkParameters networkParameters, String defaultMnemonicPath) {
-    Preconditions.checkNotNull(chainType, "chainType");
-    Preconditions.checkNotNull(networkParameters, "networkParameters");
-    Preconditions.checkNotNull(defaultMnemonicPath, "defaultMnemonicPath");
-    String normalized = chainType.trim().toUpperCase();
-    if (normalized.isEmpty()) {
-      throw new TokenException("chainType must not be empty");
-    }
-    this.chainType = normalized;
-    this.networkParameters = networkParameters;
-    this.defaultMnemonicPath = defaultMnemonicPath.trim();
+    this.chainType = ChainRegistry.normalize(chainType);
+    this.networkParameters = Objects.requireNonNull(networkParameters, "networkParameters");
+    this.defaultMnemonicPath = ChainRegistry.normalizeMnemonicPath(defaultMnemonicPath);
   }
 
   public String getChainType() {

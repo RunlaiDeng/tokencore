@@ -1,208 +1,118 @@
 # Tokencore
 
-Tokencore is a Java multi-chain wallet core library for exchange backends, custody systems, and wallet services.
+Java library for wallet address derivation, encrypted local keystores, and
+transaction signing. This is a library, not a custody service, blockchain node,
+transaction broadcaster, or production security audit.
 
-## What Tokencore provides
+## 30-second quick start
 
-- Multi-chain address generation
-- HD wallet derivation and mnemonic workflows
-- Encrypted keystore management
-- Offline transaction signing for major chain families
-
-Supported chains include:
-- **EVM**: Ethereum (built-in), plus **any EVM chain** you register at runtime (`chainId`, default BIP44 path)
-- **Bitcoin family**: Bitcoin, Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, plus **bitcoin-style UTXO chains** registered with address/BIP32 headers
-- **Others**: TRON, Filecoin, EOS
-
-### Global chain support (registry + catalog)
-
-Tokencore does not ship an authoritative list of every network in the world. Instead it provides:
-
-- **`ChainRegistry`**: register EVM chains (`EvmChainRegistration`) and bitcoin-style UTXO chains (`UtxoChainRegistration` + `CustomBitcoinStyleNetParams`).
-- **`ChainCatalogLoader`**: bulk-register from a JSON array (e.g. app-shipped file or data filtered from [chainlist](https://chainlist.org)).
-- **Wallet identity**: multiple EVM chains share the same address for the same key; wallets are keyed by **`(chainType, address)`** — use a **unique `chainType` string per chain** (e.g. `POLYGON`, `ARBITRUM_ONE`).
-
-```java
-import org.consenlabs.tokencore.wallet.chain.*;
-import org.consenlabs.tokencore.wallet.model.BIP44Util;
-
-// Single EVM L2
-ChainRegistry.getInstance().registerEvm(
-    new EvmChainRegistration("MYL2", 84532L, BIP44Util.defaultEvmAccountZeroPath(60)));
-
-// Bulk from JSON: [ { "chainType": "...", "family": "EVM", "chainId": 1, "slip44": 60 } ]
-ChainCatalogLoader.registerAllFromJson("[...]");
-```
-
-**EIP-1559 (type-2)**: use `org.consenlabs.tokencore.wallet.transaction.Eip1559Transaction` (raw tx = `0x02 || rlp(...)`).
-
-**EIP-712**: `Eip712Hasher.hashTypedDataV4(JsonNode)` and `TypedDataSigner.signTypedDataV4(JsonNode, privateKeyBytes)`.
-
----
-
-## Core Features (Recommended Minimum)
-
-- Java 8+
-- Gradle wrapper included (`./gradlew`)
-
----
-
-## Install
-
-### Gradle
-
-```gradle
-repositories {
-    maven { url 'https://jitpack.io' }
-}
-
-dependencies {
-    implementation 'com.github.galaxyscitech:tokencore:2.0.1'
-}
-```
-
-### Maven
-
-```xml
-<repositories>
-  <repository>
-    <id>jitpack.io</id>
-    <url>https://jitpack.io</url>
-  </repository>
-</repositories>
-
-<dependency>
-  <groupId>com.github.galaxyscitech</groupId>
-  <artifactId>tokencore</artifactId>
-  <version>2.0.1</version>
-</dependency>
-```
-
----
-
-## Quick start (runnable)
-
-```java
-import org.consenlabs.tokencore.foundation.utils.MnemonicUtil;
-import org.consenlabs.tokencore.wallet.*;
-import org.consenlabs.tokencore.wallet.model.*;
-
-import java.io.File;
-
-public class QuickStart {
-  public static void main(String[] args) {
-    WalletManager.storage = () -> new File("./keystore");
-    WalletManager.scanWallets();
-
-    String password = "UseAStrongPassword_123";
-    Identity identity = Identity.getCurrentIdentity();
-    if (identity == null) {
-      identity = Identity.createIdentity("main", password, "", Network.MAINNET, Metadata.P2WPKH);
-    }
-
-    Wallet ethWallet = identity.deriveWalletByMnemonics(
-      ChainType.ETHEREUM,
-      password,
-      MnemonicUtil.randomMnemonicCodes()
-    );
-
-    Wallet btcWallet = identity.deriveWalletByMnemonics(
-      ChainType.BITCOIN,
-      password,
-      MnemonicUtil.randomMnemonicCodes()
-    );
-
-    System.out.println("ETH address: " + ethWallet.getAddress());
-    System.out.println("BTC address: " + btcWallet.getAddress());
-  }
-}
-```
-
----
-
-## Common usage
-
-### 1) Import wallet from private key
-
-```java
-Metadata metadata = new Metadata();
-metadata.setChainType(ChainType.ETHEREUM);
-metadata.setSource(Metadata.FROM_PRIVATE);
-metadata.setNetwork(Network.MAINNET);
-
-Wallet wallet = WalletManager.importWalletFromPrivateKey(
-  metadata,
-  "4c0883a69102937d6231471b5dbb6204fe512961708279f14a15c89a7e5a5c3c",
-  "password123",
-  true
-);
-```
-
-### 2) Import wallet from mnemonic
-
-```java
-Metadata metadata = new Metadata();
-metadata.setChainType(ChainType.DOGECOIN);
-metadata.setSource(Metadata.FROM_MNEMONIC);
-metadata.setNetwork(Network.MAINNET);
-metadata.setSegWit(Metadata.NONE);
-
-Wallet wallet = WalletManager.importWalletFromMnemonic(
-  metadata,
-  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
-  BIP44Util.DOGECOIN_MAINNET_PATH,
-  "password123",
-  true
-);
-```
-
-### 3) Find wallet by mnemonic (BTC-family friendly)
-
-```java
-Wallet wallet = WalletManager.findWalletByMnemonic(
-  ChainType.DOGECOIN,
-  Network.MAINNET,
-  "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
-  BIP44Util.DOGECOIN_MAINNET_PATH,
-  Metadata.NONE
-);
-```
-
-### 4) Export keystore and recover by keystore
-
-```java
-String keystoreJson = WalletManager.exportKeystore(wallet.getId(), "password123");
-Wallet found = WalletManager.findWalletByKeystore(ChainType.ETHEREUM, keystoreJson, "password123");
-```
-
----
-
-## Security recommendations
-
-- Never log or print private keys, mnemonics, or decrypted keystore payloads.
-- Keep signing in isolated/offline environments whenever possible.
-- Use strong passwords and avoid hardcoded secrets.
-- Consider HSM/KMS for production secret governance.
-- Enforce strict access controls around keystore files.
-
----
-
-## Typical errors
-
-- `password_incorrect`
-- `mnemonic_length_invalid`
-- `mnemonic_word_invalid`
-- `invalid_mnemonic_path`
-- `unsupported_chain`
-- `private_key_address_not_match`
-
----
-
-## Build and test
+Use a **full JDK 21 or 25** (no separate Gradle installation). The library jar
+targets the Java 8 API and bytecode for older consumers.
 
 ```bash
-./gradlew test
-./gradlew build
+git clone https://github.com/RunlaiDeng/tokencore.git
+cd tokencore
+./gradlew quickStart
+./gradlew clean build
 ```
 
-CI runs on Java 8/11/17 via GitHub Actions.
+On Windows use `gradlew.bat`. The walkthrough derives two addresses and signs
+one EIP-1559 example entirely offline. Its key is deliberately public; never
+fund any address it derives. The Gradle wrapper will fetch build dependencies
+on its first run. It does not contact blockchain networks during the example
+or tests.
+
+中文快速开始：安装完整的 JDK 21 或 25，运行 `./gradlew quickStart` 查看
+离线示例，运行 `./gradlew clean build` 构建与测试。示例仅用公开测试密钥，
+不会广播交易；不要给示例地址转账。
+
+## What is implemented
+
+| Family | Address / wallet | Transaction notes |
+|---|---|---|
+| Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy and EIP-1559 transactions; EIP-712 typed data is a separate signing operation |
+| Bitcoin | Legacy Base58 and nested SegWit paths; mainnet and testnet parameters | Existing signer and input format are unchanged |
+| Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
+| TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
+| Filecoin and EOS | Existing legacy adapters | Retained for compatibility; do not treat their presence as verified current-network transaction support |
+
+No capability is implied for native SegWit, Taproot, PSBT, Solana, or other
+transaction formats not listed above. No production keys or network transactions
+are required by this repository's tests.
+
+## Use the library
+
+The existing published JitPack dependency used by java-wallet is **unchanged**.
+The source checkout and the published tag are separate: candidate features
+must be built from the source revision that contains them.
+
+| Distribution | Gradle notation |
+|---|---|
+| Existing release | `com.github.galaxyscitech:tokencore:2.0.1` (JitPack) |
+| Build this checkout locally | `com.github.paipaipaipai:tokencore:1.3.0` (`./gradlew publishToMavenLocal`) |
+
+Use Maven Central plus JitPack for legacy dependencies. Put `mavenLocal()`
+first only in a dedicated integration build that intentionally consumes a
+locally built candidate. Do not resolve the historical release and a local
+candidate into the same runtime. Java-wallet can also opt into a Gradle
+composite build for explicit source testing without changing its default
+published dependency.
+
+### Configure chains before loading wallets
+
+```java
+import org.consenlabs.tokencore.wallet.chain.ChainCatalogLoader;
+
+ChainCatalogLoader.registerAllFromJson(
+    "[{\"chainType\":\"BASE_SEPOLIA\",\"family\":\"EVM\",\"chainId\":84532,\"slip44\":60}]");
+```
+
+Keep each application-defined chain name stable and unique. Names are normalized
+independently of system locale. Conflicts and invalid rows reject the complete
+catalog; an identical definition can be loaded again. Built-in names cannot be
+reassigned. Review the numeric chain ID and intended derivation path before
+loading a catalog. A new entry cannot by itself verify an RPC endpoint or
+implement a new chain's rules.
+
+### Sign a prepared EVM transaction offline
+
+Construct `Eip1559Transaction` with the chain ID, nonce, priority fee, max fee,
+gas limit, destination, value in wei, and calldata. An overload accepts an
+EIP-2930-style access list. Use `sign(expectedChainId, privateKeyBytes)` for
+unprefixed raw hex and the transaction hash; the chain ID is checked before
+signing. For a wallet-backed signer, use
+`signTransaction(decimalChainId, password, wallet)`. The previous
+`sign(int, byte[])` entry point also remains available.
+
+Use `TronTransaction.signPreparedTransaction(unsignedTx, privateKeyBytes)` for
+offline TRON signing. It returns protobuf bytes as hex and the raw transaction
+hash, not a JSON or debug string. It does not fetch a reference block or
+authorize transaction intent. The caller must independently review the
+prepared payload, amounts, fees, chain context and expiration. The older
+node-assisted signing methods keep their legacy return format; configure
+their RPC client explicitly for your intended network.
+
+### Local encrypted wallets
+
+Set `WalletManager.storage` to a dedicated, access-controlled directory, call
+`WalletManager.scanWallets()`, then load or create an `Identity`. The library
+stores wallet files in a `wallets` subdirectory. File updates stage beside the
+destination and require atomic replacement; on POSIX filesystems new
+keystores are readable and writable only by their owner. Back up keystores and
+test restores on a copy before upgrading. Do not share a directory across
+multiple processes, and never log mnemonics, passwords, or decrypted keys.
+
+## Development and compatibility
+
+```bash
+./gradlew clean build generatePomFileForMavenPublication
+./gradlew test --rerun-tasks -PtestJavaHome=/path/to/jdk8
+```
+
+The wrapper is checksum-pinned, dependencies are locked, and CI builds on
+JDK 21 and 25 with a dedicated Java 8 runtime regression. Tests cover local
+keystore and derivation paths, independent Ethereum type-2 fixtures, chain
+configuration consistency, and prepared TRON transactions. They do not
+establish live-chain, exchange integration, production HSM or wallet recovery
+certification. See [upgrade notes](docs/upgrade-2026-12.md) for compatibility
+edges and remaining work.

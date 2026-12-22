@@ -1,7 +1,6 @@
 package org.consenlabs.tokencore.wallet.chain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * JSON row for {@link ChainCatalogLoader}. Extra fields are ignored.

@@ -1,41 +1,35 @@
 package org.consenlabs.tokencore.wallet.address;
 
-import cn.hutool.core.codec.Base32;
-import cn.hutool.core.util.HexUtil;
 import com.filecoinj.crypto.ECKey;
+import com.google.common.io.BaseEncoding;
+import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import ove.crypto.digest.Blake2b;
 
-import java.util.Arrays;
+/** Existing protocol-1 address derivation plus an explicit canonical display format. */
+public class FilecoinAddressCreator implements AddressCreator {
+    private static final BaseEncoding LOWER_BASE32 = BaseEncoding.base32().lowerCase();
 
-public class FilecoinAddressCreator  implements AddressCreator{
-
-    private String publicKeyToAddress(byte[] pubKeyBytes) {
-        Blake2b.Digest digest = Blake2b.Digest.newInstance(20);
-        String hash = HexUtil.encodeHexStr(digest.digest(pubKeyBytes));
-
-        String pubKeyHash = "01" + HexUtil.encodeHexStr(digest.digest(pubKeyBytes));
-
-        Blake2b.Digest blake2b3 = Blake2b.Digest.newInstance(4);
-        String checksum = HexUtil.encodeHexStr(blake2b3.digest(HexUtil.decodeHex(pubKeyHash)));
-
-        return "f1" + Base32.encode(HexUtil.decodeHex(hash + checksum)).toLowerCase();
-    }
-
-    private String fromECKey(ECKey key) {
-        byte[] pubKeyBytes = key.getPubKey();
-        return publicKeyToAddress(pubKeyBytes);
+    private String publicKeyToAddress(byte[] pubKeyBytes, boolean canonical, boolean mainnet) {
+        byte[] payload = Blake2b.Digest.newInstance(20).digest(pubKeyBytes);
+        byte[] checksum = Blake2b.Digest.newInstance(4).digest(ByteUtil.concat(new byte[] {1}, payload));
+        BaseEncoding encoding = canonical ? LOWER_BASE32.omitPadding() : LOWER_BASE32;
+        return (mainnet ? "f1" : "t1") + encoding.encode(ByteUtil.concat(payload, checksum));
     }
 
     @Override
     public String fromPrivateKey(String prvKeyHex) {
-        ECKey key = ECKey.fromPrivate(NumericUtil.hexToBytes(prvKeyHex));
-        return fromECKey(key);
+        return fromPrivateKey(NumericUtil.hexToBytes(prvKeyHex));
     }
 
     @Override
     public String fromPrivateKey(byte[] prvKeyBytes) {
-        ECKey key = ECKey.fromPrivate(prvKeyBytes);
-        return fromECKey(key);
+        // Preserve the historically padded spelling used for existing wallet lookup/storage.
+        return publicKeyToAddress(ECKey.fromPrivate(prvKeyBytes).getPubKey(), false, true);
+    }
+
+    /** Unpadded Filecoin protocol-1 address for external consumers; existing wallet IDs are unchanged. */
+    public String canonicalFromPrivateKey(byte[] prvKeyBytes, boolean mainnet) {
+        return publicKeyToAddress(ECKey.fromPrivate(prvKeyBytes).getPubKey(), true, mainnet);
     }
 }
