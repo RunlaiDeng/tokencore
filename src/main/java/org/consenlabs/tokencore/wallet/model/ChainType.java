@@ -18,6 +18,8 @@ public class ChainType {
     public final static String XRP = "XRP";
     public final static String APTOS = "APTOS";
     public final static String SUI = "SUI";
+    public final static String STELLAR = "STELLAR";
+    public final static String NEAR = "NEAR";
 
 
     public static void validate(String type) {

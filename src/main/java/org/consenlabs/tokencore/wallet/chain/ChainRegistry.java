@@ -107,6 +107,7 @@ public final class ChainRegistry {
         || ChainType.FILECOIN.equals(key) || ChainType.EOS.equals(key) || ChainType.SOLANA.equals(key)
         || ChainType.COSMOS.equals(key) || ChainType.XRP.equals(key)
         || ChainType.APTOS.equals(key) || ChainType.SUI.equals(key)
+        || ChainType.STELLAR.equals(key) || ChainType.NEAR.equals(key)
         || BITCOIN_STYLE_BUILTIN.contains(key);
   }
 
@@ -165,6 +166,12 @@ public final class ChainRegistry {
     }
     if (ChainType.APTOS.equals(key)) {
       return ChainFamily.APTOS;
+    }
+    if (ChainType.STELLAR.equals(key)) {
+      return ChainFamily.STELLAR;
+    }
+    if (ChainType.NEAR.equals(key)) {
+      return ChainFamily.NEAR;
     }
     if (ChainType.SUI.equals(key)) {
       return ChainFamily.SUI;

@@ -19,6 +19,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
 | Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
 | TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, Wallet V5, plugin, Jetton, or NFT builder | Not implemented |
+| Stellar | Ed25519 standard G-addresses; raw seed | Native XLM Payment with exact sequence, fee, expiry and optional memo ID; Stellar SDK XDR vector | No create account, muxed address, issued assets or Soroban | Not implemented |
+| NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
 ## 3.0 acceptance by protocol family
@@ -34,16 +36,15 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    payments are present (distinct BCS, accounts and transaction formats);
    Cosmos SDK bank transfers are present, IBC remains; XRP native payments
    support tags, other capabilities remain. TON native V4R2 payments are in
-   an independent Java 11 module; V5 and tokens remain. Stellar, NEAR, Cardano
-   and Polkadot still require their native address and transaction formats. For each,
+   an independent Java 11 module; V5 and tokens remain. Stellar and NEAR native
+   payments are present. Cardano and Polkadot still need native adapters. For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.
 4. Use a maintained standards implementation for each explicitly supported
-   post-quantum path. Sui is the only chain in this candidate with opt-in
-   FIPS 204 ML-DSA-65 signing, using its documented flag and address format.
-   Bouncy Castle signing and the official Sui SDK are interoperable in
-   offline positive and altered-message tests; activation or live payments
-   are not proven on any particular network. ML-KEM and SLH-DSA are not
+   post-quantum path. Sui and NEAR have independently checked opt-in FIPS 204
+   ML-DSA-65 signing. Sui uses its documented flag and address format; NEAR
+   uses NEP-645 and requires a provisioned named account and an authorized key.
+   Activation or live payments are not proven on any particular network. ML-KEM and SLH-DSA are not
    included. Other chains' current signature algorithms are unchanged.
 
 Before advertising a network in a backend, independently verify its key type,

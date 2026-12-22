@@ -62,9 +62,11 @@ public final class ChainCapabilities {
             case COSMOS:
             case XRP:
             case APTOS:
+            case STELLAR:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
                 break;
             case SUI:
+            case NEAR:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.POST_QUANTUM_SIGNATURE);
                 break;
             default:

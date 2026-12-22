@@ -13,5 +13,7 @@ public enum ChainFamily {
   COSMOS,
   XRP,
   APTOS,
+  STELLAR,
+  NEAR,
   SUI
 }

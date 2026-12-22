@@ -41,6 +41,8 @@ or tests.
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 Ed25519 raw/friendly addresses | Offline native transfer from an already active V4R2 wallet with a positive seqno |
+| Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
+| NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 No capability is implied for native SegWit, Taproot, PSBT, Solana SPL tokens,
@@ -51,7 +53,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.4`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.5`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -60,7 +62,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.4 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.5 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -170,6 +172,26 @@ ID. Confirm the wallet state and expiry with an independent trusted client.
 Raw addresses do not encode a network; never reuse a wallet ID and key
 across networks. Wallet deployment, Wallet V5, Jettons and RPC are not
 implemented in this module.
+
+### Stellar and NEAR offline payments
+
+`StellarPayment` builds a single classic native XLM payment between standard
+G-addresses; select the public network or testnet, the positive amount in
+stroops, exact sequence number for the new transaction, fee, an expiry in
+Unix seconds, and optional memo ID. The signed envelope and network-bound
+transaction hash match the Stellar SDK. It does not create a recipient
+account or build issued-asset, muxed-account or Soroban operations.
+
+`NearTransfer` builds one native NEAR V0 transfer for a named or native
+Ed25519 implicit account. Supply the exact authorized public key, nonce,
+recent block hash from the intended network and positive amount in yoctoNEAR.
+For a separately provisioned **named** account with an enabled
+[NEP-645](https://github.com/near/NEPs/blob/master/neps/nep-0645.md)
+ML-DSA-65 access key, opt into `signMldsa65` with a dedicated seed and the
+full public key, not its on-trie lookup hash. Confirm protocol activation and
+the account's authorized key independently. Neither key registration nor
+RPC, tokens, delegated actions, gas-key/nonced V1 transfers or broadcast is
+implemented. These checks verify bytes and signatures, not live settlement.
 
 ### Local encrypted wallets
 

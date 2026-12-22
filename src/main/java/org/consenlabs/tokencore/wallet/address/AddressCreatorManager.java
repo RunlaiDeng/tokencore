@@ -22,6 +22,10 @@ public class AddressCreatorManager {
             return new CosmosAddressCreator("cosmos");
         } else if (ChainType.APTOS.equalsIgnoreCase(type)) {
             return new AptosAddressCreator();
+        } else if (ChainType.STELLAR.equalsIgnoreCase(type)) {
+            return new StellarAddressCreator();
+        } else if (ChainType.NEAR.equalsIgnoreCase(type)) {
+            return new NearAddressCreator();
         } else if (ChainType.SUI.equalsIgnoreCase(type)) {
             return new SuiAddressCreator();
         } else if (ChainType.XRP.equalsIgnoreCase(type)) {
