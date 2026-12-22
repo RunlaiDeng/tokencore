@@ -73,3 +73,8 @@ The optional Bitcoin module also supports up to four ordered BIP86 inputs
 owned by the same internal key in one PSBTv0. The caller independently
 reviews every previous output, the whole transaction and the total fee cap.
 This is not general PSBT or multi-key support.
+
+
+Legacy EIP-155 signing supports canonical positive uint64 chain IDs and
+encodes the full unsigned recovery value. Existing valid small-chain
+signatures and the separate EIP-1559 path remain byte-compatible.

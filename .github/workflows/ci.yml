@@ -83,6 +83,13 @@ jobs:
           ./gradlew --no-daemon :bitcoin:writeTaprootInteropClasspath
           node bitcoin/interop/verify-taproot.mjs --classpath bitcoin/build/interop/taproot-classpath.txt
 
+      - name: Verify packaged legacy EIP-155 chain binding with Ethers
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix interop/evm --ignore-scripts --no-audit --no-fund
+          ./gradlew --no-daemon writeEvmInteropClasspath
+          node interop/evm/verify-eip155.mjs --classpath build/interop/evm-classpath.txt
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash

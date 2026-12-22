@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.19`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.20`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.19 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.20 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -169,6 +169,12 @@ token contract and recipient, raw token amount, chain ID, nonce and fees.
 The signer checks the expected chain. Decimals, contract behavior, allowance
 and balances have to be confirmed elsewhere; signing the bytes does not
 mean the token transfer succeeded.
+
+For protected legacy EVM transactions, `EthereumTransaction.sign(BigInteger, seed)`
+accepts positive uint64 chain IDs without narrowing. The encrypted-wallet
+entry point accepts the same range as canonical decimal text. See
+[legacy EIP-155 chain binding](docs/evm-legacy-eip155.md); this does not
+change EIP-1559 or extend any separate application chain catalog.
 
 `SolanaTokenTransfer` builds a `TransferChecked` instruction for **existing
 token accounts**, not bare recipient wallet addresses. Supply the fee

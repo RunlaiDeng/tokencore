@@ -1,0 +1,6 @@
+{
+  "name": "tokencore-evm-interop",
+  "private": true,
+  "type": "module",
+  "dependencies": { "ethers": "6.18.0" }
+}

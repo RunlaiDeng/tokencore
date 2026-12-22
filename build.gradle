@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.19'
+version = '3.0.0-rc.20'
 
 repositories {
     mavenCentral()
@@ -140,6 +140,22 @@ tasks.register('writeSolanaSvmClasspath') {
     outputs.file(solanaSvmClasspath)
     doLast {
         File output = solanaSvmClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interopClasses.asPath + System.lineSeparator()
+    }
+}
+
+def evmInteropClasspath = layout.buildDirectory.file('interop/evm-classpath.txt')
+tasks.register('writeEvmInteropClasspath') {
+    group = 'verification'
+    description = 'Prepare classpath for independent EIP-155 verification of the packaged core JAR'
+    dependsOn tasks.named('jar'), tasks.named('testClasses')
+    def candidate = tasks.named('jar').flatMap { it.archiveFile }
+    def interopClasses = files(sourceSets.test.output.classesDirs, candidate, configurations.testRuntimeClasspath)
+    inputs.files(interopClasses)
+    outputs.file(evmInteropClasspath)
+    doLast {
+        File output = evmInteropClasspath.get().asFile
         output.parentFile.mkdirs()
         output.text = interopClasses.asPath + System.lineSeparator()
     }
