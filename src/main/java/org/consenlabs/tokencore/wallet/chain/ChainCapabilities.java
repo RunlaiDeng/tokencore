@@ -10,7 +10,7 @@ import java.util.Map;
 public final class ChainCapabilities {
     public enum Feature {
         ADDRESS, ENCRYPTED_KEY_IMPORT, MNEMONIC_DERIVATION, NATIVE_TRANSFER,
-        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN, POST_QUANTUM_SIGNATURE
+        TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN, POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER
     }
 
     public enum Level {
@@ -42,6 +42,9 @@ public final class ChainCapabilities {
             case BITCOIN_STYLE_UTXO:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.MNEMONIC_DERIVATION);
                 mark(result, Level.LEGACY_ADAPTER, Feature.NATIVE_TRANSFER, Feature.ENCRYPTED_KEY_IMPORT);
+                if (ChainType.BITCOIN.equalsIgnoreCase(chainType)) {
+                    mark(result, Level.LOCAL_TESTED, Feature.NATIVE_SEGWIT_TRANSFER);
+                }
                 break;
             case TRON:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.SIGN_PREPARED_TRANSACTION);

@@ -31,7 +31,7 @@ or tests.
 | Family | Address / wallet | Transaction notes |
 |---|---|---|
 | Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
-| Bitcoin | Legacy Base58 and nested SegWit paths; mainnet and testnet parameters | Existing signer and input format are unchanged |
+| Bitcoin | Legacy Base58, nested SegWit and explicit native P2WPKH | Legacy signing remains; new native P2WPKH uses explicit reviewed UTXOs and fee |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
@@ -46,7 +46,7 @@ or tests.
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
-No capability is implied for native SegWit, Taproot, PSBT, Solana
+No capability is implied for P2WSH, Taproot, PSBT, Solana
 address lookup tables, Token-2022 extension accounts, or other transaction formats not listed above. Use
 `ChainCapabilities.describe(chainType)` and the [coverage matrix](docs/chain-capabilities.md)
 instead of assuming that an address handler implies RPC, indexing, or full
@@ -54,7 +54,7 @@ wallet support.
 
 ## Use the library
 
-The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.7`; see
+The 3.0 candidate uses `io.github.runlaideng:tokencore:3.0.0-rc.8`; see
 [release verification](docs/release.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -63,7 +63,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.7 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.8 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -106,6 +106,18 @@ authorize transaction intent. The caller must independently review the
 prepared payload, amounts, fees, chain context and expiration. The older
 node-assisted signing methods keep their legacy return format; configure
 their RPC client explicitly for your intended network.
+
+### Native SegWit on Bitcoin
+
+`BitcoinNativeSegwitAddressCreator` handles v0 P2WPKH (`bc1q`, `tb1q`,
+or `bcrt1q`), distinct from the legacy P2SH-wrapped wallet format.
+`BitcoinNativeSegwitPayment` signs explicitly reviewed native P2WPKH UTXOs
+from one controlled key, with an explicit amount and fee. Change returns to
+the same address. Obtain the outpoint, scriptPubKey and amount for each UTXO
+from a trusted node or equivalent verified source. The library does not check
+the UTXO set, relay policy, fee market or confirmations. The result includes
+signed hex, txid and wtxid. P2WSH, Taproot, PSBT, RBF and other script types are
+not covered by this entry point.
 
 ### Token payments on EVM and Solana
 

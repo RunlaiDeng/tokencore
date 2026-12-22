@@ -9,7 +9,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | Protocol family | Address / keys | Native transfer | Tokens and other messages | RPC and indexing |
 |---|---|---|---|---|
 | EVM, built-in Ethereum and explicit compatible networks | EVM address and BIP32/BIP44; key import tested on Ethereum | Legacy and EIP-1559, including access lists, offline | EIP-712 and ERC-20 transfer builder; no automatic token discovery or balance | Not implemented |
-| Bitcoin | Legacy Base58, nested SegWit, mnemonic, main/test parameters | Existing explicit UTXO signer, no fresh independent on-chain acceptance | No native SegWit, Taproot, PSBT or inscriptions | Not implemented |
+| Bitcoin | Legacy Base58, nested SegWit, mnemonic, explicit native P2WPKH on Bitcoin main/test/regtest | Legacy signer retained; new BIP143 native P2WPKH requires reviewed UTXOs, independently tested | No P2WSH, Taproot, PSBT or inscriptions | Not implemented |
 | Litecoin, Dogecoin, Dash, BCH, BSV and registered bitcoin-style adapters | Address and key derivation parameters; family fixtures, not per-network sign-off | Existing adapters; transaction/sighash rules require each network's own fixtures before certification | No automatic compatibility for forks or tokens | Not implemented |
 | TRON | Address and legacy key/HD paths | Prepared transaction signing offline; older TRX flow requires node preparation | Older TRC-10 and TRC-20 flow is node-assisted | No broadcasting or indexing API in this module |
 | Filecoin | Protocol-1 `f1/t1` addresses; encrypted key storage; existing HD path | Canonical version-0 method-0 transfer; independent CBOR, CID and RSV signature vectors | No BLS/delegated/actor contract builder | Not implemented |
