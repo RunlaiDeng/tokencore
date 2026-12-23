@@ -13,7 +13,7 @@ public final class ChainCapabilities {
         TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN,
         POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER,
         XCM_PEOPLE_DOT_TELEPORT_SIGNING, ATOMIC_TOKEN_ACCOUNT_PAYMENT, ATOMIC_TOKEN_2022_FEE_PAYMENT,
-        POST_QUANTUM_MNEMONIC_DERIVATION
+        POST_QUANTUM_MNEMONIC_DERIVATION, TRUSTLINE_SETUP
     }
 
     public enum Level {
@@ -73,8 +73,11 @@ public final class ChainCapabilities {
                 break;
             case XRP:
             case APTOS:
-            case STELLAR:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
+                break;
+            case STELLAR:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,
+                        Feature.TOKEN_TRANSFER, Feature.TRUSTLINE_SETUP);
                 break;
             case POLKADOT_ASSET_HUB:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,

@@ -2,88 +2,70 @@ package org.consenlabs.tokencore.wallet.transaction;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.Objects;
 import org.consenlabs.tokencore.wallet.address.StellarAddressCreator;
-import org.stellar.sdk.Account;
+import org.stellar.sdk.Asset;
 import org.stellar.sdk.AssetTypeNative;
-import org.stellar.sdk.KeyPair;
-import org.stellar.sdk.Memo;
-import org.stellar.sdk.Transaction;
-import org.stellar.sdk.TransactionBuilder;
-import org.stellar.sdk.TransactionPreconditions;
-import org.stellar.sdk.TimeBounds;
 import org.stellar.sdk.operations.PaymentOperation;
 
-/** One standard Stellar native XLM Payment from an existing Ed25519 account, built entirely offline. */
+/** One standard classic Stellar Payment, built entirely offline for an existing G-address account. */
 public final class StellarPayment {
     public enum Network { PUBLIC, TESTNET }
 
-    private final Network network;
-    private final String sender;
+    private final StellarOfflineTransaction transaction;
     private final String recipient;
-    private final long stroops;
-    private final long sequence;
-    private final long baseFee;
-    private final long expiresAt;
-    private final BigInteger memoId;
+    private final Asset asset;
+    private final BigDecimal amount;
 
     /**
-     * Supplies the exact transaction sequence, not the current account sequence.
+     * Native XLM payment. Supplies the exact transaction sequence, not the current account sequence.
      * The caller must use a trusted network source for current sequence, fee and time.
      */
     public StellarPayment(Network network, String sender, String recipient, long stroops,
             long sequence, long baseFee, long expiresAt, BigInteger memoId) {
-        this.network = Objects.requireNonNull(network, "network");
-        if (!StellarAddressCreator.isValid(sender) || !StellarAddressCreator.isValid(recipient)) {
-            throw new IllegalArgumentException("Expected standard Stellar G-addresses");
-        }
-        if (stroops <= 0 || sequence <= 0 || baseFee < 100 || baseFee > 0xffff_ffffL || expiresAt <= 0) {
-            throw new IllegalArgumentException("Invalid Stellar payment amount, sequence, fee, or expiry");
-        }
-        if (memoId != null && (memoId.signum() < 0 || memoId.bitLength() > 64)) {
-            throw new IllegalArgumentException("Stellar memo ID must be uint64");
-        }
-        this.sender = sender;
-        this.recipient = recipient;
-        this.stroops = stroops;
-        this.sequence = sequence;
-        this.baseFee = baseFee;
-        this.expiresAt = expiresAt;
-        this.memoId = memoId;
+        this(network, sender, recipient, new AssetTypeNative(), stroops, sequence, baseFee, expiresAt, memoId);
     }
 
-    /** Rejects a mismatched network or sender before signing. */
+    /**
+     * Transfers an identified classic issued asset between two distinct holders. Amount is in
+     * seven-decimal base units, not converted from an external token's decimal precision.
+     * The issuer and exact case-sensitive code must both be supplied and reviewed.
+     * Caller independently confirms both authorized trustlines, balances, receiving capacity,
+     * source XLM fee/reserve, sequence and expiry. A payment to/from the issuer is intentionally
+     * rejected here: this method is not a token issuance or redemption API.
+     */
+    public static StellarPayment issuedAsset(Network network, String sender, String recipient,
+            String assetCode, String issuer, long amountUnits,
+            long sequence, long baseFee, long expiresAt, BigInteger memoId) {
+        Asset asset = StellarOfflineTransaction.creditAsset(assetCode, issuer);
+        if (issuer.equals(sender) || issuer.equals(recipient) || (sender != null && sender.equals(recipient))) {
+            throw new IllegalArgumentException("Issued-asset payment requires distinct non-issuer holders");
+        }
+        return new StellarPayment(network, sender, recipient, asset, amountUnits,
+                sequence, baseFee, expiresAt, memoId);
+    }
+
+    private StellarPayment(Network network, String sender, String recipient, Asset asset, long units,
+            long sequence, long baseFee, long expiresAt, BigInteger memoId) {
+        transaction = new StellarOfflineTransaction(network, sender, sequence, baseFee, expiresAt, memoId);
+        if (!StellarAddressCreator.isValid(recipient)) {
+            throw new IllegalArgumentException("Expected a standard Stellar recipient G-address");
+        }
+        this.recipient = recipient;
+        this.asset = asset;
+        this.amount = StellarOfflineTransaction.positiveAssetUnits(units);
+    }
+
+    /** Rejects a mismatched network or sender before signing. Does not access RPC or broadcast. */
     public Signed sign(Network expectedNetwork, byte[] seed) {
-        if (network != expectedNetwork) {
-            throw new IllegalArgumentException("Stellar network mismatch");
-        }
-        if (seed == null || seed.length != 32) {
-            throw new IllegalArgumentException("Expected a raw 32-byte Stellar Ed25519 seed");
-        }
-        KeyPair key = KeyPair.fromSecretSeed(seed);
-        if (!sender.equals(key.getAccountId())) {
-            throw new IllegalArgumentException("Stellar seed does not match the sender");
-        }
-        org.stellar.sdk.Network sdkNetwork = network == Network.PUBLIC
-                ? org.stellar.sdk.Network.PUBLIC : org.stellar.sdk.Network.TESTNET;
-        TransactionBuilder builder = new TransactionBuilder(new Account(sender, sequence - 1), sdkNetwork)
-                .setBaseFee(baseFee)
-                .addPreconditions(TransactionPreconditions.builder().timeBounds(new TimeBounds(0, expiresAt)).build())
-                .addOperation(PaymentOperation.builder().destination(recipient)
-                        .asset(new AssetTypeNative()).amount(BigDecimal.valueOf(stroops, 7)).build());
-        if (memoId != null) {
-            builder.addMemo(Memo.id(memoId));
-        }
-        Transaction transaction = builder.build();
-        transaction.sign(key);
-        return new Signed(transaction.toEnvelopeXdrBase64(), transaction.hashHex());
+        return transaction.sign(expectedNetwork, seed,
+                PaymentOperation.builder().destination(recipient).asset(asset).amount(amount).build());
     }
 
     public static final class Signed {
         private final String envelopeXdrBase64;
         private final String transactionHashHex;
 
-        private Signed(String envelopeXdrBase64, String transactionHashHex) {
+        Signed(String envelopeXdrBase64, String transactionHashHex) {
             this.envelopeXdrBase64 = envelopeXdrBase64;
             this.transactionHashHex = transactionHashHex;
         }

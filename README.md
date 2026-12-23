@@ -42,7 +42,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
-| Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
+| Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM, classic issued-asset holder payment and positive-limit trustline setup; explicit sequence, fee, expiry and memo ID |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts; explicit ML-DSA-65 mnemonic recovery | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
 | Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive and one pinned XCM V5 DOT signer to People (1004); no broadcast |
@@ -397,7 +397,10 @@ G-addresses; select the public network or testnet, the positive amount in
 stroops, exact sequence number for the new transaction, fee, an expiry in
 Unix seconds, and optional memo ID. The signed envelope and network-bound
 transaction hash match the Stellar SDK. It does not create a recipient
-account or build issued-asset, muxed-account or Soroban operations.
+account or build muxed-account or Soroban operations. Use the explicit
+`StellarPayment.issuedAsset(...)` entry point for a classic credit payment
+between two non-issuer holders, and `StellarTrustline` for an independently
+reviewed positive limit. See [classic issued assets](docs/stellar-credit-assets.md).
 
 `NearTransfer` builds one native NEAR V0 transfer for a named or native
 Ed25519 implicit account. Supply the exact authorized public key, nonce,

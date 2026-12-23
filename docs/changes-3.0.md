@@ -9,8 +9,9 @@ a particular address, transaction type or network.
   11+ TON, Cardano and Bitcoin artifacts only if you use them.
 - Tested payment or signing paths cover EVM, Bitcoin, TRON, Filecoin, Solana,
   Cosmos SDK, XRP Ledger, Aptos, Sui, TON V4R2, Stellar, NEAR, Cardano Conway
-  and a specifically pinned Polkadot Asset Hub runtime. EVM and Solana have
-  explicitly bounded token-transfer builders. Older EOS and bitcoin-style
+  and a specifically pinned Polkadot Asset Hub runtime. EVM, Solana and Stellar have
+  explicitly bounded token-transfer builders. Stellar also supports a positive-limit
+  classic asset trustline request. Older EOS and bitcoin-style
   adapters are retained as legacy compatibility surfaces, not re-certified
   here per network.
 - Sui and NEAR have separate opt-in FIPS 204 ML-DSA-65 paths verified with
