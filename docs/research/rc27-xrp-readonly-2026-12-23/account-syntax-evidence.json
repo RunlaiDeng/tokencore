@@ -1,0 +1,73 @@
+[
+  {
+    "utc": "2026-12-23T22:47:04.657921+00:00",
+    "endpoint": "https://s.altnet.rippletest.net:51234/",
+    "case": "classic",
+    "request": {
+      "method": "account_info",
+      "params": [
+        {
+          "account": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+          "ledger_hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9",
+          "api_version": 2
+        }
+      ],
+      "id": 2
+    },
+    "http_status": 200,
+    "response_url": "https://s.altnet.rippletest.net:51234/",
+    "response": {
+      "result": {
+        "account": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+        "error": "actNotFound",
+        "error_code": 19,
+        "error_message": "Account not found.",
+        "ledger_hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9",
+        "ledger_index": 739288,
+        "request": {
+          "account": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+          "api_version": 2,
+          "command": "account_info",
+          "ledger_hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9"
+        },
+        "status": "error",
+        "validated": true
+      }
+    }
+  },
+  {
+    "utc": "2026-12-23T22:47:20.127337+00:00",
+    "endpoint": "https://s.altnet.rippletest.net:51234/",
+    "case": "tagged_test_prefix",
+    "request": {
+      "method": "account_info",
+      "params": [
+        {
+          "account": "T7FBozruyJAZXPrGDSw8VRdFKMwuEWQJMtUP6E423X8bg8C",
+          "ledger_hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9",
+          "api_version": 2
+        }
+      ],
+      "id": 3
+    },
+    "http_status": 200,
+    "response_url": "https://s.altnet.rippletest.net:51234/",
+    "response": {
+      "result": {
+        "error": "actMalformed",
+        "error_code": 35,
+        "error_message": "Account malformed.",
+        "ledger_hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9",
+        "ledger_index": 739288,
+        "request": {
+          "account": "T7FBozruyJAZXPrGDSw8VRdFKMwuEWQJMtUP6E423X8bg8C",
+          "api_version": 2,
+          "command": "account_info",
+          "ledger_hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9"
+        },
+        "status": "error",
+        "validated": true
+      }
+    }
+  }
+]

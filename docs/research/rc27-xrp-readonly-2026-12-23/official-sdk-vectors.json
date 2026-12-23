@@ -1,0 +1,118 @@
+{
+  "sdk": "ripple-address-codec@6.0.0",
+  "accountIdDescription": "Arbitrary public byte strings; no identity or private key",
+  "cases": [
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": null,
+      "network": "TEST_NETWORK",
+      "address": "T7FBozruyJAZXPrGDSw8VRdFKMwuEWETHydeRez91s1tgtA"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": 0,
+      "network": "TEST_NETWORK",
+      "address": "T7FBozruyJAZXPrGDSw8VRdFKMwuEWLHVGaGfEQagy6btLe"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": 2712847316,
+      "network": "TEST_NETWORK",
+      "address": "T7FBozruyJAZXPrGDSw8VRdFKMwuEWQJMtUP6E423X8bg8C"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": 4294967295,
+      "network": "TEST_NETWORK",
+      "address": "T7FBozruyJAZXPrGDSw8VRdFKMwuEWRfgYY1hpHqxGpNHfv"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": null,
+      "network": "MAINNET",
+      "address": "X7tCP1iAfMPYn1NeAdSrbR1uqueajvbRLogUfykdGZ3z3eB"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": 0,
+      "network": "MAINNET",
+      "address": "X7tCP1iAfMPYn1NeAdSrbR1uqueajvgEYa3oo2w2a72nXiM"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": 2712847316,
+      "network": "MAINNET",
+      "address": "X7tCP1iAfMPYn1NeAdSrbR1uqueajvkGQ5NAP29sYrfagWD"
+    },
+    {
+      "rawAccountId": "548a09b2cd4ea00bed7472b7a8050e092b27b17f",
+      "classic": "r35r39ASudreqS4D598rJXmjeQ1EMird97",
+      "tag": 4294967295,
+      "network": "MAINNET",
+      "address": "X7tCP1iAfMPYn1NeAdSrbR1uqueajvmnj4bQkMhKMCKdh9H"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": null,
+      "network": "TEST_NETWORK",
+      "address": "T7P93fpeaxRB9Gd1t9HoeYMEvAmF7Ly1yRxuiHe3tAfuoyq"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": 0,
+      "network": "TEST_NETWORK",
+      "address": "T7P93fpeaxRB9Gd1t9HoeYMEvAmF7Mh5w5RXXthn5vYC3BQ"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": 2712847316,
+      "network": "TEST_NETWORK",
+      "address": "T7P93fpeaxRB9Gd1t9HoeYMEvAmF7M3jsLXCftpZwRUjFaQ"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": 4294967295,
+      "network": "TEST_NETWORK",
+      "address": "T7P93fpeaxRB9Gd1t9HoeYMEvAmF7M9YMzt37eAFz9nh3nz"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": null,
+      "network": "MAINNET",
+      "address": "X7Tc6z1CNz196k1GcLZpkYbMTWErxmKipGrTYcQcJQwa7dT"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": 0,
+      "network": "MAINNET",
+      "address": "X7Tc6z1CNz196k1GcLZpkYbMTWErxmQgDY7nNUFZ3JMLSaY"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": 2712847316,
+      "network": "MAINNET",
+      "address": "X7Tc6z1CNz196k1GcLZpkYbMTWErxm76aw2UFUopZoXANrW"
+    },
+    {
+      "rawAccountId": "0039c8fa6518dc77f95a63708d5960c38b8adcdd",
+      "classic": "rrpUDyCy9u5ZW9EP12J4gn36McBJRFscn4",
+      "tag": 4294967295,
+      "network": "MAINNET",
+      "address": "X7Tc6z1CNz196k1GcLZpkYbMTWErxmVWQFvgwy5JPceSK6C"
+    }
+  ]
+}

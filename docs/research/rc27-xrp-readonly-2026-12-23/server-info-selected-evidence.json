@@ -1,0 +1,37 @@
+{
+  "utc": "2026-12-23T22:45:42.254756+00:00",
+  "endpoint": "https://s.altnet.rippletest.net:51234/",
+  "request": {
+    "method": "server_info",
+    "params": [
+      {
+        "api_version": 2
+      }
+    ],
+    "id": 1
+  },
+  "http_status": 200,
+  "response_url": "https://s.altnet.rippletest.net:51234/",
+  "response": {
+    "result": {
+      "status": "success",
+      "info": {
+        "network_id": 1,
+        "server_state": "full",
+        "build_version": "3.5.0",
+        "validated_ledger": {
+          "age": 3,
+          "base_fee_xrp": 1e-05,
+          "hash": "01503868E3B0C4D38C4F98BCA5AE53A8335FBB4D93B0E33A0C9D4520311890B9",
+          "reserve_base_xrp": 1,
+          "reserve_inc_xrp": 0.2,
+          "seq": 739288
+        }
+      }
+    }
+  },
+  "provenance": {
+    "type": "projection of the observed public response; omitted unrelated node identity, counters and ports",
+    "original_local_response_sha256": "689cfc431a9877ea7015a98cf97a833a597f0750fdb92f2d22d873eb18e29d14"
+  }
+}
