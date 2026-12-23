@@ -14,7 +14,11 @@ Use the ID verified for the intended network. The SDK does not authenticate a
 node, register a network, broadcast, or guarantee on-chain acceptance. An
 application using the older SDK may still have a stricter range; do not
 remove that guard until it consumes and tests the upgraded artifact.
-EIP-1559 and the application chain catalog are not changed by this legacy fix.
+For either protected legacy or EIP-1559 wallet-backed signing, the encrypted
+wallet must be EVM-typed and its recorded address must match the decrypted key.
+The generic Ethereum keystore can sign on an explicitly selected EVM chain;
+a named EVM wallet must match its registered chain ID. The raw-key entry
+points do not take wallet metadata.
 
 The official EIP-155 example and Ethers 6.18.0 test vectors verify raw
 transaction bytes, transaction hashes, recovered sender and the different

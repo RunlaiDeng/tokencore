@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Offline EIP-1559 transaction signing. Amounts and prices are in wei.
@@ -23,6 +24,7 @@ import java.util.Objects;
 public class Eip1559Transaction implements TransactionSigner {
 
   private static final int TYPE_2 = 0x02;
+  private static final Pattern DECIMAL_CHAIN_ID = Pattern.compile("[1-9][0-9]{0,77}");
 
   private final BigInteger chainId;
   private final BigInteger nonce;
@@ -75,12 +77,17 @@ public class Eip1559Transaction implements TransactionSigner {
 
   @Override
   public TxSignResult signTransaction(String chainID, String password, Wallet wallet) {
-    requireChainId(new BigInteger(Objects.requireNonNull(chainID, "chainID")));
+    if (chainID == null || !DECIMAL_CHAIN_ID.matcher(chainID).matches()) {
+      throw new IllegalArgumentException("Expected a canonical positive decimal Ethereum chain ID");
+    }
+    requireChainId(new BigInteger(chainID));
+    String expectedAddress = WalletSigningIdentity.requireEvmWallet(wallet, chainId);
     byte[] privateKey = wallet.decryptMainKey(password);
     try {
+      WalletSigningIdentity.confirmEvmKey(expectedAddress, privateKey);
       return sign(chainId, privateKey);
     } finally {
-      Arrays.fill(privateKey, (byte) 0);
+      if (privateKey != null) Arrays.fill(privateKey, (byte) 0);
     }
   }
 

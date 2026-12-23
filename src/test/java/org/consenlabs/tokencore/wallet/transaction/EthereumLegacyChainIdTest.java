@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.Wallet;
+import org.consenlabs.tokencore.wallet.address.EthereumAddressCreator;
 import org.consenlabs.tokencore.wallet.keystore.V3Keystore;
 import org.consenlabs.tokencore.wallet.model.ChainType;
 import org.consenlabs.tokencore.wallet.model.Metadata;
@@ -86,7 +87,12 @@ class EthereumLegacyChainIdTest {
     @Test
     void walletUnlockBufferIsNotRetained() throws Exception {
         byte[] unlocked = NumericUtil.hexToBytes(KEY);
+        Metadata metadata = new Metadata();
+        metadata.setChainType(ChainType.ETHEREUM);
+        String address = new EthereumAddressCreator().fromPrivateKey(unlocked);
         Wallet sample = new Wallet(null) {
+            @Override public Metadata getMetadata() { return metadata; }
+            @Override public String getAddress() { return address; }
             @Override public byte[] decryptMainKey(String ignored) { return unlocked; }
         };
         EthereumTransaction payment = EthereumLegacyInteropDriver.legacy(vectors().get(0).required("input"));

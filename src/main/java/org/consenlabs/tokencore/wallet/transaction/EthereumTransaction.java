@@ -79,8 +79,10 @@ public class EthereumTransaction implements TransactionSigner {
   @Override
   public TxSignResult signTransaction(String chainID, String password, Wallet wallet) {
     BigInteger chainId = parseChainId(chainID);
+    String expectedAddress = WalletSigningIdentity.requireEvmWallet(wallet, chainId);
     byte[] privateKey = wallet.decryptMainKey(password);
     try {
+      WalletSigningIdentity.confirmEvmKey(expectedAddress, privateKey);
       return sign(chainId, privateKey);
     } finally {
       if (privateKey != null) Arrays.fill(privateKey, (byte) 0);

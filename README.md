@@ -58,7 +58,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.23`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.26`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -67,7 +67,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.23 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.26 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -99,17 +99,44 @@ Construct `Eip1559Transaction` with the chain ID, nonce, priority fee, max fee,
 gas limit, destination, value in wei, and calldata. An overload accepts an
 EIP-2930-style access list. Use `sign(expectedChainId, privateKeyBytes)` for
 unprefixed raw hex and the transaction hash; the chain ID is checked before
-signing. For a wallet-backed signer, use
-`signTransaction(decimalChainId, password, wallet)`. The previous
-`sign(int, byte[])` entry point also remains available.
+signing. For wallet-backed EIP-155 and EIP-1559 signing, use
+`signTransaction(decimalChainId, password, wallet)`. The ID must be canonical
+positive ASCII decimal. An ordinary Ethereum wallet remains usable on the
+explicit EVM chain you select; a wallet for a named, registered EVM chain
+must match that chain's registered ID. Both methods require the recorded EVM
+address to match the decrypted key. The previous EIP-1559 `sign(int, byte[])`
+entry point also remains available.
 
 Use `TronTransaction.signPreparedTransaction(unsignedTx, privateKeyBytes)` for
 offline TRON signing. It returns protobuf bytes as hex and the raw transaction
 hash, not a JSON or debug string. It does not fetch a reference block or
 authorize transaction intent. The caller must independently review the
 prepared payload, amounts, fees, chain context and expiration. The older
-node-assisted signing methods keep their legacy return format; configure
-their RPC client explicitly for your intended network.
+node-assisted signing methods keep their legacy return format. They
+require a TRON wallet and a `from` address matching the recorded owner and
+decrypted key before contacting the RPC. The owner accepts Base58Check and
+the equivalent 21-byte `41`-prefixed hex with optional `0x`.
+
+For a TRC-20 transfer, use
+`signTrc20Transaction(chainId, password, wallet, feeLimitSun)` with an
+explicit positive Energy budget. The TRC-20 constructor accepts
+`BigInteger` values from zero through `2^256 - 1` in token base units, with
+no rounding or automatic decimals conversion. The `long` overload remains
+available; TRX and TRC-10 amounts still use `long`. Match the signing method
+to the constructor so a token transfer cannot accidentally use a different
+transfer kind. Trident builds the transfer; the signer
+checks the exact owner, token contract, recipient and token amount, fee limit,
+single-contract envelope and recomputed transaction hash before signing.
+This method returns the same legacy debug-string format and never broadcasts.
+The older no-budget overload is deprecated and accepts only a zero fee
+limit, which may not be sufficient for execution. The checks do not validate
+chain state, contract behavior, reference block freshness or finalization.
+Use a trusted RPC for the intended network: TRON's legacy `chainId` argument
+is not an EVM-style network binding. See the
+[TRON transaction specification](https://developers.tron.network/docs/tron-protocol-transaction)
+for the reference block and fee fields, and the
+[TRC-20 interface](https://developers.tron.network/docs/trc20-protocol-interface)
+for amount and decimals semantics.
 
 ### Sign EIP-712 typed data offline
 
