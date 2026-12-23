@@ -38,7 +38,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline secp256k1 source to native f1/f3 or explicit FEVM recipient, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay with an explicit fee profile; legacy or static-key v0 |
-| Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
+| Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend`, reviewed classic ICS-20 `MsgTransfer`, and CW20 payment with direct sign mode |
 | XRP Ledger | Ed25519 classic addresses and checked X-addresses | Offline native XRP Payment with expiry and optional or X-address destination tag |
 | Aptos | Ed25519 or opt-in AIP-137 SLH-DSA-SHA2-128s original SingleKey address; explicit SLH-DSA mnemonic recovery | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
@@ -341,6 +341,17 @@ positive lamports, a recent blockhash obtained from the intended cluster, and
 fee payer and returns a base64 transaction and base58 transaction signature.
 This does not fetch blockhashes, estimate fees, sign multiple payers, or send
 to a node.
+
+### Standard CosmWasm CW20 transfer (offline)
+
+`CosmosCw20Transfer` signs one fixed `transfer` message to a reviewed CW20
+contract, with raw positive Uint128 token units and no attached bank coins.
+Canonical legacy 20-byte or modern 32-byte same-prefix contract addresses are
+supported; sender and recipient remain standard 20-byte account addresses.
+The caller must independently validate the actual chain ID, deployed
+contract/interface and recipient, fees, account sequence and expiry. No
+arbitrary execution, allowances, `send` receiver hooks or live settlement.
+See [CW20 payment guide](docs/cosmos-cw20.md).
 
 ### Classic Cosmos IBC transfer (offline)
 

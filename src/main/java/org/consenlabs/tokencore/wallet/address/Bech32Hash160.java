@@ -1,6 +1,6 @@
 package org.consenlabs.tokencore.wallet.address;
 
-/** Bech32 checksum and 20-byte account payload, optionally prefixed by witness version 0. */
+/** Bech32 checksum and fixed account/witness or explicitly selected contract payload. */
 final class Bech32Hash160 {
     private static final String ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
     private static final int[] GENERATORS = {0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3};
@@ -8,15 +8,24 @@ final class Bech32Hash160 {
     private Bech32Hash160() {}
 
     static byte[] decode(String prefix, boolean witnessV0, String address) {
+        return decode(prefix, witnessV0, address, 20);
+    }
+
+    /** 32-byte payload is for Cosmos contract addresses, never for the Bitcoin witness API. */
+    static byte[] decode(String prefix, boolean witnessV0, String address, int bytes) {
+        if ((bytes != 20 && bytes != 32) || (witnessV0 && bytes != 20)) {
+            throw new IllegalArgumentException("Unsupported Bech32 payload length");
+        }
         int leading = prefix.length() + 1;
         int payloadStart = leading + (witnessV0 ? 1 : 0);
         if (address == null || !address.startsWith(prefix + "1")
-                || address.length() != payloadStart + 32 + 6
+                || address.length() > 90
+                || address.length() != payloadStart + ((bytes * 8 + 4) / 5) + 6
                 || (witnessV0 && address.charAt(leading) != 'q')) {
             throw new IllegalArgumentException("Invalid Bech32 address, prefix, or witness type");
         }
         int checksum = prefixState(prefix);
-        byte[] payload = new byte[20];
+        byte[] payload = new byte[bytes];
         int accumulator = 0;
         int bits = 0;
         int cursor = 0;
@@ -34,6 +43,9 @@ final class Bech32Hash160 {
             }
         }
         if (checksum != 1) throw new IllegalArgumentException("Invalid Bech32 checksum");
+        if (cursor != payload.length || (accumulator & ((1 << bits) - 1)) != 0) {
+            throw new IllegalArgumentException("Noncanonical Bech32 padding");
+        }
         return payload;
     }
 

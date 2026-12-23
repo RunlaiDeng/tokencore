@@ -1,0 +1,12 @@
+{
+  "name": "tokencore-cw20-sdk-oracle",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@cosmjs/proto-signing": "0.39.0",
+    "@cosmjs/encoding": "0.39.0",
+    "@cosmjs/crypto": "0.39.0",
+    "cosmjs-types": "0.11.0",
+    "@scure/base": "2.5.1"
+  }
+}

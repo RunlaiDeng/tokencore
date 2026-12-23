@@ -191,6 +191,21 @@ tasks.register('writeBchInteropClasspath') {
     }
 }
 
+def cosmosInteropClasspath = layout.buildDirectory.file('interop/cosmos-classpath.txt')
+tasks.register('writeCosmosInteropClasspath') {
+    group = 'verification'
+    description = 'Prepare only the packaged core JAR and runtime dependencies for Cosmos CW20 interop'
+    dependsOn tasks.named('jar')
+    def interop = files(tasks.named('jar').flatMap { it.archiveFile }, configurations.runtimeClasspath)
+    inputs.files(interop)
+    outputs.file(cosmosInteropClasspath)
+    doLast {
+        File output = cosmosInteropClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interop.asPath + System.lineSeparator()
+    }
+}
+
 tasks.named('jar') {
     from('LICENSE') { into('META-INF') }
 }

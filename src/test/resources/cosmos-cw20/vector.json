@@ -1,0 +1,84 @@
+{
+  "source": "CosmJS 0.39.0 + cosmjs-types 0.11.0",
+  "vectors": [
+    {
+      "case": {
+        "label": "modern",
+        "prefix": "wasm",
+        "chainId": "cosmwasm-offline-1",
+        "contractSize": 32,
+        "contractByte": 84,
+        "amount": "340282366920938463463374607431768211455",
+        "fee": "650",
+        "feeDenom": "uwasm",
+        "account": "18446744073709551615",
+        "sequence": "9007199254740993",
+        "gas": "120000",
+        "timeout": "18446744073709551615",
+        "memo": "离线向量"
+      },
+      "sender": "wasm1q6hag67dl53wl99vzg42z8eyzfz2xlkv6lhfl8",
+      "recipient": "wasm10ht9tyks4vh7p5p904t340cr9nvahy7ud9kq0w",
+      "contract": "wasm12329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232qdg27r8",
+      "json": "{\"transfer\":{\"recipient\":\"wasm10ht9tyks4vh7p5p904t340cr9nvahy7ud9kq0w\",\"amount\":\"340282366920938463463374607431768211455\"}}",
+      "contractPayloadHex": "5454545454545454545454545454545454545454545454545454545454545454",
+      "messageHex": "0a2b7761736d3171366861673637646c3533776c3939767a6734327a3865797a667a32786c6b76366c68666c38123f7761736d313233323967347a353233323967347a353233323967347a353233323967347a353233323967347a353233323967347a35323332716467323772381a7b7b227472616e73666572223a7b22726563697069656e74223a227761736d313068743974796b7334766837703570393034743334306372396e76616879377564396b713077222c22616d6f756e74223a22333430323832333636393230393338343633343633333734363037343331373638323131343535227d7d",
+      "publicKey": "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+      "raw": "CrACCpQCCiQvY29zbXdhc20ud2FzbS52MS5Nc2dFeGVjdXRlQ29udHJhY3QS6wEKK3dhc20xcTZoYWc2N2RsNTN3bDk5dnpnNDJ6OGV5emZ6Mnhsa3Y2bGhmbDgSP3dhc20xMjMyOWc0ejUyMzI5ZzR6NTIzMjlnNHo1MjMyOWc0ejUyMzI5ZzR6NTIzMjlnNHo1MjMycWRnMjdyOBp7eyJ0cmFuc2ZlciI6eyJyZWNpcGllbnQiOiJ3YXNtMTBodDl0eWtzNHZoN3A1cDkwNHQzNDBjcjludmFoeTd1ZDlrcTB3IiwiYW1vdW50IjoiMzQwMjgyMzY2OTIwOTM4NDYzNDYzMzc0NjA3NDMxNzY4MjExNDU1In19Egznprvnur/lkJHph48Y////////////ARJtClcKRgofL2Nvc21vcy5jcnlwdG8uc2VjcDI1NmsxLlB1YktleRIjCiECxgR/lEHtfW0wRUBulcB82Fx3jkuM7zynq6wJuVxwnuUSBAoCCAEYgYCAgICAgBASEgoMCgV1d2FzbRIDNjUwEMCpBxpAFuyJM2QA6xTFsBVK9bjtd++s0e1GEVFIUZROdYzulFo/kzqjVXpU0lVsE4O2MeFR15vDcNDQYGscCGDUyNougw==",
+      "txHash": "23E9C22206878C0EEB4F4DB16E90A737F865E18C3AAB28CF74DDE8FA6778DF97"
+    },
+    {
+      "case": {
+        "label": "legacy",
+        "prefix": "juno",
+        "chainId": "juno-offline-1",
+        "contractSize": 20,
+        "contractByte": 49,
+        "amount": "1",
+        "fee": "0",
+        "feeDenom": "ujuno",
+        "account": "0",
+        "sequence": "0",
+        "gas": "200000",
+        "timeout": "0",
+        "memo": ""
+      },
+      "sender": "juno1q6hag67dl53wl99vzg42z8eyzfz2xlkvx3983s",
+      "recipient": "juno10ht9tyks4vh7p5p904t340cr9nvahy7u3tywpe",
+      "contract": "juno1xycnzvf3xycnzvf3xycnzvf3xycnzvf36cpxfp",
+      "json": "{\"transfer\":{\"recipient\":\"juno10ht9tyks4vh7p5p904t340cr9nvahy7u3tywpe\",\"amount\":\"1\"}}",
+      "contractPayloadHex": "3131313131313131313131313131313131313131",
+      "messageHex": "0a2b6a756e6f3171366861673637646c3533776c3939767a6734327a3865797a667a32786c6b76783339383373122b6a756e6f317879636e7a7666337879636e7a7666337879636e7a7666337879636e7a7666333663707866701a557b227472616e73666572223a7b22726563697069656e74223a226a756e6f313068743974796b7334766837703570393034743334306372396e766168793775337479777065222c22616d6f756e74223a2231227d7d",
+      "publicKey": "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+      "raw": "Ct0BCtoBCiQvY29zbXdhc20ud2FzbS52MS5Nc2dFeGVjdXRlQ29udHJhY3QSsQEKK2p1bm8xcTZoYWc2N2RsNTN3bDk5dnpnNDJ6OGV5emZ6Mnhsa3Z4Mzk4M3MSK2p1bm8xeHljbnp2ZjN4eWNuenZmM3h5Y256dmYzeHljbnp2ZjM2Y3B4ZnAaVXsidHJhbnNmZXIiOnsicmVjaXBpZW50IjoianVubzEwaHQ5dHlrczR2aDdwNXA5MDR0MzQwY3I5bnZhaHk3dTN0eXdwZSIsImFtb3VudCI6IjEifX0SVgpOCkYKHy9jb3Ntb3MuY3J5cHRvLnNlY3AyNTZrMS5QdWJLZXkSIwohAsYEf5RB7X1tMEVAbpXAfNhcd45LjO88p6usCblccJ7lEgQKAggBEgQQwJoMGkBBjZiOWxfNtGPUNbH2pUE8C2k8SMvXwe3SKnVTeb/pbDfzwjxvtN61L+tqfSK1LAWJOHiqqVCi58JHx5ZqLnMa",
+      "txHash": "96FD4BF1A9A36B7AFF53BC4EFE71100FFD96F9B1183183783148127D636E4ACD"
+    },
+    {
+      "case": {
+        "label": "fee",
+        "prefix": "osmos",
+        "chainId": "osmos-offline-9",
+        "contractSize": 32,
+        "contractByte": 211,
+        "amount": "123456789",
+        "fee": "10000000001",
+        "feeDenom": "uosmo",
+        "account": "7",
+        "sequence": "8",
+        "gas": "345678",
+        "timeout": "17",
+        "memo": "CW20 transfer"
+      },
+      "sender": "osmos1q6hag67dl53wl99vzg42z8eyzfz2xlkvxqceqj",
+      "recipient": "osmos10ht9tyks4vh7p5p904t340cr9nvahy7u36essm",
+      "contract": "osmos160fa857n60fa857n60fa857n60fa857n60fa857n60fa857n60fshekfmw",
+      "json": "{\"transfer\":{\"recipient\":\"osmos10ht9tyks4vh7p5p904t340cr9nvahy7u36essm\",\"amount\":\"123456789\"}}",
+      "contractPayloadHex": "d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3",
+      "messageHex": "0a2c6f736d6f733171366861673637646c3533776c3939767a6734327a3865797a667a32786c6b7678716365716a12406f736d6f7331363066613835376e363066613835376e363066613835376e363066613835376e363066613835376e363066613835376e3630667368656b666d771a5e7b227472616e73666572223a7b22726563697069656e74223a226f736d6f73313068743974796b7334766837703570393034743334306372396e76616879377533366573736d222c22616d6f756e74223a22313233343536373839227d7d",
+      "publicKey": "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+      "raw": "Co0CCvkBCiQvY29zbXdhc20ud2FzbS52MS5Nc2dFeGVjdXRlQ29udHJhY3QS0AEKLG9zbW9zMXE2aGFnNjdkbDUzd2w5OXZ6ZzQyejhleXpmejJ4bGt2eHFjZXFqEkBvc21vczE2MGZhODU3bjYwZmE4NTduNjBmYTg1N242MGZhODU3bjYwZmE4NTduNjBmYTg1N242MGZzaGVrZm13Gl57InRyYW5zZmVyIjp7InJlY2lwaWVudCI6Im9zbW9zMTBodDl0eWtzNHZoN3A1cDkwNHQzNDBjcjludmFoeTd1MzZlc3NtIiwiYW1vdW50IjoiMTIzNDU2Nzg5In19Eg1DVzIwIHRyYW5zZmVyGBESbgpQCkYKHy9jb3Ntb3MuY3J5cHRvLnNlY3AyNTZrMS5QdWJLZXkSIwohAsYEf5RB7X1tMEVAbpXAfNhcd45LjO88p6usCblccJ7lEgQKAggBGAgSGgoUCgV1b3NtbxILMTAwMDAwMDAwMDEQzowVGkBlJeJwezlzLjGH+LtQSuZw0FGhrCEzuHiN4EPgpG1xJ3bRt/CBYyLqmtAKbkK0+2g+mnwnWsjJCSB3kXVw2HrM",
+      "txHash": "EE185D862E4A3CE1EB977D1E5007A35A3D21B8BD7C1F9CF3705FA060F16701C0"
+    }
+  ],
+  "nonzeroPadding": "wasm12329g4z52329g4z52329g4z52329g4z52329g4z52329g4z5232ps77t74"
+}

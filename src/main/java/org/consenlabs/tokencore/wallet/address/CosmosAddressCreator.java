@@ -35,4 +35,17 @@ public final class CosmosAddressCreator implements AddressCreator {
     public byte[] decodeAddress(String address) {
         return Bech32Hash160.decode(prefix, false, address);
     }
+    /**
+     * Decodes a separately reviewed ordinary CosmWasm contract address. Accepts
+     * canonical 20-byte legacy or 32-byte ADR-028 payloads with the same configured prefix.
+     * A valid address is not evidence that it is a deployed contract or implements CW20.
+     */
+    public byte[] decodeContractAddress(String address) {
+        if (address == null) throw new IllegalArgumentException("Cosmos contract address is required");
+        int words = address.length() - prefix.length() - 1 - 6;
+        if (words == 32) return Bech32Hash160.decode(prefix, false, address, 20);
+        if (words == 52) return Bech32Hash160.decode(prefix, false, address, 32);
+        throw new IllegalArgumentException("Cosmos contract address must contain a canonical 20- or 32-byte payload");
+    }
+
 }
