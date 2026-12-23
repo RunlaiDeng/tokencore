@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Test vector NEP-649 1",
+    "mnemonic": "orbit pill once attitude garbage prefer afford what banner weird path present dream tide unfold despair inject physical lens battle fancy finish fever toward",
+    "path": "m/44'/397'/0'",
+    "seed": "e82fe9d0fd2a6af0798736fc2ed44907faf66d4a7a543499e7f1c04f18a7d3c4",
+    "publicKeySha256": "377c1d992fb7b6f7975f9d1ad81c41ea80c27587ea8714b51e62057923937391"
+  },
+  {
+    "name": "Test vector NEP-649 2",
+    "mnemonic": "orbit pill once attitude garbage prefer afford what banner weird path present dream tide unfold despair inject physical lens battle fancy finish fever toward",
+    "path": "m/44'/397'/0'/0'/1'",
+    "seed": "908dd1a9a4bf8147e0ca25e95ac532827347a5f70eb7f7a3fc802c31448d6917",
+    "publicKeySha256": "c7d61d1b999a9a2b61b15df195189c922f4fcc8cc0aabea962de604c712a64df"
+  }
+]

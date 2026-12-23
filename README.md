@@ -40,10 +40,10 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
 | Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
-| Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
+| Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM payment with explicit sequence, fee, expiry and optional memo ID |
-| NEAR | Native Ed25519 implicit accounts and existing named accounts | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
+| NEAR | Native Ed25519 implicit accounts and existing named accounts; explicit ML-DSA-65 mnemonic recovery | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
 | Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive and one pinned XCM V5 DOT signer to People (1004); no broadcast |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
@@ -372,8 +372,10 @@ explicitly derive an ML-DSA-65 address with `SuiAddressCreator` and use
 `signMldsa65` with its own dedicated raw seed. The latter is Sui-specific; do
 not reuse an Ed25519 seed for ML-DSA. Confirm network support and the gas
 object and epoch with a separate trusted node client before signing. Neither
-path fetches chain state, sponsors or broadcasts a transaction. Sui and Aptos
-provide raw-key APIs here, not new mnemonic or keystore integration.
+path fetches chain state, sponsors or broadcasts a transaction. Use
+`SuiMldsa65KeyMaterial` for explicit ML-DSA-65 mnemonic recovery. Aptos and
+Sui Ed25519 remain raw-key APIs here. See the [recovery guide](docs/mldsa65-recovery.md).
+No new keystore integration is provided.
 
 ### Native TON in the optional module
 
@@ -404,7 +406,8 @@ For a separately provisioned **named** account with an enabled
 [NEP-645](https://github.com/near/NEPs/blob/master/neps/nep-0645.md)
 ML-DSA-65 access key, opt into `signMldsa65` with a dedicated seed and the
 full public key, not its on-trie lookup hash. Confirm protocol activation and
-the account's authorized key independently. Neither key registration nor
+the account's authorized key independently. Use `NearMldsa65KeyMaterial` to recover
+an explicit NEP-649 seed from its original mnemonic and path. Neither key registration nor
 RPC, tokens, delegated actions, gas-key/nonced V1 transfers or broadcast is
 implemented. These checks verify bytes and signatures, not live settlement.
 

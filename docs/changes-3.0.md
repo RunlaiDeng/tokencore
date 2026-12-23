@@ -14,7 +14,9 @@ a particular address, transaction type or network.
   adapters are retained as legacy compatibility surfaces, not re-certified
   here per network.
 - Sui and NEAR have separate opt-in FIPS 204 ML-DSA-65 paths verified with
-  their SDKs. Their support does not replace other chains' signature schemes
+  their SDKs. Both include [explicit ML-DSA-65 mnemonic recovery](mldsa65-recovery.md)
+  with scheme-specific paths and published or SDK-derived fixtures. These are not
+  universal wallet discovery or key-rotation APIs. Their support does not replace other chains' signature schemes
   or establish live settlement. See [read-only network evidence](live-network-readonly.md)
   for the separate protocol activation checks.
 - Distribution uses a Maven-layout GitHub Release ZIP under the

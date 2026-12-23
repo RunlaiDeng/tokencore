@@ -1,0 +1,42 @@
+[
+  {
+    "label": "cookbook",
+    "path": "m/94'/784'/0'/0'/0'",
+    "scheme": "MLDSA65",
+    "seed": "f5512f5ca6fa2f975aac4d6b496715dabe0025847fbdcfb675f427c25e8e65a2",
+    "address": "0xec3b3f2277a0c2e1dbcf945690b4341bb4277710405edb10d3e89796957dd925",
+    "publicKeySha256": "4d67d1274a75ae0bfbaa79a379ff55407e94ead58e3ccdd6be9ed523b63c3b61"
+  },
+  {
+    "label": "alternative",
+    "path": "m/94'/784'/2'/1'/4'",
+    "scheme": "MLDSA65",
+    "seed": "4084dea658dc19f9f40da2f88a150e1205b5bd4ed94f351349d133243279c708",
+    "address": "0x21bd077dd41c078df81a4059040ab02a280d5877199a125f1617416835b6f3cf",
+    "publicKeySha256": "c061db744221ead6bbc19684cc8514a800b0efb3aa156643af9eee009dbd64ce"
+  },
+  {
+    "label": "last-index",
+    "path": "m/94'/784'/2147483647'/0'/0'",
+    "scheme": "MLDSA65",
+    "seed": "7f5089fcbd52f12b9d381e6011cf533ddcb088a883fcdf9ed69babcb43597f26",
+    "address": "0xdb6cd17dbbf22b7d826dec9a527b932a5b810613a6da8605c96902765e1a86cf",
+    "publicKeySha256": "a467e10dee681bff71aae5af4173326dd371879fc014dde40c49c2625acae968"
+  },
+  {
+    "label": "256-bit-example",
+    "path": "m/94'/784'/0'/0'/0'",
+    "scheme": "MLDSA65",
+    "seed": "3cef449d1819f032c7ca9777cc5fd5cb3943cae165afe744f04fd3bf9fb667c7",
+    "address": "0xd672cd88f96f9316b522778ce0a318c1c1c8067337c8a8d484b0d9497996169e",
+    "publicKeySha256": "c2dcb51362c0bcd47a09894ef4eb545f3bb208169672cd446c3583c16f971bcb"
+  },
+  {
+    "label": "nfkd-passphrase",
+    "path": "m/94'/784'/1'/1'/1'",
+    "scheme": "MLDSA65",
+    "seed": "858dc53a3ab60de54553e27b50148ec6bc66830cd7a2d6409b9b1ac1bd5845c7",
+    "address": "0xfe53ac2a7d6aba0e5f14e4399775f0922f3637fc2dddd5045429404bc5f78a56",
+    "publicKeySha256": "eed9732c13abd9ef69ec4eafae1f8b7ece83896994d59b1064244f01f3929e32"
+  }
+]

@@ -12,7 +12,8 @@ public final class ChainCapabilities {
         ADDRESS, ENCRYPTED_KEY_IMPORT, MNEMONIC_DERIVATION, NATIVE_TRANSFER,
         TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN,
         POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER,
-        XCM_PEOPLE_DOT_TELEPORT_SIGNING, ATOMIC_TOKEN_ACCOUNT_PAYMENT, ATOMIC_TOKEN_2022_FEE_PAYMENT
+        XCM_PEOPLE_DOT_TELEPORT_SIGNING, ATOMIC_TOKEN_ACCOUNT_PAYMENT, ATOMIC_TOKEN_2022_FEE_PAYMENT,
+        POST_QUANTUM_MNEMONIC_DERIVATION
     }
 
     public enum Level {
@@ -81,7 +82,8 @@ public final class ChainCapabilities {
                 break;
             case SUI:
             case NEAR:
-                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.POST_QUANTUM_SIGNATURE);
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.POST_QUANTUM_SIGNATURE,
+                        Feature.POST_QUANTUM_MNEMONIC_DERIVATION);
                 break;
             default:
                 throw new IllegalStateException("Unclassified chain family");
