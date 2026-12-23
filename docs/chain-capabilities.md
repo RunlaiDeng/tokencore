@@ -58,7 +58,8 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    post-quantum path. Sui and NEAR have independently checked opt-in FIPS 204
    ML-DSA-65 signing. Sui uses its documented flag and address format; NEAR
    uses NEP-645 and requires a provisioned named account and an authorized key.
-   Activation or live payments are not proven on any particular network. ML-KEM and SLH-DSA are not
+   [Public network observations](live-network-readonly.md) distinguish protocol-side
+   activation from this library's transaction execution. ML-KEM and SLH-DSA are not
    included. Other chains' current signature algorithms are unchanged.
 
 Before advertising a network in a backend, independently verify its key type,

@@ -15,7 +15,8 @@ a particular address, transaction type or network.
   here per network.
 - Sui and NEAR have separate opt-in FIPS 204 ML-DSA-65 paths verified with
   their SDKs. Their support does not replace other chains' signature schemes
-  or establish that a particular network has activated the feature.
+  or establish live settlement. See [read-only network evidence](live-network-readonly.md)
+  for the separate protocol activation checks.
 - Distribution uses a Maven-layout GitHub Release ZIP under the
   io.github.runlaideng group, pinned Maven Central dependencies,
   corresponding GPLv3 source, and checksums. No historical JitPack build is
@@ -36,8 +37,8 @@ Explicit Solana English BIP-39 restoration and verified CLI keypair import
 are supported offline. Keep the original path/passphrase as part of the
 user's backup; the keystore does not store them or scan addresses.
 There is an offline standalone builder for idempotent SPL/Token-2022 ATA
-creation. It does not verify cluster state or combine provisioning with a
-checked transfer.
+creation. It does not verify cluster state; use the distinct atomic builder
+below to combine a checked transfer with recipient ATA creation.
 
 The optional Java 11+ Bitcoin module implements reviewed BIP86 key-path
 PSBTv0 signing for one to four same-key inputs. It does not enable Taproot

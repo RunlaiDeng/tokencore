@@ -20,7 +20,7 @@ On Windows use `gradlew.bat`. The walkthrough derives two addresses and signs
 one EIP-1559 example entirely offline. Its key is deliberately public; never
 fund any address it derives. The Gradle wrapper will fetch build dependencies
 on its first run. It does not contact blockchain networks during the example
-or tests.
+or tests. Developers can opt into the separate [read-only network checks](docs/live-network-readonly.md).
 
 中文快速开始：安装完整的 JDK 21 或 25，运行 `./gradlew quickStart` 查看
 离线示例，运行 `./gradlew clean build` 构建与测试。示例仅用公开测试密钥，
@@ -384,8 +384,8 @@ expiry, and an intentional bounce setting. The result is a signed base64
 bag of cells and a normalized **message** hash, not an executed transaction
 ID. Confirm the wallet state and expiry with an independent trusted client.
 Raw addresses do not encode a network; never reuse a wallet ID and key
-across networks. Wallet deployment, Wallet V5, Jettons and RPC are not
-implemented in this module.
+across networks. The V4R2 helper does not implement deployment, Jettons, or RPC.
+The same optional module has a separate V5R1 helper described above.
 
 ### Stellar and NEAR offline payments
 
