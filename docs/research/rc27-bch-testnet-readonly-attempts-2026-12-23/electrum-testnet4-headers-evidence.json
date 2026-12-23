@@ -1,0 +1,8 @@
+[
+  {
+    "utc": "2026-12-23T22:55:55.469059+00:00",
+    "endpoint": "tbch4.loping.net:62002",
+    "exception_type": "gaierror",
+    "exception": "[Errno -3] Temporary failure in name resolution"
+  }
+]
