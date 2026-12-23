@@ -5,6 +5,7 @@ import org.bouncycastle.crypto.signers.Ed25519Signer;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.address.XrpAddressCreator;
+import org.consenlabs.tokencore.wallet.address.XrpXAddress;
 
 import java.io.ByteArrayOutputStream;
 import java.security.MessageDigest;
@@ -46,6 +47,24 @@ public final class XrpPayment {
         if (Arrays.equals(from, to)) {
             throw new IllegalArgumentException("XRP payment requires a different destination account");
         }
+    }
+
+    /**
+     * Build a native payment with the recipient and exact destination tag from
+     * a reviewed X-address. The expected network is mandatory. The encoded
+     * prefix is checked here but is not included in the signed transaction.
+     */
+    public static XrpPayment toXAddress(String account, String destination, XrpXAddress.Network expectedNetwork,
+                                          long amountDrops, long feeDrops, long sequence, long lastLedgerSequence) {
+        if (expectedNetwork == null) {
+            throw new IllegalArgumentException("An explicit XRP address network is required for payment");
+        }
+        XrpXAddress recipient = XrpXAddress.decode(destination);
+        if (recipient.getNetwork() != expectedNetwork) {
+            throw new IllegalArgumentException("XRP destination X-address network does not match payment network");
+        }
+        return new XrpPayment(account, recipient.getClassicAddress(), amountDrops, feeDrops, sequence,
+                lastLedgerSequence, recipient.getDestinationTag());
     }
 
     /** Returns the canonical signed binary transaction in uppercase hex and its XRP Ledger tx ID. */

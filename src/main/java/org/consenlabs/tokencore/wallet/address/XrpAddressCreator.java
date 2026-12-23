@@ -41,17 +41,30 @@ public final class XrpAddressCreator implements AddressCreator {
         if (publicKey == null || publicKey.length != 32) {
             throw new IllegalArgumentException("Expected a raw 32-byte XRP Ed25519 public key");
         }
-        byte[] versioned = ByteUtil.concat(new byte[] {0}, Utils.sha256hash160(ByteUtil.concat(KEY_TYPE, publicKey)));
-        byte[] checksum = Arrays.copyOf(Sha256Hash.hashTwice(versioned), 4);
-        String standard = Base58.encode(ByteUtil.concat(versioned, checksum));
-        return translate(standard, STANDARD, XRP);
+        return encodeClassic(Utils.sha256hash160(ByteUtil.concat(KEY_TYPE, publicKey)));
+    }
+
+    static String encodeClassic(byte[] accountId) {
+        if (accountId.length != 20) {
+            throw new IllegalArgumentException("An XRP AccountID must contain 20 bytes");
+        }
+        return encodeChecked(ByteUtil.concat(new byte[] {0}, accountId));
+    }
+
+    static String encodeChecked(byte[] value) {
+        byte[] checksum = Arrays.copyOf(Sha256Hash.hashTwice(value), 4);
+        return translate(Base58.encode(ByteUtil.concat(value, checksum)), STANDARD, XRP);
+    }
+
+    static byte[] decodeChecked(String address) {
+        return Base58.decodeChecked(translate(address, XRP, STANDARD));
     }
 
     public static byte[] decodeClassic(String address) {
         if (address == null || !address.startsWith("r") || address.length() < 25 || address.length() > 35) {
             throw new IllegalArgumentException("Expected an XRP Ledger classic address");
         }
-        byte[] checked = Base58.decodeChecked(translate(address, XRP, STANDARD));
+        byte[] checked = decodeChecked(address);
         if (checked.length != 21 || checked[0] != 0) {
             throw new IllegalArgumentException("Invalid XRP AccountID version or length");
         }

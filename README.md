@@ -38,7 +38,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay with an explicit fee profile; legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
-| XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
+| XRP Ledger | Ed25519 classic addresses and checked X-addresses | Offline native XRP Payment with expiry and optional or X-address destination tag |
 | Aptos | Ed25519 or opt-in AIP-137 SLH-DSA-SHA2-128s original SingleKey address; explicit SLH-DSA mnemonic recovery | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
@@ -351,9 +351,12 @@ scope for this entry point.
 sequence, a last-ledger upper bound, and an optional destination tag. It signs
 an ordinary XRPL Payment from a raw 32-byte Ed25519 signing seed, not the
 human-readable family seed. The sender must match the signing key. It returns
-a canonical hex transaction blob and its ID. It does not implement X-addresses,
-issued assets, sidechains requiring NetworkID, or multisig. Obtain and verify
-fees, sequence and ledger state independently on the intended network.
+a canonical hex transaction blob and its ID. The explicit
+`XrpPayment.toXAddress` entry point validates the recipient's X/T prefix against
+the intended network and preserves its embedded tag. See the
+[XRP X-address guide](docs/xrp-x-address.md). Issued assets, sidechains
+requiring NetworkID, and multisig are not implemented. Obtain and verify fees,
+sequence and ledger state independently on the intended network.
 
 ### Aptos and Sui offline transfers
 

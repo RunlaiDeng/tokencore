@@ -13,7 +13,7 @@ public final class ChainCapabilities {
         TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN,
         POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER,
         XCM_PEOPLE_DOT_TELEPORT_SIGNING, ATOMIC_TOKEN_ACCOUNT_PAYMENT, ATOMIC_TOKEN_2022_FEE_PAYMENT,
-        POST_QUANTUM_MNEMONIC_DERIVATION, TRUSTLINE_SETUP
+        POST_QUANTUM_MNEMONIC_DERIVATION, TRUSTLINE_SETUP, XRP_X_ADDRESS
     }
 
     public enum Level {
@@ -72,7 +72,7 @@ public final class ChainCapabilities {
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.IBC_CLASSIC_TRANSFER);
                 break;
             case XRP:
-                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.XRP_X_ADDRESS);
                 break;
             case APTOS:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,

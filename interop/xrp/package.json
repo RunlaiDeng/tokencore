@@ -1,0 +1,1 @@
+{"name":"tokencore-xrp-xaddress-oracle","private":true,"type":"module","dependencies":{"xrpl":"6.0.0"}}
