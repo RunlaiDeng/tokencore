@@ -1,0 +1,34 @@
+{
+  "chainId": "osmo-test-5",
+  "observedHeight": "84903198",
+  "hrp": "osmo",
+  "sdk": "@cosmjs/encoding 0.39.0 + cosmjs-types 0.11.0",
+  "observedPoolAddress": "osmo1rfnpdq7tjr2vqvjans700vjzyqtvhwxzpezr8futf0ycvsggd9ys8keh4y",
+  "observedPoolPayloadHex": "1a661683cb90d4c0325d9c3cf7b2422016cbb8c20e4433a78b4bc98641086949",
+  "observedCodeId": "3084",
+  "poolRole": "Public CosmWasm pool observed for address validation only, not CW20 or a payment recipient",
+  "sender": "osmo19qulnrtmw46rrj5ea9262l4vs4z5dzu4tlx2xe",
+  "recipient": "osmo1qpckrj22age7ytfxnku30ts643tf96c2pyhh5r",
+  "invalidContract": "osmo1gfnq2ntx9fypckc4kl5ksatn734ljv24lfjx2mq7evc9g",
+  "wrongPrefixContract": "cosmos13kry7fvtrgnh77ymnzzk7adev8dhecvv2e5s5662errrqsjl0x4st3w2us",
+  "cases": [
+    {
+      "name": "32-byte-contract",
+      "contract": "osmo1yqj2g0atukz65k0pwjzddy0tf05dzezt3nh8rn8yrcn3sttrm0ts4tmp4s",
+      "amount": "9007199254740993",
+      "contractPayloadHex": "2024a43fabe585aa59e17484d691eb4be8d1644b8cee71cce41e27182d63dbd7",
+      "json": "{\"transfer\":{\"recipient\":\"osmo1qpckrj22age7ytfxnku30ts643tf96c2pyhh5r\",\"amount\":\"9007199254740993\"}}",
+      "messageHex": "0a2b6f736d6f313971756c6e72746d77343672726a356561393236326c347673347a35647a7534746c78327865123f6f736d6f3179716a3267306174756b7a36356b3070776a7a6464793074663035647a657a74336e6838726e387972636e33737474726d30747334746d7034731a647b227472616e73666572223a7b22726563697069656e74223a226f736d6f317170636b726a323261676537797466786e6b7533307473363433746639366332707968683572222c22616d6f756e74223a2239303037313939323534373430393933227d7d",
+      "funds": []
+    },
+    {
+      "name": "20-byte-legacy-contract",
+      "contract": "osmo1fvr70u5xw8hg5qku874m6hn590uy7xmn88ex6c",
+      "amount": "340282366920938463463374607431768211455",
+      "contractPayloadHex": "4b07e7f28671ee8a02dc3fabbd5e742bf84f1b73",
+      "json": "{\"transfer\":{\"recipient\":\"osmo1qpckrj22age7ytfxnku30ts643tf96c2pyhh5r\",\"amount\":\"340282366920938463463374607431768211455\"}}",
+      "messageHex": "0a2b6f736d6f313971756c6e72746d77343672726a356561393236326c347673347a35647a7534746c78327865122b6f736d6f3166767237307535787738686735716b753837346d36686e353930757937786d6e3838657836631a7b7b227472616e73666572223a7b22726563697069656e74223a226f736d6f317170636b726a323261676537797466786e6b7533307473363433746639366332707968683572222c22616d6f756e74223a22333430323832333636393230393338343633343633333734363037343331373638323131343535227d7d",
+      "funds": []
+    }
+  ]
+}

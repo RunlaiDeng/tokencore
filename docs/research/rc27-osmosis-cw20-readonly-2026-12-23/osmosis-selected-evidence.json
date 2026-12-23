@@ -1,0 +1,99 @@
+{
+  "provenance": {
+    "type": "selected fields from public observed responses; omitted unrelated node IDs, ports, counters, application dependencies, pool initialization data and contract creator/admin",
+    "local_original_response_sha256": {
+      "osmosis-public-reads.json": "e69b2087af0b28021c0fbbd9be6e11c7e85b9236e1f71ff5a836aa5cbdf1aac4",
+      "contract-info-evidence.json": "85b80fcfa051b29e183810e0ba6c06a9b99a504c952a3a7dfcf9158bc0a261b4"
+    }
+  },
+  "observations": [
+    {
+      "utc": "2026-12-23T22:51:12.028091+00:00",
+      "name": "node_info",
+      "url": "https://lcd.testnet.osmosis.zone/cosmos/base/tendermint/v1beta1/node_info",
+      "method": "GET",
+      "status": 200,
+      "response_url": "https://lcd.testnet.osmosis.zone/cosmos/base/tendermint/v1beta1/node_info",
+      "cosmos_height_header": null,
+      "response": {
+        "default_node_info": {
+          "network": "osmo-test-5"
+        },
+        "application_version": {
+          "name": "osmosis",
+          "app_name": "osmosisd",
+          "version": "33.0.0",
+          "cosmos_sdk_version": "v0.50.14-v30-osmo"
+        }
+      }
+    },
+    {
+      "utc": "2026-12-23T22:51:12.029354+00:00",
+      "name": "status",
+      "url": "https://rpc.testnet.osmosis.zone/status",
+      "method": "GET",
+      "status": 200,
+      "response_url": "https://rpc.testnet.osmosis.zone/status",
+      "cosmos_height_header": null,
+      "response": {
+        "result": {
+          "node_info": {
+            "network": "osmo-test-5"
+          },
+          "sync_info": {
+            "latest_block_hash": "A2BBFA90D886609765BC1D48D8353E7A3171A276C8DB6674C77C6AB0279FF115",
+            "latest_app_hash": "04019379414FCF1EB084295AAE9C6CE80DE0545F7295D56EDA4C2FA9E2B01C81",
+            "latest_block_height": "84903198",
+            "latest_block_time": "2026-12-23T22:51:17.204966937Z",
+            "catching_up": false
+          }
+        }
+      }
+    },
+    {
+      "utc": "2026-12-23T22:51:12.030433+00:00",
+      "name": "wasm_params",
+      "url": "https://lcd.testnet.osmosis.zone/cosmwasm/wasm/v1/params",
+      "method": "GET",
+      "status": 501,
+      "error_body": "{\"code\":12, \"message\":\"Not Implemented\", \"details\":[]}"
+    },
+    {
+      "utc": "2026-12-23T22:51:12.031133+00:00",
+      "name": "first_wasm_pool",
+      "url": "https://lcd.testnet.osmosis.zone/osmosis/cosmwasmpool/v1beta1/pools?pagination.limit=1",
+      "method": "GET",
+      "status": 200,
+      "response_url": "https://lcd.testnet.osmosis.zone/osmosis/cosmwasmpool/v1beta1/pools?pagination.limit=1",
+      "cosmos_height_header": null,
+      "response": {
+        "pools": [
+          {
+            "@type": "/osmosis.cosmwasmpool.v1beta1.CosmWasmPool",
+            "contract_address": "osmo1rfnpdq7tjr2vqvjans700vjzyqtvhwxzpezr8futf0ycvsggd9ys8keh4y",
+            "pool_id": "86",
+            "code_id": "3084"
+          }
+        ],
+        "pagination": {
+          "next_key": "AAAAAAAAAMs=",
+          "total": "0"
+        }
+      }
+    },
+    {
+      "name": "contract_info",
+      "utc": "2026-12-23T22:51:45.448002+00:00",
+      "method": "GET",
+      "url": "https://lcd.testnet.osmosis.zone/cosmwasm/wasm/v1/contract/osmo1rfnpdq7tjr2vqvjans700vjzyqtvhwxzpezr8futf0ycvsggd9ys8keh4y",
+      "status": 200,
+      "response_url": "https://lcd.testnet.osmosis.zone/cosmwasm/wasm/v1/contract/osmo1rfnpdq7tjr2vqvjans700vjzyqtvhwxzpezr8futf0ycvsggd9ys8keh4y",
+      "response": {
+        "address": "osmo1rfnpdq7tjr2vqvjans700vjzyqtvhwxzpezr8futf0ycvsggd9ys8keh4y",
+        "contract_info": {
+          "code_id": "3084"
+        }
+      }
+    }
+  ]
+}
