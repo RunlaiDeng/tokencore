@@ -7,13 +7,17 @@ a particular address, transaction type or network.
 
 - Java 8 remains supported in the core artifact. Install the separate Java
   11+ TON, Cardano and Bitcoin artifacts only if you use them.
-- Tested payment or signing paths cover EVM, Bitcoin, TRON, Filecoin, Solana,
-  Cosmos SDK, XRP Ledger, Aptos, Sui, TON V4R2, Stellar, NEAR, Cardano Conway
-  and a specifically pinned Polkadot Asset Hub runtime. EVM, Solana and Stellar have
-  explicitly bounded token-transfer builders. Stellar also supports a positive-limit
-  classic asset trustline request. Older EOS and bitcoin-style
-  adapters are retained as legacy compatibility surfaces, not re-certified
-  here per network.
+- Tested offline payment or signing paths cover EVM, Bitcoin, Bitcoin Cash
+  (token-free typed P2PKH spends), TRON (prepared signing and node-assisted
+  API), Filecoin (f1 sender, f1/f3 recipients and explicit FEVM invocation),
+  Solana, Cosmos SDK, XRP Ledger (classic and X-address), Aptos, Sui, TON
+  V4R2/V5R1, Stellar, NEAR, Cardano Conway and a specifically pinned Polkadot
+  Asset Hub runtime. Explicit bounded token paths are EVM ERC-20, Solana
+  SPL/selected Token-2022, Cosmos CW20, Stellar classic credit, Cardano native
+  assets and TON TEP-74. TRON retains node-assisted TRC10/TRC20. Stellar also
+  supports a positive-limit classic asset trustline request. Older EOS and
+  other bitcoin-style adapters are legacy compatibility surfaces, not
+  re-certified here per network.
 - Sui and NEAR have separate opt-in FIPS 204 ML-DSA-65 paths verified with
   their SDKs. Both include [explicit ML-DSA-65 mnemonic recovery](mldsa65-recovery.md)
   with scheme-specific paths and published or SDK-derived fixtures. These are not
@@ -24,10 +28,14 @@ a particular address, transaction type or network.
   original SingleKey native APT signing and explicit mnemonic recovery,
   validated against official SDK account and transaction fixtures.
   Mainnet/testnet feature activation is not live execution or settlement.
-- Distribution uses a Maven-layout GitHub Release ZIP under the
+- Candidate distribution uses a Maven-layout CI artifact (a future stable
+  GitHub Release ZIP) under the
   io.github.runlaideng group, pinned Maven Central dependencies,
   corresponding GPLv3 source, and checksums. No historical JitPack build is
-  required or altered. The EOS transport uses patched OkHttp 4.12.1. The
+  required or altered. RC27 has a distinct Maven coordinate and correct
+  compile-scope metadata for public EOS4J and Guava types. The old service's
+  historical tags/cache are not a dependency of this candidate. The EOS
+  transport uses patched OkHttp 4.12.1. The
   unused obsolete BIP70 HTTP transport was removed; BIP70 is not a
   Tokencore API.
 

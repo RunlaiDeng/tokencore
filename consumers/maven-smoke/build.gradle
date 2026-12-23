@@ -1,0 +1,72 @@
+plugins { id 'application' }
+
+// A separate Gradle build; never use project(':') or the producer classpath.
+def candidateVersion = providers.gradleProperty('candidateVersion').get()
+def candidateRepo = providers.gradleProperty('candidateMavenDir').get()
+def mode = providers.gradleProperty('metadataMode').get()
+def optionalModules = providers.gradleProperty('optionalModules').map { it.toBoolean() }.getOrElse(false)
+if (!(mode in ['pom', 'module'])) throw new GradleException('Choose pom or module metadata')
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                url = uri(candidateRepo)
+                metadataSources {
+                    if (mode == 'pom') {
+                        mavenPom()
+                        ignoreGradleMetadataRedirection()
+                    } else {
+                        gradleMetadata()
+                    }
+                }
+            }
+        }
+        filter {
+            includeGroup('io.github.runlaideng')
+        }
+    }
+    mavenCentral()
+}
+dependencies {
+    implementation "io.github.runlaideng:tokencore:${candidateVersion}"
+    if (optionalModules) {
+        implementation "io.github.runlaideng:tokencore-ton:${candidateVersion}"
+        implementation "io.github.runlaideng:tokencore-cardano:${candidateVersion}"
+        implementation "io.github.runlaideng:tokencore-bitcoin:${candidateVersion}"
+    }
+}
+java {
+    sourceCompatibility = optionalModules ? JavaVersion.VERSION_11 : JavaVersion.VERSION_1_8
+    targetCompatibility = sourceCompatibility
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = optionalModules ? 11 : 8
+    options.encoding = 'UTF-8'
+}
+if (optionalModules) sourceSets.main.java.srcDir 'src/optional/java'
+application { mainClass = optionalModules ? 'OptionalConsumer' : 'CoreConsumer' }
+tasks.named('run') {
+    args file('../..').absolutePath, file(candidateRepo).absolutePath, candidateVersion
+    if (providers.gradleProperty('candidateJavaHome').isPresent()) {
+        executable = file("${providers.gradleProperty('candidateJavaHome').get()}/bin/java")
+    }
+}
+
+
+// Assert that the exported API does not leak the vulnerable old EOS transport
+// or its old Commons dependency into either consumer classpath.
+tasks.register('checkPublishedDependencies') {
+    doLast {
+        ['compileClasspath', 'runtimeClasspath'].each { name ->
+            def resolved = configurations.getByName(name).resolvedConfiguration.resolvedArtifacts
+            ['com.squareup.okhttp3:okhttp':'4.12.1', 'org.apache.commons:commons-lang3':'3.22.0',
+             'com.google.guava:guava':'33.8.0-jre'].each { coordinate, expected ->
+                def selected = resolved.findAll { it.moduleVersion.id.group + ':' + it.name == coordinate }
+                if (selected.size() != 1 || selected[0].moduleVersion.id.version != expected) {
+                    throw new GradleException("Unexpected ${name} selection of ${coordinate}: ${selected}")
+                }
+            }
+        }
+    }
+}
+tasks.named('run') { dependsOn 'checkPublishedDependencies' }

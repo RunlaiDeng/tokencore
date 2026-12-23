@@ -1,12 +1,12 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.26**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.27**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.26`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.27`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -29,27 +29,42 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.26'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.26'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.26'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.26'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.27'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.27'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.27'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.27'  // Java 11+; native libsecp256k1
 }
 ```
 
 No PAT or paid account is required to download public stable Release assets.
 Never mix these classes with the old build-service artifact on the same classpath.
+RC26 was used by different development commits, so pin a verified source commit
+and archive digest when resolving an existing RC26 consumer. RC27 is a new
+coordinate for the expanded API, and supersedes that candidate; do not overwrite
+or redistribute a different binary under an already consumed coordinate. RC27
+also exposes Guava and EOS4J (legacy public constructor types) explicitly at
+compile scope. This does not re-certify EOS network functionality.
 
 ## Maintainer gates
 
 1. Review and run regression suites on JDK 21/25, Java 8 for the core and
    Java 11 for the optional TON, Cardano and Bitcoin modules.
-   Run java-wallet against the exact candidate Maven ZIP and compare its hash.
+   Verify an independent consumer resolving exclusively from the extracted
+   Maven archive and Maven Central, in both Gradle module and Maven POM-only
+   modes (no project classpath). Exercise the core on Java 8 and the four
+   modules together on Java 11 using the independent SDK fixtures. Run
+   java-wallet against the exact candidate Maven ZIP and compare its hash.
 2. Build the staged artifact on the exact tracked source tree. The archive
    contains a versioned JAR, POM, Gradle module, sources and Javadoc for each
    artifact. Each asset,
    and a Git archive of the corresponding GPLv3 source **including the build
    scripts**, appears in `SHA256SUMS`; `SOURCE_COMMIT` pins the source commit.
-   All runtime dependencies are separately resolvable from Maven Central.
+   Before staging, enforce the exact Maven archive layout, verify all artifact
+   sidecars and Gradle variant file hashes and sizes, and reject unrelated
+   files or inconsistent existing output. CI tests corrupt and stale inputs
+   against the actual Maven ZIP. A digest detects inconsistent bytes but is
+   not a digital signature or proof of audited code. All runtime dependencies
+   are separately resolvable from Maven Central.
    Check runtime dependencies for public advisories. The legacy EOS Java
    adapter continues to work with patched OkHttp 4.12.1; the unused, obsolete
    HTTP transport for bitcoinj's BIP70 PaymentSession is excluded. BIP70 is

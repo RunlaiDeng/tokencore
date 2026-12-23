@@ -34,3 +34,7 @@ __pycache__/
 
 # Optional TON sandbox tooling
 /ton/interop/node_modules/
+
+# Locked, test-only independent SDK tooling
+/interop/*/node_modules/
+/bitcoin/interop/node_modules/

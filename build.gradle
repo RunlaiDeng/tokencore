@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.26'
+version = '3.0.0-rc.27'
 
 repositories {
     mavenCentral()
@@ -29,8 +29,8 @@ javadoc {
 }
 
 dependencies {
-    implementation 'io.github.qyvlik:io.eblock.eos-eos4j:1.0.1'
     // These types occur in public signatures and must be on a consumer's compile classpath.
+    api 'io.github.qyvlik:io.eblock.eos-eos4j:1.0.1'
     api platform('com.fasterxml.jackson:jackson-bom:2.21.10')
     api 'com.fasterxml.jackson.core:jackson-databind'
     api('org.bitcoinj:bitcoinj-core:0.14.7') {
@@ -38,8 +38,9 @@ dependencies {
         exclude group: 'com.squareup.okhttp', module: 'okhttp'
     }
     // EOS4J still compiles against OkHttp 3; 4.x preserves its public Java/Java 8 compatibility.
-    // Pin the patched maintenance version explicitly in runtime metadata (GHSA-3cqm-mf7h-prrj).
-    implementation 'com.squareup.okhttp3:okhttp:4.12.1'
+    // Pin in both consumer compile and runtime metadata (GHSA-3cqm-mf7h-prrj),
+    // since the EOS public dependency itself requests the old transport.
+    api 'com.squareup.okhttp3:okhttp:4.12.1'
 
     implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
     implementation 'co.nstant.in:cbor:0.9'
@@ -50,9 +51,10 @@ dependencies {
     }
     implementation 'com.google.protobuf:protobuf-java:3.25.9'
     api 'io.github.tronprotocol:trident:1.0.1'
-    implementation 'com.google.guava:guava:33.8.0-jre'
+    api 'com.google.guava:guava:33.8.0-jre'
 
-    implementation 'org.apache.commons:commons-lang3:3.22.0'
+    // Avoid downgrading to EOS4J's obsolete 3.6 on the consumer compile classpath.
+    api 'org.apache.commons:commons-lang3:3.22.0'
 
     testImplementation platform('org.junit:junit-bom:5.14.5')
     testImplementation 'org.junit.jupiter:junit-jupiter'

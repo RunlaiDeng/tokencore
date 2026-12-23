@@ -143,6 +143,25 @@ jobs:
         if: matrix.java == '21'
         run: node interop/evm/verify-secp256k1-endpoints.mjs --classpath build/interop/evm-classpath.txt
 
+      - name: Verify independent Maven POM and Gradle metadata consumers
+        if: matrix.java == '21'
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n "s/^version = '\([^']*\)'$/\1/p" build.gradle)"
+          python3 scripts/test_stage_release_assets.py --version "$version"
+          repo="$RUNNER_TEMP/tokencore-maven-smoke"
+          python3 -m zipfile -e "build/distributions/tokencore-$version-maven.zip" "$repo"
+          for mode in pom module; do
+            for optional in false true; do
+              home="$JAVA_HOME_8_X64"
+              if [[ "$optional" == true ]]; then home="$JAVA_HOME_11_X64"; fi
+              ./gradlew --no-daemon -p consumers/maven-smoke clean run \
+                -PcandidateVersion="$version" -PcandidateMavenDir="$repo" \
+                -PmetadataMode="$mode" -PoptionalModules="$optional" -PcandidateJavaHome="$home"
+            done
+          done
+
       - name: Stage Maven-layout candidate and corresponding source
         if: matrix.java == '21'
         shell: bash

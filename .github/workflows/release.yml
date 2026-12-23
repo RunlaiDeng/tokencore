@@ -67,6 +67,16 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew --no-daemon clean build releaseBundle
+          python3 scripts/test_stage_release_assets.py --version "$REQUESTED_VERSION"
+          repo="$RUNNER_TEMP/tokencore-maven-smoke"
+          python3 -m zipfile -e "build/distributions/tokencore-$REQUESTED_VERSION-maven.zip" "$repo"
+          for mode in pom module; do
+            for optional in false true; do
+              ./gradlew --no-daemon -p consumers/maven-smoke clean run \
+                -PcandidateVersion="$REQUESTED_VERSION" -PcandidateMavenDir="$repo" \
+                -PmetadataMode="$mode" -PoptionalModules="$optional"
+            done
+          done
           python3 scripts/stage-release-assets.py --version "$REQUESTED_VERSION" --source-commit "$EXPECTED_COMMIT"
           cd build/release-assets
           sha256sum --check SHA256SUMS
