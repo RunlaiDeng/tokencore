@@ -8,7 +8,7 @@ import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import java.security.MessageDigest;
 import java.util.Arrays;
 
-/** Protocol-1 (secp256k1) Filecoin addresses. */
+/** Protocol-1 key derivation and native account recipient address decoding. */
 public class FilecoinAddressCreator implements AddressCreator {
     private static final byte PROTOCOL = 1;
     private static final int PAYLOAD_LENGTH = 20;
@@ -59,4 +59,22 @@ public class FilecoinAddressCreator implements AddressCreator {
         }
         return protocolAddress;
     }
+    /** Decodes a canonical f3/t3 recipient; validates syntax and checksum, not BLS key ownership. */
+    public static byte[] decodeProtocolThree(String address) {
+        if (address == null || !address.matches("[ft]3[a-z2-7]{84}")) {
+            throw new IllegalArgumentException("Expected a canonical Filecoin f3 or t3 address");
+        }
+        String display = address.substring(2);
+        byte[] decoded = CANONICAL_BASE32.decode(display);
+        final int payloadLength = 48;
+        if (decoded.length != payloadLength + 4 || !CANONICAL_BASE32.encode(decoded).equals(display)) {
+            throw new IllegalArgumentException("Invalid Filecoin BLS address encoding");
+        }
+        byte[] binary = ByteUtil.concat(new byte[] {3}, Arrays.copyOf(decoded, payloadLength));
+        if (!MessageDigest.isEqual(Hash.blake2b(binary, 32), Arrays.copyOfRange(decoded, payloadLength, decoded.length))) {
+            throw new IllegalArgumentException("Invalid Filecoin BLS address checksum");
+        }
+        return binary;
+    }
+
 }

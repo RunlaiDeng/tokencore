@@ -35,7 +35,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Bitcoin Taproot (optional Java 11+ module) | BIP86 key-path output script | Offline review-gated PSBTv0 signing and finalization for one to four same-key BIP86 inputs; P2TR/P2WPKH destinations |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
-| Filecoin | Protocol-1 addresses and encrypted keys | Offline native f1/t1 transfer, canonical CBOR, CIDv1 and recoverable RSV signature |
+| Filecoin | Protocol-1 addresses and encrypted keys | Offline secp256k1 source to native f1/f3 or explicit FEVM recipient, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay with an explicit fee profile; legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
 | XRP Ledger | Ed25519 classic addresses and checked X-addresses | Offline native XRP Payment with expiry and optional or X-address destination tag |
@@ -297,11 +297,20 @@ not arbitrary token extensions.
 
 `FileTransaction` takes an explicit nonce, gas limit, fee cap and premium;
 validate those against your own node policy before signing. Supports native
-transfers between protocol-1 addresses on the same indicated network. For the
-legacy three-argument constructor, call `withGas(...)` to supply the missing
-fields; neither it nor the full constructor will guess fees or send anything.
-The returned hash is the legacy signing digest; obtain the unsigned CID with
-`unsignedMessageCid()`.
+transfers from protocol-1 addresses to protocol-1 or protocol-3 (BLS) recipients
+on the same indicated network. For the legacy three-argument constructor, call
+`withGas(...)` to supply the missing fields; neither constructor guesses fees
+or sends anything. The returned hash is the legacy signing digest; obtain the
+unsigned CID with `unsignedMessageCid()`.
+
+For an ordinary Filecoin FEVM `f410f/t410f` or Ethereum-style `0x` recipient,
+use the explicitly network-prefixed `FilecoinEvmAddress` and
+`FileTransaction.toEvmRecipient(...)`. This uses Filecoin-native gas units and
+the required InvokeEVM method with no calldata; the normal bare-transfer
+constructor deliberately rejects FEVM recipients. The receiver's contract code
+may execute, so verify the intended network and receiver behavior beforehand.
+[See exact API and interop boundaries](docs/filecoin-recipients.md).
+This is not BLS/delegated-source signing, a cross-chain bridge or a broadcast API.
 
 For Solana, signing accepts only a 32-byte Ed25519 seed. Convert an English
 BIP-39 phrase with `SolanaKeyMaterial.deriveSeed(mnemonic, passphrase, path)` or

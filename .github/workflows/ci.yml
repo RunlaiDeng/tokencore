@@ -76,6 +76,15 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
 
+      - name: Verify packaged Filecoin BLS and FEVM recipients with iso-filecoin
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix interop/filecoin --ignore-scripts --no-audit --no-fund
+          node interop/filecoin/generate-vectors.mjs "$RUNNER_TEMP/filecoin-recipient-vectors.properties"
+          cmp src/test/resources/filecoin/recipient-vectors.properties "$RUNNER_TEMP/filecoin-recipient-vectors.properties"
+          ./gradlew --no-daemon writeFilecoinInteropClasspath
+          java --class-path "$(cat build/interop/filecoin-classpath.txt)" interop/filecoin/VerifyPackaged.java "$RUNNER_TEMP/filecoin-recipient-vectors.properties"
+
       - name: Verify packaged Cardano native-asset payments against CSL vectors
         if: matrix.java == '21'
         run: |

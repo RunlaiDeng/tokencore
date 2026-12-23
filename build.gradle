@@ -161,6 +161,21 @@ tasks.register('writeEvmInteropClasspath') {
     }
 }
 
+def filecoinInteropClasspath = layout.buildDirectory.file('interop/filecoin-classpath.txt')
+tasks.register('writeFilecoinInteropClasspath') {
+    group = 'verification'
+    description = 'Prepare only the packaged core JAR and runtime dependencies for Filecoin interop'
+    dependsOn tasks.named('jar')
+    def interop = files(tasks.named('jar').flatMap { it.archiveFile }, configurations.runtimeClasspath)
+    inputs.files(interop)
+    outputs.file(filecoinInteropClasspath)
+    doLast {
+        File output = filecoinInteropClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interop.asPath + System.lineSeparator()
+    }
+}
+
 tasks.named('jar') {
     from('LICENSE') { into('META-INF') }
 }

@@ -1,0 +1,10 @@
+{
+  "name": "tokencore-filecoin-iso-oracle",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "iso-filecoin": "7.4.8",
+    "@noble/hashes": "2.5.1",
+    "iso-base": "4.4.0"
+  }
+}
