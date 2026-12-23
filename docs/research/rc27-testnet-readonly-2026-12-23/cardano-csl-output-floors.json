@@ -1,0 +1,46 @@
+{
+  "sender": "addr_test1vzcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvgja9grw",
+  "recipient": "addr_test1vrrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3kxcmrvd3srtz2y9",
+  "payment": [
+    [
+      "9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b",
+      "",
+      3
+    ],
+    [
+      "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e",
+      "0000ff01",
+      65536
+    ]
+  ],
+  "change": [
+    [
+      "7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a",
+      "ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00ab00",
+      2
+    ],
+    [
+      "9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b",
+      "",
+      1
+    ]
+  ],
+  "recipientMin": {
+    "min": 1176630,
+    "outputLength": 113,
+    "valueLength": 81
+  },
+  "changeMin": {
+    "min": 1284380,
+    "outputLength": 138,
+    "valueLength": 106
+  },
+  "epoch": 333,
+  "params": {
+    "coinsPerUtxoByte": 4310,
+    "minFeeA": 44,
+    "minFeeB": 155381,
+    "maxVal": 5000,
+    "maxTx": 16384
+  }
+}

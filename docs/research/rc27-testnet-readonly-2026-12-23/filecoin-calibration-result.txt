@@ -1,0 +1,6 @@
+Calibration chain ID: 314159 head: 4357908
+Lotus network name: calibrationnet
+PASS 0x81a2b3c4d5e6f70123456789abcdef9876543210 t410fqgrlhrgv433qci2fm6e2xtpptb3fimqq3yns2oq 0x81a2b3c4d5e6f70123456789abcdef9876543210
+PASS 0x00f00102030405060708090a0b0c0d0e0f101112 t410fadyacaqdaqcqmbyibefawdanbyhraeiszu7gn3y 0x00f00102030405060708090a0b0c0d0e0f101112
+PASS two independent forward/reverse live Lotus comparisons; cross-network and noncanonical local input rejected.
+Optional masked ID node comparison unavailable: 

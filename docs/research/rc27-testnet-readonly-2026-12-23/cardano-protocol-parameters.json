@@ -1,0 +1,23 @@
+{
+  "tip": {
+    "hash": "2b0a773df8c4f97ad43c55ca8a0c866ae894952c91f38a65619f5af97db12721",
+    "epoch_no": 333,
+    "era": "Conway",
+    "abs_slot": 142380535,
+    "epoch_slot": 166135,
+    "block_height": 5565185,
+    "block_no": 5565185,
+    "block_time": 1798063735
+  },
+  "params": {
+    "epoch_no": 333,
+    "min_fee_a": 44,
+    "min_fee_b": 155381,
+    "max_tx_size": 16384,
+    "max_val_size": 5000,
+    "coins_per_utxo_size": "4310",
+    "protocol_major": 11,
+    "protocol_minor": 0,
+    "block_hash": "e3b3a24cbaa4487c342ea0276f09ec195676c8c783414c3d7b028257fb877834"
+  }
+}

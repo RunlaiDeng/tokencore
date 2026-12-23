@@ -1,0 +1,173 @@
+[
+  {
+    "local_jar": "tokencore-3.0.0-rc.27.jar",
+    "input": [
+      "0x81a2b3c4d5e6f70123456789abcdef9876543210",
+      "0x00f00102030405060708090a0b0c0d0e0f101112",
+      "0xff0000000000000000000000fffffffffffffffe"
+    ],
+    "output": "ENCODE\t0x81a2b3c4d5e6f70123456789abcdef9876543210\tt410fqgrlhrgv433qci2fm6e2xtpptb3fimqq3yns2oq\t0x81a2B3C4d5E6F70123456789aBcDEF9876543210\t040a81a2b3c4d5e6f70123456789abcdef9876543210\nENCODE\t0x00f00102030405060708090a0b0c0d0e0f101112\tt410fadyacaqdaqcqmbyibefawdanbyhraeiszu7gn3y\t0x00f00102030405060708090a0b0c0d0e0f101112\t040a00f00102030405060708090a0b0c0d0e0f101112\nREJECT_MASKED_ID\t0xff0000000000000000000000fffffffffffffffe"
+  },
+  {
+    "utc": "2026-12-23T22:07:39.183507+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "eth_chainId",
+      "params": []
+    },
+    "response": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": "0x4cb2f"
+    }
+  },
+  {
+    "utc": "2026-12-23T22:07:51.119404+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "eth_blockNumber",
+      "params": []
+    },
+    "response": {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": "0x427f14"
+    }
+  },
+  {
+    "utc": "2026-12-23T22:07:56.472815+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "Filecoin.StateNetworkName",
+      "params": []
+    },
+    "response": {
+      "id": 4,
+      "jsonrpc": "2.0",
+      "result": "calibrationnet"
+    }
+  },
+  {
+    "utc": "2026-12-23T22:08:08.681305+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "Filecoin.EthAddressToFilecoinAddress",
+      "params": [
+        "0x81a2b3c4d5e6f70123456789abcdef9876543210"
+      ]
+    },
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": "t410fqgrlhrgv433qci2fm6e2xtpptb3fimqq3yns2oq"
+    }
+  },
+  {
+    "utc": "2026-12-23T22:08:12.267161+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "Filecoin.FilecoinAddressToEthAddress",
+      "params": [
+        "t410fqgrlhrgv433qci2fm6e2xtpptb3fimqq3yns2oq",
+        "finalized"
+      ]
+    },
+    "response": {
+      "id": 6,
+      "jsonrpc": "2.0",
+      "result": "0x81a2b3c4d5e6f70123456789abcdef9876543210"
+    }
+  },
+  {
+    "local_jar": "tokencore-3.0.0-rc.27.jar",
+    "input": [
+      "t410fqgrlhrgv433qci2fm6e2xtpptb3fimqq3yns2oq"
+    ],
+    "output": "DECODE\tt410fqgrlhrgv433qci2fm6e2xtpptb3fimqq3yns2oq\t0x81a2B3C4d5E6F70123456789aBcDEF9876543210\t040a81a2b3c4d5e6f70123456789abcdef9876543210"
+  },
+  {
+    "utc": "2026-12-23T22:08:23.469246+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "Filecoin.EthAddressToFilecoinAddress",
+      "params": [
+        "0x00f00102030405060708090a0b0c0d0e0f101112"
+      ]
+    },
+    "response": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": "t410fadyacaqdaqcqmbyibefawdanbyhraeiszu7gn3y"
+    }
+  },
+  {
+    "utc": "2026-12-23T22:08:27.767356+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "Filecoin.FilecoinAddressToEthAddress",
+      "params": [
+        "t410fadyacaqdaqcqmbyibefawdanbyhraeiszu7gn3y",
+        "finalized"
+      ]
+    },
+    "response": {
+      "id": 9,
+      "jsonrpc": "2.0",
+      "result": "0x00f00102030405060708090a0b0c0d0e0f101112"
+    }
+  },
+  {
+    "local_jar": "tokencore-3.0.0-rc.27.jar",
+    "input": [
+      "t410fadyacaqdaqcqmbyibefawdanbyhraeiszu7gn3y"
+    ],
+    "output": "DECODE\tt410fadyacaqdaqcqmbyibefawdanbyhraeiszu7gn3y\t0x00f00102030405060708090a0b0c0d0e0f101112\t040a00f00102030405060708090a0b0c0d0e0f101112"
+  },
+  {
+    "utc": "2026-12-23T22:08:42.798225+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "Filecoin.EthAddressToFilecoinAddress",
+      "params": [
+        "0xff0000000000000000000000fffffffffffffffe"
+      ]
+    },
+    "response": {
+      "error": {
+        "code": 1,
+        "message": "IDs must be less than 2^63"
+      },
+      "id": 11,
+      "jsonrpc": "2.0"
+    }
+  },
+  {
+    "utc": "2026-12-23T22:08:42.798225+00:00",
+    "endpoint": "https://api.calibration.node.glif.io/rpc/v1",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "Filecoin.EthAddressToFilecoinAddress",
+      "params": [
+        "0xff0000000000000000000000fffffffffffffffe"
+      ]
+    },
+    "exception": ""
+  }
+]
