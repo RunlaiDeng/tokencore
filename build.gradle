@@ -176,6 +176,21 @@ tasks.register('writeFilecoinInteropClasspath') {
     }
 }
 
+def bchInteropClasspath = layout.buildDirectory.file('interop/bch-classpath.txt')
+tasks.register('writeBchInteropClasspath') {
+    group = 'verification'
+    description = 'Prepare only the packaged core JAR and runtime dependencies for BCH VM verification'
+    dependsOn tasks.named('jar')
+    def interop = files(tasks.named('jar').flatMap { it.archiveFile }, configurations.runtimeClasspath)
+    inputs.files(interop)
+    outputs.file(bchInteropClasspath)
+    doLast {
+        File output = bchInteropClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interop.asPath + System.lineSeparator()
+    }
+}
+
 tasks.named('jar') {
     from('LICENSE') { into('META-INF') }
 }

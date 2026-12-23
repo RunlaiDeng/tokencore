@@ -13,7 +13,7 @@ public final class ChainCapabilities {
         TOKEN_TRANSFER, TYPED_DATA, SIGN_PREPARED_TRANSACTION, RPC_BROADCAST, RPC_BALANCE_OR_SCAN,
         POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER,
         XCM_PEOPLE_DOT_TELEPORT_SIGNING, ATOMIC_TOKEN_ACCOUNT_PAYMENT, ATOMIC_TOKEN_2022_FEE_PAYMENT,
-        POST_QUANTUM_MNEMONIC_DERIVATION, TRUSTLINE_SETUP, XRP_X_ADDRESS, FILECOIN_BLS_RECIPIENT, FILECOIN_FEVM_RECIPIENT
+        POST_QUANTUM_MNEMONIC_DERIVATION, TRUSTLINE_SETUP, XRP_X_ADDRESS, FILECOIN_BLS_RECIPIENT, FILECOIN_FEVM_RECIPIENT, BCH_CASHADDR, BCH_P2PKH_UTXOS
     }
 
     public enum Level {
@@ -48,6 +48,8 @@ public final class ChainCapabilities {
                 mark(result, Level.LEGACY_ADAPTER, Feature.NATIVE_TRANSFER, Feature.ENCRYPTED_KEY_IMPORT);
                 if (ChainType.BITCOIN.equals(canonical)) {
                     mark(result, Level.LOCAL_TESTED, Feature.NATIVE_SEGWIT_TRANSFER);
+                } else if (ChainType.BITCOINCASH.equals(canonical)) {
+                    mark(result, Level.LOCAL_TESTED, Feature.NATIVE_TRANSFER, Feature.BCH_CASHADDR, Feature.BCH_P2PKH_UTXOS);
                 }
                 break;
             case TRON:

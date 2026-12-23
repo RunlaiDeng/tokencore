@@ -76,6 +76,16 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
 
+      - name: Verify packaged Bitcoin Cash payments with the independent BCH VM
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix interop/bch --ignore-scripts --no-audit --no-fund
+          node interop/bch/generate-vectors.mjs "$RUNNER_TEMP/bch-vectors.json"
+          cmp src/test/resources/bch/vector.json "$RUNNER_TEMP/bch-vectors.json"
+          ./gradlew --no-daemon writeBchInteropClasspath
+          java --class-path "$(cat build/interop/bch-classpath.txt)" interop/bch/VerifyPackaged.java "$RUNNER_TEMP/bch-vectors.json" > "$RUNNER_TEMP/bch-candidate.json"
+          node interop/bch/verify-candidate.mjs "$RUNNER_TEMP/bch-vectors.json" "$RUNNER_TEMP/bch-candidate.json"
+
       - name: Verify packaged Filecoin BLS and FEVM recipients with iso-filecoin
         if: matrix.java == '21'
         run: |

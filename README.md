@@ -33,7 +33,8 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
 | Bitcoin | Legacy Base58, nested SegWit and explicit native P2WPKH | Legacy signing remains; new native P2WPKH uses explicit reviewed UTXOs and fee |
 | Bitcoin Taproot (optional Java 11+ module) | BIP86 key-path output script | Offline review-gated PSBTv0 signing and finalization for one to four same-key BIP86 inputs; P2TR/P2WPKH destinations |
-| Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin Cash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
+| Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
+| Bitcoin Cash | Explicit P2PKH, P2SH20/32 CashAddress | Offline native BCH P2PKH spend, FORKID+UTXOS signatures verified in independent BCH VM |
 | TRON | TRON address derivation | Node-assisted TRX/TRC-10/TRC-20 methods, plus a separate offline signer for reviewed, prepared transactions |
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline secp256k1 source to native f1/f3 or explicit FEVM recipient, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay with an explicit fee profile; legacy or static-key v0 |
@@ -292,6 +293,18 @@ rent in addition to the transaction fee. See the
 The separate Token-2022 fee profile quotes gross, expected fee and net before
 using `TransferCheckedWithFee`; it accepts only a reviewed fee-only mint,
 not arbitrary token extensions.
+
+### Bitcoin Cash native P2PKH payments
+
+Use `BitcoinCashAddress` for canonical, explicitly network-prefixed CashAddress
+and `BitcoinCashPayment` for reviewed native BCH-only P2PKH inputs with
+compressed secp256k1 keys. The signer uses ALL | FORKID | UTXOS (0x61), binding
+every previous-output value and script. Exact fees and change are reviewed,
+and independent BCH VM fixtures verify signed transaction bytes and input
+ownership. The old BitcoinTransaction signing routes now fail closed for BCH
+rather than emit BTC-format signatures; existing legacy address/keystore IDs
+are unchanged. No CashTokens/SLP or arbitrary script signing is provided.
+See the [BCH payment guide](docs/bitcoin-cash-native.md).
 
 ### Filecoin and Solana offline transfers
 

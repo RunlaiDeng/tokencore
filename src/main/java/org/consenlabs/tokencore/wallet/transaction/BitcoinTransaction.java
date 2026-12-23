@@ -13,6 +13,7 @@ import org.consenlabs.tokencore.foundation.utils.MetaUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.Wallet;
 import org.consenlabs.tokencore.wallet.model.Messages;
+import org.consenlabs.tokencore.wallet.model.ChainType;
 import org.consenlabs.tokencore.wallet.model.Metadata;
 import org.consenlabs.tokencore.wallet.model.MultiTo;
 import org.consenlabs.tokencore.wallet.model.TokenException;
@@ -253,6 +254,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
 
     public TxSignResult signTransaction(String chainID, String password, Wallet wallet) {
+        rejectBitcoinCash(chainID, wallet);
         collectPrvKeysAndAddress(Metadata.NONE, password, wallet);
 
         Transaction tran = new Transaction(network);
@@ -313,6 +315,7 @@ public class BitcoinTransaction implements TransactionSigner {
     }
 
     public TxSignResult signUsdtTransaction(String chainID, String password, Wallet wallet) {
+        rejectBitcoinCash(chainID, wallet);
         collectPrvKeysAndAddress(Metadata.NONE, password, wallet);
 
         Transaction tran = new Transaction(network);
@@ -380,6 +383,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
     //这个可以增加手续费地址，在同一笔utxo里面执行交易
     public TxSignResult signUsdtCollectTransaction(String chainID, String password, Wallet wallet, Wallet feeProviderWallet, List<UTXO> feeProviderUtxos) {
+        rejectBitcoinCash(chainID, wallet, feeProviderWallet);
         int startIdx = outputs.size();
         outputs.addAll(feeProviderUtxos);
         collectPrvKeysAndAddress(Metadata.NONE, password, wallet);
@@ -456,6 +460,7 @@ public class BitcoinTransaction implements TransactionSigner {
     }
 
     public TxSignResult signUsdtSegWitTransaction(String chainId, String password, Wallet wallet) {
+        rejectBitcoinCash(chainId, wallet);
         collectPrvKeysAndAddress(Metadata.P2WPKH, password, wallet);
 
         long totalAmount = 0L;
@@ -650,6 +655,7 @@ public class BitcoinTransaction implements TransactionSigner {
     }
 
     public TxSignResult signSegWitTransaction(String chainId, String password, Wallet wallet) {
+        rejectBitcoinCash(chainId, wallet);
         collectPrvKeysAndAddress(Metadata.P2WPKH, password, wallet);
 
         long totalAmount = 0L;
@@ -831,6 +837,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
     //多笔对多笔交易
     public TxSignResult signMultiTransaction(String chainID, String password, List<Wallet> wallets) {
+        rejectBitcoinCash(chainID, wallets.toArray(new Wallet[0]));
         HashMap<String, ECKey> ecKeyMap = new HashMap<>();
         wallets.forEach(wallet -> {
             BigInteger prvKey = getPrvKeysByAddress(Metadata.NONE, password, wallet, 0, 0);
@@ -887,6 +894,19 @@ public class BitcoinTransaction implements TransactionSigner {
         return new TxSignResult(signedHex, txHash);
     }
 
+
+    /** Fail before decrypting BCH keys or mutating UTXOs through BTC-only signing paths. */
+    private static void rejectBitcoinCash(String requestedChain, Wallet... wallets) {
+        if (ChainType.BITCOINCASH.equalsIgnoreCase(requestedChain) || "BCH".equalsIgnoreCase(requestedChain)) {
+            throw new IllegalArgumentException("Use BitcoinCashPayment for native BCH; legacy Bitcoin sighash is not supported");
+        }
+        for (Wallet wallet : wallets) {
+            if (wallet != null && wallet.getMetadata() != null &&
+                    ChainType.BITCOINCASH.equalsIgnoreCase(wallet.getMetadata().getChainType())) {
+                throw new IllegalArgumentException("Use BitcoinCashPayment for native BCH; legacy Bitcoin sighash is not supported");
+            }
+        }
+    }
 
     private void collectPrvKeysAndAddress(String segWit, String password, Wallet wallet) {
         this.network = MetaUtil.getNetWork(wallet.getMetadata());
