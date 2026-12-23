@@ -44,7 +44,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM, classic issued-asset holder payment and positive-limit trustline setup; explicit sequence, fee, expiry and memo ID |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts; explicit ML-DSA-65 mnemonic recovery | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
-| Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA Conway payment for explicitly selected ADA-only UTXOs |
+| Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA and native-asset Conway payments from explicitly selected UTXOs |
 | Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive and one pinned XCM V5 DOT signer to People (1004); no broadcast |
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
@@ -422,7 +422,7 @@ an explicit NEP-649 seed from its original mnemonic and path. Neither key regist
 RPC, tokens, delegated actions, gas-key/nonced V1 transfers or broadcast is
 implemented. These checks verify bytes and signatures, not live settlement.
 
-### Native ADA in the optional Cardano module
+### Native ADA and native assets in the optional Cardano module
 
 Use `io.github.runlaideng:tokencore-cardano` on **Java 11+**. The independent
 `CardanoAdaPayment` API derives a Shelley enterprise address from a normal
@@ -431,8 +431,17 @@ Supply independently checked ADA-only UTXOs from one payment credential, the
 reviewed recipient, amount and fee in lovelace, and expiry slot. Change returns
 to the sender. This does not select inputs, look up UTXOs or fee/minimum-output
 parameters, or broadcast. Mainnet and testnet address network IDs are checked;
-testnet address bytes do not distinguish Preview and Preprod. No extended HD,
-multi-asset, staking or Plutus transaction builders are included.
+testnet address bytes do not distinguish Preview and Preprod.
+
+For existing Cardano native assets, use the separate typed
+`CardanoAssetPayment` API. Supply the full authentic value of each selected
+UTXO, review the recipient bundle (including ADA), and supply fresh network
+min-UTXO cost, linear fee and size parameters. The signer preserves every
+unspent native asset and all remaining ADA as sender change; it never silently
+burns dust or another asset. Complete signed CBOR and transaction IDs match
+independently generated CSL fixtures. See [native-asset guide](docs/cardano-native-assets.md)
+for a minimal example and limits. No mint/burn, extended HD, staking, or Plutus
+transaction builders are included.
 
 ### Native DOT on Polkadot Asset Hub
 

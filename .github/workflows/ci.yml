@@ -76,6 +76,15 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
 
+      - name: Verify packaged Cardano native-asset payments against CSL vectors
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix interop/cardano --ignore-scripts --no-audit --no-fund
+          node interop/cardano/generate-vectors.mjs "$RUNNER_TEMP/cardano-asset-payment.properties"
+          cmp cardano/src/test/resources/cardano-asset-payment.properties "$RUNNER_TEMP/cardano-asset-payment.properties"
+          ./gradlew --no-daemon :cardano:writeAssetInteropClasspath
+          java --class-path "$(cat cardano/build/interop/asset-classpath.txt)" interop/cardano/VerifyPackaged.java "$RUNNER_TEMP/cardano-asset-payment.properties"
+
       - name: Verify every packaged Bitcoin Taproot witness with an independent SDK
         if: matrix.java == '21'
         run: |

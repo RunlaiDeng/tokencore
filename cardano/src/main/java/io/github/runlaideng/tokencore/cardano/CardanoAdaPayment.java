@@ -102,15 +102,7 @@ public final class CardanoAdaPayment {
 
     /** Signs exactly one reviewed ADA payment, not arbitrary CBOR or an unverified transaction. */
     public Signed sign(Network expectedNetwork, byte[] seed) {
-        if (network != expectedNetwork) {
-            throw new IllegalArgumentException("Cardano network mismatch");
-        }
-        Ed25519PrivateKeyParameters key = privateKey(seed);
-        byte[] publicKey = key.generatePublicKey().getEncoded();
-        if (!MessageDigest.isEqual(Blake2bUtil.blake2bHash224(publicKey),
-                paymentKeyHash(parseKeyAddress(network, sender)))) {
-            throw new IllegalArgumentException("Cardano seed does not match the sender payment credential");
-        }
+        Ed25519PrivateKeyParameters key = requireSigner(network, expectedNetwork, sender, seed);
         List<TransactionInput> references = new ArrayList<>();
         for (Input input : inputs) {
             references.add(new TransactionInput(input.transactionId, input.outputIndex));
@@ -124,6 +116,25 @@ public final class CardanoAdaPayment {
                 .fee(BigInteger.valueOf(fee)).ttl(expirySlot)
                 .networkId(network == Network.MAINNET ? NetworkId.MAINNET : NetworkId.TESTNET)
                 .build();
+        return signReviewedBody(body, key);
+    }
+
+    static Ed25519PrivateKeyParameters requireSigner(Network network, Network expectedNetwork,
+            String sender, byte[] seed) {
+        if (network != expectedNetwork) {
+            throw new IllegalArgumentException("Cardano network mismatch");
+        }
+        Ed25519PrivateKeyParameters key = privateKey(seed);
+        if (!MessageDigest.isEqual(Blake2bUtil.blake2bHash224(key.generatePublicKey().getEncoded()),
+                paymentKeyHash(parseKeyAddress(network, sender)))) {
+            throw new IllegalArgumentException("Cardano seed does not match the sender payment credential");
+        }
+        return key;
+    }
+
+    // Shared only within the module's reviewed typed payment builders.
+    static Signed signReviewedBody(TransactionBody body, Ed25519PrivateKeyParameters key) {
+        byte[] publicKey = key.generatePublicKey().getEncoded();
         try {
             byte[] bodyBytes = CborSerializationUtil.serialize(body.serialize(Era.Conway));
             byte[] digest = Blake2bUtil.blake2bHash256(bodyBytes);
@@ -141,12 +152,12 @@ public final class CardanoAdaPayment {
         }
     }
 
-    private static byte[] paymentKeyHash(Address address) {
+    static byte[] paymentKeyHash(Address address) {
         return address.getPaymentCredentialHash()
                 .orElseThrow(() -> new IllegalArgumentException("Expected a Cardano payment credential"));
     }
 
-    private static Address parseKeyAddress(Network network, String value) {
+    static Address parseKeyAddress(Network network, String value) {
         if (value == null || value.length() > 110 || !PAY_ADDRESS.matcher(value).matches()) {
             throw new IllegalArgumentException("Expected a lowercase Shelley payment address");
         }
@@ -168,7 +179,7 @@ public final class CardanoAdaPayment {
         return address;
     }
 
-    private static long lovelace(long value, String field) {
+    static long lovelace(long value, String field) {
         if (value <= 0 || value > MAX_LOVELACE) {
             throw new IllegalArgumentException("Invalid Cardano " + field);
         }

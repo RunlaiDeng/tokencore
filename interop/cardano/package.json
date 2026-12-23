@@ -1,0 +1,1 @@
+{"name":"tokencore-cardano-csl-oracle","private":true,"version":"1.0.0","dependencies":{"@emurgo/cardano-serialization-lib-nodejs":"17.0.0"}}

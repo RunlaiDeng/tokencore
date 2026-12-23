@@ -1,6 +1,6 @@
 ext.offlineModuleArtifact = 'tokencore-cardano'
 ext.offlineModuleTitle = 'Tokencore Cardano'
-ext.offlineModuleDescription = 'Offline native Cardano UTXO transfer module for Java 11+'
+ext.offlineModuleDescription = 'Offline native ADA and native-asset Cardano UTXO transfer module for Java 11+'
 ext.offlineModuleTestHome = 'testCardanoJavaHome'
 apply from: rootProject.file('gradle/offline-chain-module.gradle')
 
@@ -18,4 +18,19 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.14.5')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def assetInteropClasspath = layout.buildDirectory.file('interop/asset-classpath.txt')
+tasks.register('writeAssetInteropClasspath') {
+    group = 'verification'
+    description = 'Prepare only the packaged Cardano JAR and its runtime dependencies'
+    dependsOn tasks.named('jar')
+    def interop = files(tasks.named('jar').flatMap { it.archiveFile }, configurations.runtimeClasspath)
+    inputs.files(interop)
+    outputs.file(assetInteropClasspath)
+    doLast {
+        File output = assetInteropClasspath.get().asFile
+        output.parentFile.mkdirs()
+        output.text = interop.asPath + System.lineSeparator()
+    }
 }

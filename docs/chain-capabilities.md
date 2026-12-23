@@ -23,7 +23,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | TON Wallet V5R1, same optional module | Basechain Ed25519, explicitly distinct main/test client wallet IDs | Single signed native external message for a deployed wallet, verified with official SDK BOC and hash fixtures | Standard TEP-74 transfer request for an independently reviewed sender jetton wallet; no gasless, extensions, batches, deployment, or token discovery | Not implemented |
 | Stellar | Ed25519 standard G-addresses; raw seed | Native XLM Payment with exact sequence, fee, expiry and optional memo ID; Stellar SDK XDR vector | Classic issued-asset payment between non-issuer holders and positive-limit ChangeTrust, independent SDK vectors; no issuance/redemption, create account, muxed address, or Soroban | Not implemented |
 | NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds and explicit NEP-649 ML-DSA-65 BIP-39 recovery | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
-| Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | No multi-assets, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
+| Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | [Native-asset bundle payment](cardano-native-assets.md), exact change, explicit min-UTXO/fee/size constraints; independent CSL vectors. No mint/burn, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
 | Polkadot Asset Hub | SS58 prefix 0 AccountId32; Ed25519 raw seed | Native DOT keep-alive signed V4, plus XCM V5 native DOT teleport signing Asset Hub → People only, both runtimes pinned | No sr25519, other XCM routes, relay chain, V5 extrinsics, tokens or other fee assets | Not implemented |
 | EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
 
@@ -50,8 +50,9 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    native/TEP-74 requests are in an optional Java 11 module; richer wallets,
    extension actions and settlement verification remain open. Stellar and NEAR native
    payments are present; Stellar additionally supports [classic issued assets and positive trustlines](stellar-credit-assets.md).
-   Cardano Conway supports explicit ADA-only UTXOs in a
-   Java 11 module. Polkadot Asset Hub now has a pinned native DOT V4 Ed25519
+   Cardano Conway supports the ADA-only API and a separate native-asset
+   bundle payment API with explicit UTXOs, reviewed minimum ADA/fee/size
+   constraints and independent CSL fixtures in a Java 11 module. Polkadot Asset Hub now has a pinned native DOT V4 Ed25519
    adapter and a single pinned XCM V5 DOT teleport signer to People; no relay chain, alternative signature or generic XCM. For each,
    use official or maintained audited libraries where possible, fixed vectors,
    malformed-input rejection, and explicit prepared/online boundaries.
