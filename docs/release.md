@@ -23,6 +23,7 @@ repositories {
             includeModule('io.github.runlaideng', 'tokencore')
             includeModule('io.github.runlaideng', 'tokencore-ton')  // optional
             includeModule('io.github.runlaideng', 'tokencore-cardano')  // optional
+            includeModule('io.github.runlaideng', 'tokencore-bitcoin')  // optional
         }
     }
     mavenCentral()
@@ -41,7 +42,7 @@ Never mix these classes with the old build-service artifact on the same classpat
 ## Maintainer gates
 
 1. Review and run regression suites on JDK 21/25, Java 8 for the core and
-   Java 11 for the optional TON and Cardano modules.
+   Java 11 for the optional TON, Cardano and Bitcoin modules.
    Run java-wallet against the exact candidate Maven ZIP and compare its hash.
 2. Build the staged artifact on the exact tracked source tree. The archive
    contains a versioned JAR, POM, Gradle module, sources and Javadoc for each
@@ -74,5 +75,5 @@ regression uses a mock response and does not reproduce the advisory.
 Release builds intentionally avoid signing real transactions, handling user
 keys, and deploying network infrastructure. Build compatibility minimum is a
 currently supported Gradle JDK, with JDK 21 recommended; Tokencore targets
-Java 8 while Tokencore TON and Tokencore Cardano target Java 11, with
+Java 8 while the optional TON, Cardano and Bitcoin modules target Java 11, with
 separate runtime tests.

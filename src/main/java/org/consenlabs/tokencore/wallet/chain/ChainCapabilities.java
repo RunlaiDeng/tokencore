@@ -28,7 +28,8 @@ public final class ChainCapabilities {
     private ChainCapabilities() {}
 
     public static Map<Feature, Level> describe(String chainType) {
-        ChainFamily family = ChainRegistry.getInstance().resolveFamily(chainType);
+        String canonical = ChainRegistry.normalize(chainType);
+        ChainFamily family = ChainRegistry.getInstance().resolveFamily(canonical);
         EnumMap<Feature, Level> result = new EnumMap<>(Feature.class);
         for (Feature feature : Feature.values()) {
             result.put(feature, Level.NOT_IMPLEMENTED);
@@ -37,14 +38,14 @@ public final class ChainCapabilities {
             case EVM:
                 mark(result, Level.LOCAL_TESTED,
                         Feature.ADDRESS, Feature.MNEMONIC_DERIVATION, Feature.NATIVE_TRANSFER, Feature.TOKEN_TRANSFER, Feature.TYPED_DATA);
-                if (ChainType.ETHEREUM.equalsIgnoreCase(chainType)) {
+                if (ChainType.ETHEREUM.equals(canonical)) {
                     mark(result, Level.LOCAL_TESTED, Feature.ENCRYPTED_KEY_IMPORT);
                 }
                 break;
             case BITCOIN_STYLE_UTXO:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.MNEMONIC_DERIVATION);
                 mark(result, Level.LEGACY_ADAPTER, Feature.NATIVE_TRANSFER, Feature.ENCRYPTED_KEY_IMPORT);
-                if (ChainType.BITCOIN.equalsIgnoreCase(chainType)) {
+                if (ChainType.BITCOIN.equals(canonical)) {
                     mark(result, Level.LOCAL_TESTED, Feature.NATIVE_SEGWIT_TRANSFER);
                 }
                 break;

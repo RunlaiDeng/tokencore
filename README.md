@@ -73,8 +73,9 @@ python3 scripts/stage-release-assets.py --version 3.0.0-rc.26 --source-commit "$
 
 After verification, extract the Maven ZIP to a controlled local directory and
 configure that directory as a Maven repository restricted to
-`io.github.runlaideng:tokencore` and, if needed, `io.github.runlaideng:tokencore-ton` or
-`io.github.runlaideng:tokencore-cardano`. Do not put a different historical tokencore
+`io.github.runlaideng:tokencore` and, if needed, the optional
+`io.github.runlaideng:tokencore-ton`, `io.github.runlaideng:tokencore-cardano`, or
+`io.github.runlaideng:tokencore-bitcoin`. Do not put a different historical tokencore
 artifact on the same runtime classpath.
 
 ### Configure chains before loading wallets
