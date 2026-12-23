@@ -1,0 +1,53 @@
+{
+  "baseline_ci_bundle_sha256": "e63d11a9749fdde71ed8438a3e5fe4b0860aad3053188732377912377fdcfb45",
+  "baseline_commit": "3188d29b8d3eeaa7f93685699a22ba66eedff1e3",
+  "baseline_core_jar_sha256": "a0dcb23f6d8327512cf37037fe34b733d32c83fc74e8b67599d8b21f39b8b783",
+  "baseline_fixture_sha256": "1d8169c82de44fe9d3741652897e4b5e61729b107972177f59219cb541ec9938",
+  "bitcoinj_0.14.7_jar_sha256": "e4f4962df63919194c58c628dec7464f626cd5776157f1e64a7441408eb507d8",
+  "java21_test_counts": {
+    "bitcoin": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 9
+    },
+    "cardano": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 8
+    },
+    "core": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 273
+    },
+    "ton": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 8
+    }
+  },
+  "legacy_internal_sign_calls": {
+    "baseline": 6,
+    "research": 0,
+    "research_maintained_adapter_calls": 6
+  },
+  "not_run": [
+    "candidate Java 8/11/25 runtime matrix",
+    "candidate official CI public release workflow",
+    "timing analysis or attack tests",
+    "real account, real funds or broadcast"
+  ],
+  "original_master_ci_run": 51444247718,
+  "research_local_only_jar_sha256": "47f98f2464347ca51dc1567af58395b1228b4d0b722b4ca00cb567fe72f9f3f9",
+  "research_packaged_fixture_sha256": "1d8169c82de44fe9d3741652897e4b5e61729b107972177f59219cb541ec9938",
+  "source_log_sha256": {
+    "full-test.log": "3486be49f1a94d57df0b6ea37b6146dd236a23cf631499bbcf81d314197b6b6f",
+    "targeted-test.log": "60289a351594497dedbf3e4d6daf7e8ed6834a13038ba6c7fcbffa8d68c16809"
+  },
+  "spongycastle_1.51.0.0_jar_sha256": "8d6240b974b0aca4d3da9c7dd44d42339d8a374358aca5fc98e50a995764511f",
+  "synthetic_golden_rows": 7
+}

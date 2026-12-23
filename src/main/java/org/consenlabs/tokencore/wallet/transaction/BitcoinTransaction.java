@@ -8,6 +8,7 @@ import org.bitcoinj.crypto.TransactionSignature;
 import org.bitcoinj.script.Script;
 import org.bitcoinj.script.ScriptBuilder;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.MetaUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
@@ -22,6 +23,7 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -297,7 +299,7 @@ public class BitcoinTransaction implements TransactionSigner {
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = ecKey.sign(hash);
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -364,7 +366,7 @@ public class BitcoinTransaction implements TransactionSigner {
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = ecKey.sign(hash);
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -442,7 +444,7 @@ public class BitcoinTransaction implements TransactionSigner {
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = ecKey.sign(hash);
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -572,7 +574,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
                 byte[] hashPreimage = stream.toByteArray();
                 byte[] sigHash = Sha256Hash.hashTwice(hashPreimage);
-                ECKey.ECDSASignature signature = key.sign(Sha256Hash.wrap(sigHash));
+                ECKey.ECDSASignature signature = signWithMaintainedProvider(key, sigHash);
                 byte hashType = 0x01;
                 // witnesses
                 byte[] sig = ByteUtil.concat(signature.encodeToDER(), new byte[]{hashType});
@@ -758,7 +760,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
                 byte[] hashPreimage = stream.toByteArray();
                 byte[] sigHash = Sha256Hash.hashTwice(hashPreimage);
-                ECKey.ECDSASignature signature = key.sign(Sha256Hash.wrap(sigHash));
+                ECKey.ECDSASignature signature = signWithMaintainedProvider(key, sigHash);
                 byte hashType = 0x01;
                 // witnesses
                 byte[] sig = ByteUtil.concat(signature.encodeToDER(), new byte[]{hashType});
@@ -878,7 +880,7 @@ public class BitcoinTransaction implements TransactionSigner {
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = ecKey.sign(hash);
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -905,6 +907,18 @@ public class BitcoinTransaction implements TransactionSigner {
                     ChainType.BITCOINCASH.equalsIgnoreCase(wallet.getMetadata().getChainType())) {
                 throw new IllegalArgumentException("Use BitcoinCashPayment for native BCH; legacy Bitcoin sighash is not supported");
             }
+        }
+    }
+
+    // Public bitcoinj types and byte encoding remain compatible. All keys passed
+    // here are internally reconstructed software keys, never custom/HSM signers.
+    private static ECKey.ECDSASignature signWithMaintainedProvider(ECKey key, byte[] digest) {
+        byte[] privateKey = key.getPrivKeyBytes();
+        try {
+            BigInteger[] signature = new Secp256k1PrivateKey(privateKey).signDigest(digest);
+            return new ECKey.ECDSASignature(signature[0], signature[1]);
+        } finally {
+            Arrays.fill(privateKey, (byte) 0);
         }
     }
 
