@@ -2,7 +2,7 @@
 import base64
 import unittest
 
-from live_network_readonly import NEAR_GENESIS_HEIGHT, SOLANA_GENESIS, SUI, near, solana, sui
+from live_network_readonly import NEAR_GENESIS_HEIGHT, SOLANA_GENESIS, SUI, aptos, near, solana, sui
 
 
 def reply(payload, result):
@@ -34,6 +34,27 @@ class ReadOnlyNetworkTests(unittest.TestCase):
         for ver, chain in ((84, "testnet"), ("89", "testnet"), (89, "mainnet")):
             with self.subTest(ver=ver, chain=chain), self.assertRaises(ValueError):
                 observe(ver, chain)
+
+    def test_aptos_confirms_only_exact_chain_and_true_flag_with_ledger_metadata(self):
+        def observe(result, **changes):
+            def transport(url, payload):
+                self.assertEqual(url, "https://api.testnet.aptoslabs.com/v1/view")
+                self.assertEqual(payload, {"function": "0x1::features::is_enabled",
+                                           "type_arguments": [], "arguments": ["107"]})
+                headers = {"x-aptos-chain-id": "2", "x-aptos-ledger-version": "12345",
+                           "x-aptos-epoch": "700"}
+                headers.update(changes)
+                return result, headers
+            return aptos("testnet", transport)
+        self.assertEqual(observe([True])["ledger_version"], 12345)
+        self.assertTrue(observe([True])["slh_dsa_sha2_128s_auth"])
+        for bad in ([False], [1], [], [True, True], {"result": [True]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                observe(bad)
+        for bad in ({"x-aptos-chain-id": "1"}, {"x-aptos-ledger-version": None},
+                    {"x-aptos-epoch": "-1"}, {"x-aptos-ledger-version": "18446744073709551616"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                observe([True], **bad)
 
     def quote(self, quote_slot=7, fee=5000, genesis=SOLANA_GENESIS, alter_id=False):
         methods = []

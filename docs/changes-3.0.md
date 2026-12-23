@@ -20,6 +20,10 @@ a particular address, transaction type or network.
   universal wallet discovery or key-rotation APIs. Their support does not replace other chains' signature schemes
   or establish live settlement. See [read-only network evidence](live-network-readonly.md)
   for the separate protocol activation checks.
+- Aptos additionally has opt-in [AIP-137 FIPS 205 SLH-DSA-SHA2-128s](aptos-slh-dsa-128s.md)
+  original SingleKey native APT signing and explicit mnemonic recovery,
+  validated against official SDK account and transaction fixtures.
+  Mainnet/testnet feature activation is not live execution or settlement.
 - Distribution uses a Maven-layout GitHub Release ZIP under the
   io.github.runlaideng group, pinned Maven Central dependencies,
   corresponding GPLv3 source, and checksums. No historical JitPack build is

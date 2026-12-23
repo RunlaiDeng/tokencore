@@ -72,8 +72,11 @@ public final class ChainCapabilities {
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.IBC_CLASSIC_TRANSFER);
                 break;
             case XRP:
-            case APTOS:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER);
+                break;
+            case APTOS:
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,
+                        Feature.POST_QUANTUM_SIGNATURE, Feature.POST_QUANTUM_MNEMONIC_DERIVATION);
                 break;
             case STELLAR:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,

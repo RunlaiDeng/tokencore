@@ -39,7 +39,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay with an explicit fee profile; legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend` and reviewed classic ICS-20 `MsgTransfer` with direct sign mode |
 | XRP Ledger | Classic addresses derived from Ed25519 seeds | Offline native XRP Payment with expiry and optional destination tag |
-| Aptos | Single-key Ed25519 authentication addresses from raw seeds | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
+| Aptos | Ed25519 or opt-in AIP-137 SLH-DSA-SHA2-128s original SingleKey address; explicit SLH-DSA mnemonic recovery | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
 | Stellar | Ed25519 G-addresses from raw seeds | Offline native XLM, classic issued-asset holder payment and positive-limit trustline setup; explicit sequence, fee, expiry and memo ID |
@@ -361,8 +361,13 @@ fees, sequence and ledger state independently on the intended network.
 account. Supply the sender, recipient, amount in octas, sequence, gas options,
 expiration timestamp and network chain ID. The signer rejects a wrong chain
 ID or a signing key that does not derive the sender address. The output is
-hex-encoded signed BCS and the transaction hash. Rotated keys, token and
+Base64 signed BCS and the transaction hash. Rotated keys, token and
 contract builders, sponsorship and multisig are not implemented.
+Use the separate `AptosSlhDsa128sTransfer` for AIP-137 SLH-DSA-SHA2-128s
+original SingleKey accounts, with a dedicated 48-byte seed, or explicit
+English mnemonic recovery through `AptosSlhDsa128sKeyMaterial`.
+See the [AIP-137 guide](docs/aptos-slh-dsa-128s.md) for the network flag,
+recovery format and limits; no transaction is submitted.
 
 `SuiTransfer` builds a native SUI transfer from an explicit gas coin. Supply
 the exact object ID, version and digest, amount in mist, gas price/budget and

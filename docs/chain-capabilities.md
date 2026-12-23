@@ -17,7 +17,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | Solana | Base58, English BIP-39 with explicit hardened path, verified 64-byte CLI export import, encrypted 32-byte seed storage | Single-payer System Program transfer; legacy and v0 static-key wire fixtures | Checked SPL and limited Token-2022 for existing accounts; standalone ATA creation and atomic recipient ATA create + checked pay for the restricted profiles, including explicit epoch-quoted Token-2022 TransferFeeConfig; no hooks or mixed extensions, ALT, durable nonce or multisig | Not implemented |
 | Cosmos SDK standard accounts | secp256k1, configurable Bech32 HRP; raw-key offline API | Native bank MsgSend and classic ICS-20 MsgTransfer / protobuf SIGN_MODE_DIRECT, independent CosmJS vectors | One reviewed transfer/channel route, verified 20-byte account prefixes and explicit timeout; no IBC v2, routing, relaying, CosmWasm, Ethermint or settlement | Not implemented |
 | XRP Ledger | Ed25519 classic addresses; raw-seed offline API | Native XRP Payment with expiry and optional destination tag, independent xrpl.js vector | No X-address, issued assets, ticket or multisig support | Not implemented |
-| Aptos | Ed25519 unrotated account address; raw seed | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS and hash fixture | No rotated keys, token builders, multisig or alternative authentication | Not implemented |
+| Aptos | Ed25519 or opt-in AIP-137 SLH-DSA-SHA2-128s original SingleKey address; explicit SLH-DSA mnemonic recovery | Native APT transfer, explicit sequence/gas/expiry, official SDK BCS, signature and hash fixtures | No rotated keys, token builders, sponsors or multisig | Not implemented |
 | Sui | Ed25519 and opt-in ML-DSA-65 address; raw seeds and explicit ML-DSA-65 BIP-39 recovery | Native SUI gas-coin split/transfer, single signer and explicit expiry; official SDK BCS/digest/signature fixtures | No sponsored, multi-object, generic PTB, token or multisig builder | Not implemented |
 | TON Wallet V4R2, optional Java 11 module | Basechain Ed25519, raw/friendly forms | Native TON single-payment external message to a deployed V4R2 wallet; SDK BOC and signature vectors | No first transaction, wallet deployment, plugins, Jetton, or NFT builder | Not implemented |
 | TON Wallet V5R1, same optional module | Basechain Ed25519, explicitly distinct main/test client wallet IDs | Single signed native external message for a deployed wallet, verified with official SDK BOC and hash fixtures | Standard TEP-74 transfer request for an independently reviewed sender jetton wallet; no gasless, extensions, batches, deployment, or token discovery | Not implemented |
@@ -61,9 +61,11 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
    uses NEP-645 and requires a provisioned named account and an authorized key.
    Both have [explicit offline mnemonic recovery](mldsa65-recovery.md) with
    their respective documented hardened paths and independent fixtures.
+   Aptos has a separate [AIP-137 FIPS 205 SLH-DSA-SHA2-128s path](aptos-slh-dsa-128s.md)
+   for original SingleKey native transfers and explicit mnemonic recovery.
    [Public network observations](live-network-readonly.md) distinguish protocol-side
-   activation from this library's transaction execution. ML-KEM and SLH-DSA are not
-   included. Other chains' current signature algorithms are unchanged.
+   activation from this library's transaction execution. ML-KEM key establishment
+   is not included. Other chains' current signature algorithms are unchanged.
 
 Before advertising a network in a backend, independently verify its key type,
 account/recipient format, intent-to-wire mapping, tests for fees and failed

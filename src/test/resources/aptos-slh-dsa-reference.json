@@ -1,0 +1,45 @@
+[
+  {
+    "label": "three-seed",
+    "path": null,
+    "seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f",
+    "publicKey": "202122232425262728292a2b2c2d2e2f990ce6298792b128846a8e4a3a68954c",
+    "address": "0x3b1d2b05c33c7769bc4728a66ef23ed5ac3f50a08166a6bbecf73cc2856b2b22",
+    "amount": "123456789",
+    "sequence": "9",
+    "recipient": "0x000000000000000000000000000000000000000000000000000000000000feed",
+    "maxGas": "20000",
+    "gasPrice": "100",
+    "expiry": "1700000123",
+    "chainId": 42,
+    "raw": "Ox0rBcM8d2m8RyimbvI+1aw/UKCBZqa77Pc8woVrKyIJAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ1hcHRvc19hY2NvdW50CHRyYW5zZmVyAAIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/u0IFc1bBwAAAAAgTgAAAAAAAGQAAAAAAAAAe/FTZQAAAAAq",
+    "signedSha256": "234c500acd3b84ea8ae76aa0750cbdc062f8e25bdb215a2ec4c031dfb9ec4c3c",
+    "signatureSha256": "a51f45a7e10f9182589b96b5285d11d697fb2f0efc9af3b3b378b021d9dbab52",
+    "txHash": "0x48b741ed4ffba94d9a0b1bdb509afc32406cf13082c37fc93257013a9bce63ef"
+  },
+  {
+    "label": "mnemonic-12",
+    "path": "m/44'/637'/0'/0'/0'",
+    "seed": "4c8a38705c94cc33ff6acc776dfe241d4b55e39c21127e08a10a18ba26f263e25bac7a5c2e3f9ccd66484b93f16a64f5",
+    "publicKey": "5bac7a5c2e3f9ccd66484b93f16a64f56fb55f979a920dbc404eddccf511fb4a",
+    "address": "0xba26414c62482c8ae1331ac92659ab29b5cae43ac32036d59eeeabfd2492b074",
+    "amount": "18446744073709551615",
+    "sequence": "18446744073709551615",
+    "recipient": "0x000000000000000000000000000000000000000000000000000000000000feed",
+    "maxGas": "20000",
+    "gasPrice": "100",
+    "expiry": "1700000123",
+    "chainId": 42,
+    "raw": "uiZBTGJILIrhMxrJJlmrKbXK5DrDIDbVnu6r/SSSsHT//////////wIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ1hcHRvc19hY2NvdW50CHRyYW5zZmVyAAIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/u0I//////////8gTgAAAAAAAGQAAAAAAAAAe/FTZQAAAAAq",
+    "signedSha256": "426ed0d18534bcce94fd3e55aa26529aa9cad784392fc7546173b78083568527",
+    "signatureSha256": "e695bf13eb95bb7b5d32effb99c2a1417352e80ad1095f39439b0021e3080901",
+    "txHash": "0x0a2036f6fa4c6ce97c98c94b289991db6bdb4670b77cebc6e0f559ba42c88a89"
+  },
+  {
+    "label": "mnemonic-24-boundary",
+    "path": "m/44'/637'/2147483647'/1'/2'",
+    "seed": "e6b8a82abe5ac601210e3cc78c3d0f391af76c58ce3ce0f55c50bba1b800d669574c95db2c5218c460386df06a52e7e4",
+    "publicKey": "574c95db2c5218c460386df06a52e7e46c9143cfb7050ab3eec2ffb7ac6abdb4",
+    "address": "0x1cfd2ee32938aa7f0346ddc1a71a742fe55ed7ffebedaac21d4ed06c5f37b6f3"
+  }
+]

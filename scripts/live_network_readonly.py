@@ -15,6 +15,8 @@ SUI = {
 }
 NEAR_GENESIS_HEIGHT = {"mainnet": 9820210, "testnet": 42376888}
 NEAR_PQ_PROTOCOL = 85  # NEP-645 and nearcore stabilization PR #15878.
+APTOS = {"mainnet": 1, "testnet": 2}
+APTOS_SLH_FEATURE = 107
 SOLANA_URL = "https://api.devnet.solana.com"
 SOLANA_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
 SOLANA_FORMATS = {"LEGACY": 1, "V0_STATIC_ACCOUNTS": 0x80}
@@ -86,6 +88,41 @@ def near(network, transport=post):
             "nep_645_activation_version": NEAR_PQ_PROTOCOL}
 
 
+def aptos_view(url, payload):
+    request = Request(url, json.dumps(payload).encode("utf-8"),
+                      {"Content-Type": "application/json", "Accept": "application/json"})
+    with urlopen(request, timeout=20) as response:
+        require(response.geturl().rstrip("/") == url, "unexpected Aptos REST redirect")
+        data = response.read(1024 * 1024 + 1)
+        headers = {key.lower(): value for key, value in response.headers.items()}
+    require(len(data) <= 1024 * 1024, "Aptos response too large")
+    return json.loads(data), headers
+
+
+def decimal_header(headers, key, minimum):
+    value = headers.get(key)
+    require(isinstance(value, str) and 0 < len(value) <= 20
+            and value.isascii() and value.isdecimal(), f"invalid Aptos {key}")
+    value = int(value)
+    require(integer(value, minimum), f"invalid Aptos {key}")
+    return value
+
+
+def aptos(network, transport=aptos_view):
+    url = f"https://api.{network}.aptoslabs.com/v1/view"
+    result, headers = transport(url, {"function": "0x1::features::is_enabled",
+                                      "type_arguments": [], "arguments": [str(APTOS_SLH_FEATURE)]})
+    chain_id = decimal_header(headers, "x-aptos-chain-id", 1)
+    require(chain_id == APTOS[network], "Aptos chain mismatch")
+    ledger_version = decimal_header(headers, "x-aptos-ledger-version", 0)
+    epoch = decimal_header(headers, "x-aptos-epoch", 0)
+    require(isinstance(result, list) and len(result) == 1 and result[0] is True,
+            "Aptos AIP-137 account signature flag not confirmed")
+    return {"check": "account_signature_protocol_flag", "network": network,
+            "chain_id": chain_id, "epoch": epoch, "ledger_version": ledger_version,
+            "feature_id": APTOS_SLH_FEATURE, "slh_dsa_sha2_128s_auth": True}
+
+
 def java_message(classpath, format_name, blockhash):
     return subprocess.run(["java", "-cp", classpath, SOLANA_DRIVER, format_name, blockhash],
                           text=True, capture_output=True, timeout=15, check=True).stdout.strip()
@@ -120,18 +157,18 @@ def solana(classpath, transport=post, message_for=java_message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="append", choices=("sui", "near", "solana"),
+    parser.add_argument("--check", action="append", choices=("sui", "near", "aptos", "solana"),
                         help="run only the chosen family/families (default: all)")
     parser.add_argument("--candidate-classpath", type=Path,
                         default=Path("build/interop/solana-classpath.txt"))
     args = parser.parse_args()
-    chosen = set(args.check or ("sui", "near", "solana"))
+    chosen = set(args.check or ("sui", "near", "aptos", "solana"))
     report = {"observed_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "scope": "read-only; no transaction signing, simulation, broadcast or settlement",
               "results": {}}
     targets = [
         (f"{probe.__name__}_{network}", lambda probe=probe, network=network: probe(network))
-        for probe in (sui, near) if probe.__name__ in chosen for network in ("testnet", "mainnet")
+        for probe in (sui, near, aptos) if probe.__name__ in chosen for network in ("testnet", "mainnet")
     ]
     if "solana" in chosen:
         targets.append(("solana_devnet", lambda: solana(args.candidate_classpath.read_text().strip())))

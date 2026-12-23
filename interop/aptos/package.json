@@ -1,0 +1,1 @@
+{"name":"tokencore-aptos-slh-oracle","private":true,"type":"module","dependencies":{"@aptos-labs/ts-sdk":"8.0.2"}}

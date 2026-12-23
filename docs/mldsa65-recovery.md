@@ -70,7 +70,8 @@ The extension is adopted by these chain-specific schemes; it is not claimed
 to be a globally ratified HD standard. ML-DSA-65 is a FIPS 204 signature
 algorithm. ML-KEM (FIPS 203) is a key-establishment algorithm, not an
 account signature. SLH-DSA (FIPS 205) is a different signature scheme.
-No chain-level ML-KEM or SLH-DSA API is introduced, no other chain's
-existing algorithm is replaced, and a compatible implementation is not
+These ML-DSA recovery helpers do not use ML-KEM or SLH-DSA. Aptos has a
+separate [AIP-137 SLH-DSA account path](aptos-slh-dsa-128s.md).
+No other chain's existing algorithm is replaced, and a compatible implementation is not
 a FIPS module validation, independent audit, production custody or
 live-settlement certification.
