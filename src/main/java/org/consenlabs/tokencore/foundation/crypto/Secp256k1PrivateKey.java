@@ -3,6 +3,7 @@ package org.consenlabs.tokencore.foundation.crypto;
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.bouncycastle.crypto.digests.SHA256Digest;
 import org.bouncycastle.crypto.ec.CustomNamedCurves;
+import org.bouncycastle.crypto.macs.HMac;
 import org.bouncycastle.crypto.params.ECDomainParameters;
 import org.bouncycastle.crypto.params.ECPrivateKeyParameters;
 import org.bouncycastle.crypto.signers.ECDSASigner;
@@ -71,6 +72,44 @@ public final class Secp256k1PrivateKey {
         BigInteger[] signature = signer.generateSignature(digest);
         signature[1] = signature[1].min(DOMAIN.getN().subtract(signature[1]));
         return signature;
+    }
+
+    /**
+     * Antelope K1 compact-canonical deterministic signature.
+     * Uses the maintained signer's nonce-personalization hooks, like the
+     * Antelope SDK's one-byte retry personalization. No custom ECC math.
+     */
+    public BigInteger[] signAntelopeK1Digest(byte[] digest) {
+        if (digest == null || digest.length != KEY_BYTES) {
+            throw new IllegalArgumentException("Expected a 32-byte Antelope K1 digest");
+        }
+        for (int attempt = 1; attempt <= 256; attempt++) {
+            final byte personalization = (byte) attempt;
+            HMacDSAKCalculator nonce = new HMacDSAKCalculator(new SHA256Digest()) {
+                @Override protected void initAdditionalInput0(HMac mac) {
+                    mac.update(personalization);
+                }
+                @Override protected void initAdditionalInput1(HMac mac) {
+                    mac.update(personalization);
+                }
+            };
+            ECDSASigner signer = new ECDSASigner(nonce);
+            signer.init(true, key);
+            BigInteger[] rs = signer.generateSignature(digest);
+            rs[1] = rs[1].min(DOMAIN.getN().subtract(rs[1]));
+            if (isAntelopeCanonicalComponent(rs[0]) && isAntelopeCanonicalComponent(rs[1])) {
+                return rs;
+            }
+        }
+        // A byte-sized personalization has only 256 unique choices.
+        // Never wrap and repeat the same rejected candidates forever.
+        throw new IllegalStateException("Unable to construct a canonical Antelope K1 signature");
+    }
+
+    private static boolean isAntelopeCanonicalComponent(BigInteger value) {
+        byte[] component = NumericUtil.bigIntegerToBytesWithZeroPadded(value, KEY_BYTES);
+        return (component[0] & 0x80) == 0
+                && (component[0] != 0 || (component[1] & 0x80) != 0);
     }
 
     static void requireCompressedPublicKey(byte[] compressed) {

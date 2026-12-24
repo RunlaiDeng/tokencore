@@ -1,0 +1,62 @@
+{
+  "actual_candidate_bytecode": {
+    "new_maintained_adapter_refs": 1,
+    "old_EOSSign_private_signing_refs": 0
+  },
+  "baseline_core_jar_sha256": "a0dcb23f6d8327512cf37037fe34b733d32c83fc74e8b67599d8b21f39b8b783",
+  "candidate_packaged_fixture_sha256": "3b6dc9c86b38c76ad1ebc6cea3052c4332ae38f5e3fd1d171326c7de9714ebfb",
+  "candidate_sdk_exact_matches": 36,
+  "fixtures_sha256": {
+    "antelope-k1-rc27.tsv": "d3cae60c7cf9eea67d0af40582eb005a5301fb4c99dc24c909446091d473c0eb",
+    "antelope-k1-wharfkit-4.0.2.tsv": "3b6dc9c86b38c76ad1ebc6cea3052c4332ae38f5e3fd1d171326c7de9714ebfb",
+    "antelope-k1-wrapper-wharfkit-4.0.2.tsv": "685c370ee057e0e85fbe040289461b9e66f9650cc017f9c7c2d043252845ae37"
+  },
+  "frozen_master": "3188d29b8d3eeaa7f93685699a22ba66eedff1e3",
+  "java21_locked_test_counts": {
+    "bitcoin": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 9
+    },
+    "cardano": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 8
+    },
+    "core": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 279
+    },
+    "ton": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 8
+    }
+  },
+  "legacy_wrapper_tests": {
+    "multisign_raw": true,
+    "multisign_wif": true,
+    "raw_wif": true,
+    "synthetic_opaque_buffer_bytes": 4
+  },
+  "log_sha256": {
+    "full.log": "aaaa73c771cc92a406ddf1d9a0d18a5192230dc4cbbb5a513c444e4caf70e666",
+    "oracle.log": "5c647345643b1f7cce6355b20530c4bcce86593a1ee30ddf8f1a574b30acd9fb",
+    "packaged-oracle.log": "5c647345643b1f7cce6355b20530c4bcce86593a1ee30ddf8f1a574b30acd9fb",
+    "targeted.log": "bd997aadf47a01590b25ccff9703ae5b5d71fc8fe13f521bd43af75fc4de87a7"
+  },
+  "observed_date_utc": "2026-12-24",
+  "old_exact_signature_strings_unchanged": 0,
+  "old_signature_strings_changed": 36,
+  "original_rc27_signatures_verified_and_recovered": 36,
+  "remaining_eos4j_1_0_1_sha256": "4da0456d61c780d039b4bdfb6a68a94483e1c77b8d8870d27cea86652f26887e",
+  "research_local_only_jar_sha256": "3cd57efd9b9f681e629a6d056eed6d6a92a9064e77d3cd6af8258bcf7a211485",
+  "research_parent": "5c0c96ac43a7cca603c8377a294dfbd46ff82410",
+  "sdk_integrity_file": "public-sdk-integrity.json",
+  "unique_key_digest_inputs_needing_canonical_retry": 10
+}

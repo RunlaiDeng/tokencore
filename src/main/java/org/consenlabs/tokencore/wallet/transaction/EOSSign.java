@@ -3,77 +3,70 @@ package org.consenlabs.tokencore.wallet.transaction;
 import org.bitcoinj.core.Base58;
 import org.bitcoinj.core.ECKey;
 import org.bitcoinj.core.Sha256Hash;
+import org.bouncycastle.crypto.digests.RIPEMD160Digest;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.model.TokenException;
-import org.spongycastle.crypto.digests.RIPEMD160Digest;
-import org.spongycastle.crypto.digests.SHA256Digest;
-import org.spongycastle.crypto.params.ECPrivateKeyParameters;
 
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-import static org.bitcoinj.core.ECKey.CURVE;
-
+/** Legacy public EOS K1 raw-digest signing API, using the maintained provider. */
 public class EOSSign {
 
   @Deprecated
   public static String sign(byte[] dataSha256, String wif) {
-    SignatureData signatureData = signAsRecoverable(dataSha256, EOSKey.fromWIF(wif).getECKey());
-    byte[] sigResult = ByteUtil.concat(NumericUtil.intToBytes(signatureData.getV()), signatureData.getR());
-    sigResult = ByteUtil.concat(sigResult, signatureData.getS());
-    return serialEOSSignature(sigResult);
+    if (wif == null) {
+      throw new IllegalArgumentException("Expected an EOS K1 WIF");
+    }
+    EOSKey decoded = EOSKey.fromWIF(wif);
+    byte[] privateKey = decoded.getPrivateKey();
+    try {
+      if (decoded.getVersion() != 128 || privateKey.length != 32) {
+        throw new IllegalArgumentException("Expected an uncompressed EOS K1 WIF");
+      }
+      return sign(dataSha256, privateKey);
+    } finally {
+      Arrays.fill(privateKey, (byte) 0);
+    }
   }
 
   public static String sign(byte[] dataSha256, byte[] prvKey) {
-    ECKey ecKey = EOSKey.fromPrivate(prvKey).getECKey();
-    SignatureData signatureData = signAsRecoverable(dataSha256, ecKey);
-    byte[] sigResult = ByteUtil.concat(NumericUtil.intToBytes(signatureData.getV()), signatureData.getR());
-    sigResult = ByteUtil.concat(sigResult, signatureData.getS());
-    return serialEOSSignature(sigResult);
-  }
+    Sha256Hash digest = Sha256Hash.wrap(dataSha256);
+    Secp256k1PrivateKey key = new Secp256k1PrivateKey(prvKey);
+    BigInteger[] components = key.signAntelopeK1Digest(digest.getBytes());
+    ECKey.ECDSASignature signature = new ECKey.ECDSASignature(components[0], components[1]);
+    byte[] publicKey = key.publicKey(false);
 
-
-  private static SignatureData signAsRecoverable(byte[] value, ECKey ecKey) {
+    // The older recovery API operates on the public digest/signature only,
+    // never on the private scalar or nonce.
     int recId = -1;
-    ECKey.ECDSASignature sig = eosSign(value, ecKey.getPrivKey());
     for (int i = 0; i < 4; i++) {
-      ECKey recoverKey = ECKey.recoverFromSignature(i, sig, Sha256Hash.wrap(value), false);
-      if (recoverKey != null && recoverKey.getPubKeyPoint().equals(ecKey.getPubKeyPoint())) {
+      ECKey recovered = ECKey.recoverFromSignature(i, signature, digest, false);
+      if (recovered != null && Arrays.equals(recovered.getPubKeyPoint().getEncoded(false), publicKey)) {
         recId = i;
         break;
       }
     }
-
-    if (recId == -1) {
-      throw new TokenException("Could not construct a recoverable key. This should never happen.");
+    if (recId < 0) {
+      throw new TokenException("Could not construct a recoverable EOS K1 signature");
     }
-    int headerByte = recId + 27 + 4;
-    // 1 header + 32 bytes for R + 32 bytes for S
-    byte v = (byte) headerByte;
-    byte[] r = NumericUtil.bigIntegerToBytesWithZeroPadded(sig.r, 32);
-    byte[] s = NumericUtil.bigIntegerToBytesWithZeroPadded(sig.s, 32);
 
-    return new SignatureData(v, r, s);
-
-  }
-
-  private static ECKey.ECDSASignature eosSign(byte[] input, BigInteger privateKeyForSigning) {
-    EOSECDSASigner signer = new EOSECDSASigner(new MyHMacDSAKCalculator(new SHA256Digest()));
-    ECPrivateKeyParameters privKey = new ECPrivateKeyParameters(privateKeyForSigning, CURVE);
-    signer.init(true, privKey);
-    BigInteger[] components = signer.generateSignature(input);
-    return new ECKey.ECDSASignature(components[0], components[1]).toCanonicalised();
+    byte[] compact = new byte[65];
+    compact[0] = (byte) (31 + recId);
+    System.arraycopy(NumericUtil.bigIntegerToBytesWithZeroPadded(signature.r, 32), 0, compact, 1, 32);
+    System.arraycopy(NumericUtil.bigIntegerToBytesWithZeroPadded(signature.s, 32), 0, compact, 33, 32);
+    return serialEOSSignature(compact);
   }
 
   private static String serialEOSSignature(byte[] data) {
-    byte[] toHash = ByteUtil.concat(data, "K1".getBytes());
+    byte[] toHash = ByteUtil.concat(data, "K1".getBytes(StandardCharsets.US_ASCII));
     RIPEMD160Digest digest = new RIPEMD160Digest();
     digest.update(toHash, 0, toHash.length);
     byte[] out = new byte[20];
     digest.doFinal(out, 0);
-    byte[] checksumBytes = Arrays.copyOfRange(out, 0, 4);
-    data = ByteUtil.concat(data, checksumBytes);
-    return "SIG_K1_" + Base58.encode(data);
+    return "SIG_K1_" + Base58.encode(ByteUtil.concat(data, Arrays.copyOf(out, 4)));
   }
 }

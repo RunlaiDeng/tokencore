@@ -1,0 +1,49 @@
+{
+  "@noble/curves": {
+    "dependencies": {
+      "@noble/hashes": "2.2.0"
+    },
+    "files": 113,
+    "integrity": "sha512-T/BoHgFXirb0ENSPBquzX0rcjXeM6Lo892a2jlYJkqk83LqZx0l1Of7DzlKJ6jkpvMrkHSnAcgb5JegL8SeIkQ==",
+    "metadata_url": "https://registry.npmjs.org/%40noble%2Fcurves/2.2.0",
+    "tarball": "https://registry.npmjs.org/@noble/curves/-/curves-2.2.0.tgz",
+    "version": "2.2.0"
+  },
+  "@noble/hashes": {
+    "dependencies": {},
+    "files": 98,
+    "integrity": "sha512-IYqDGiTXab6FniAgnSdZwgWbomxpy9FtYvLKs7wCUs2a8RkITG+DFGO1DM9cr+E3/RgADRpFjrKVaJ1z6sjtEg==",
+    "metadata_url": "https://registry.npmjs.org/%40noble%2Fhashes/2.2.0",
+    "tarball": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.2.0.tgz",
+    "version": "2.2.0"
+  },
+  "@wharfkit/antelope": {
+    "dependencies": {
+      "@noble/curves": "^2.2.0",
+      "@noble/hashes": "^2.2.0",
+      "bn.js": "^5.2.5",
+      "pako": "^3.0.1"
+    },
+    "files": 54,
+    "integrity": "sha512-XDkPghnEpfNqmFw3dT3l4WjjS+HesfjdweV7281UfwINeglSY4lDTM5FaVIf7hWCm0QAHM1nUrDPJxXi6hl7bQ==",
+    "metadata_url": "https://registry.npmjs.org/%40wharfkit%2Fantelope/4.0.2",
+    "tarball": "https://registry.npmjs.org/@wharfkit/antelope/-/antelope-4.0.2.tgz",
+    "version": "4.0.2"
+  },
+  "bn.js": {
+    "dependencies": {},
+    "files": 4,
+    "integrity": "sha512-Vq886eXykuP5E6HcKSSStP3bJgrE6In5WKxVUvJ8XGpWWYs2xZHWqUwzCtGgEtBcxyd57KBFDPFoUfNzdaHCNg==",
+    "metadata_url": "https://registry.npmjs.org/bn.js/5.2.5",
+    "tarball": "https://registry.npmjs.org/bn.js/-/bn.js-5.2.5.tgz",
+    "version": "5.2.5"
+  },
+  "pako": {
+    "dependencies": {},
+    "files": 20,
+    "integrity": "sha512-GupotUUI0mlhugKjUs4bjOwLt3nrehy9Ys2dxC0GtgVef5cnKggkDMmf2bq2poCCuVXopWPmqsc9VDT2iJUy+w==",
+    "metadata_url": "https://registry.npmjs.org/pako/3.0.1",
+    "tarball": "https://registry.npmjs.org/pako/-/pako-3.0.1.tgz",
+    "version": "3.0.1"
+  }
+}
