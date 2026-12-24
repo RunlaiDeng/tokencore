@@ -5,10 +5,12 @@ import com.google.common.collect.ImmutableList;
 import io.eblock.eos4j.api.vo.SignParam;
 import org.bitcoinj.crypto.ChildNumber;
 import org.consenlabs.tokencore.wallet.address.BitcoinCashAddress;
+import org.consenlabs.tokencore.wallet.address.StellarMuxedAddress;
 import org.consenlabs.tokencore.wallet.model.BIP44Util;
 import org.consenlabs.tokencore.wallet.transaction.CosmosCw20Transfer;
 import org.consenlabs.tokencore.wallet.transaction.EOSCreateAccount;
 import org.consenlabs.tokencore.wallet.transaction.EOSTransaction;
+import org.consenlabs.tokencore.wallet.transaction.StellarPayment;
 import org.consenlabs.tokencore.wallet.transaction.TxSignResult;
 import java.math.BigInteger;
 import java.io.File;
@@ -233,6 +235,31 @@ public class CoreConsumer {
         }
     }
 
+    static void stellarMuxedRecipients(String[] args) throws Exception {
+        packaged(StellarMuxedAddress.class, "tokencore", args);
+        JsonNode vectors = new ObjectMapper().readTree(new File(args[0],
+                "src/test/resources/stellar-muxed-payment-reference.json"));
+        check(vectors.size() == 5, "Missing independent Stellar muxed fixtures");
+        byte[] seed = new byte[32];
+        Arrays.fill(seed, (byte) 25); // Public fixture, never fund.
+        for (JsonNode v : vectors) {
+            String sender = v.path("sender").asText(), recipient = v.path("recipient").asText();
+            StellarMuxedAddress destination = StellarMuxedAddress.parse(recipient);
+            check(destination.getBaseAccount().equals(v.path("base").asText())
+                    && destination.getId().equals(n(v, "id")), "Stellar exact muxed recipient");
+            StellarPayment.Network network = StellarPayment.Network.valueOf(v.path("network").asText());
+            long units = n(v, "units").longValueExact(), sequence = n(v, "sequence").longValueExact();
+            long fee = n(v, "fee").longValueExact(), expires = n(v, "expires").longValueExact();
+            StellarPayment payment = v.path("code").isNull()
+                    ? StellarPayment.nativeToMuxed(network, sender, recipient, units, sequence, fee, expires)
+                    : StellarPayment.issuedAssetToMuxed(network, sender, recipient, v.path("code").asText(),
+                            v.path("issuer").asText(), units, sequence, fee, expires);
+            StellarPayment.Signed signed = payment.sign(network, seed);
+            check(signed.getEnvelopeXdrBase64().equals(v.path("xdr").asText())
+                    && signed.getTransactionHashHex().equals(v.path("hash").asText()), "Stellar muxed signed bytes");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -261,6 +288,7 @@ public class CoreConsumer {
         legacyCompatibility(args);
         mnemonicIntegrity(args);
         rawRotationIntegrity(args);
-        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
+        stellarMuxedRecipients(args);
+        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS and 5 Stellar muxed vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }

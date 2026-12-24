@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'io.github.runlaideng'
-version = '3.0.0-rc.30'
+version = '3.0.0-rc.31'
 
 repositories {
     mavenCentral()

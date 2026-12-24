@@ -36,7 +36,9 @@ make a transfer successful, authorize an asset, or fund an account. The
 caller must verify results and ledger confirmation independently. No issuer
 operations, path payments, wrapped contracts, liquidity pools, muxed accounts,
 multi-operation transactions, RPC, automatic trustline activation or
-broadcast are supplied here.
+broadcast are supplied by these G-address methods. The separate
+[opt-in M-address recipient methods](stellar-muxed-recipients.md) preserve
+the routing ID and apply the same holder checks to the base account.
 
 ## Public interoperability evidence
 

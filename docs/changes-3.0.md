@@ -15,7 +15,8 @@ a particular address, transaction type or network.
   Asset Hub runtime. Explicit bounded token paths are EVM ERC-20, Solana
   SPL/selected Token-2022, Cosmos CW20, Stellar classic credit, Cardano native
   assets and TON TEP-74. TRON retains node-assisted TRC10/TRC20. Stellar also
-  supports a positive-limit classic asset trustline request. Older EOS and
+  supports a positive-limit classic asset trustline request and explicit
+  [muxed payment recipients](stellar-muxed-recipients.md). Older EOS and
   other bitcoin-style adapters are legacy compatibility surfaces, not
   re-certified here per network.
 - Sui and NEAR have separate opt-in FIPS 204 ML-DSA-65 paths verified with
@@ -32,7 +33,8 @@ a particular address, transaction type or network.
   GitHub Release ZIP) under the
   io.github.runlaideng group, pinned Maven Central dependencies,
   corresponding GPLv3 source, and checksums. No historical JitPack build is
-  required or altered. RC30 is a distinct isolated research Maven coordinate (RC27/RC28/RC29 remain frozen) and retains correct
+  required or altered. RC31 is a separate candidate for explicit Stellar
+  M-address recipients (existing RC27–RC30 coordinates remain frozen) and retains correct
   compile-scope metadata for public EOS4J and Guava types. The old service's
   historical tags/cache are not a dependency of this candidate. The EOS
   transport uses patched OkHttp 4.12.1. The
