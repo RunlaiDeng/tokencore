@@ -1,7 +1,7 @@
 package org.consenlabs.tokencore.wallet.validators;
 
 import org.bitcoinj.core.AddressFormatException;
-import org.bitcoinj.core.DumpedPrivateKey;
+import org.consenlabs.tokencore.foundation.crypto.LegacyUtxoKey;
 import org.bitcoinj.core.NetworkParameters;
 import org.bitcoinj.core.WrongNetworkException;
 import org.consenlabs.tokencore.wallet.model.Messages;
@@ -29,15 +29,14 @@ public final class WIFValidator implements Validator<String> {
 
   @Override
   public String validate() {
-    try {
-      DumpedPrivateKey.fromBase58(network, wif);
+    try (LegacyUtxoKey.Wif decoded=LegacyUtxoKey.decodeWif(network,wif)) {
+      if (requireCompressed && !decoded.compressed()) {
+        throw new TokenException(Messages.SEGWIT_NEEDS_COMPRESS_PUBLIC_KEY);
+      }
     } catch (WrongNetworkException addressException) {
       throw new TokenException(Messages.WIF_WRONG_NETWORK);
     } catch (AddressFormatException addressFormatException) {
       throw new TokenException(Messages.WIF_INVALID);
-    }
-    if (requireCompressed && !DumpedPrivateKey.fromBase58(network, wif).getKey().isCompressed()) {
-      throw new TokenException(Messages.SEGWIT_NEEDS_COMPRESS_PUBLIC_KEY);
     }
     return this.wif;
   }

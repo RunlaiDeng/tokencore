@@ -20,6 +20,8 @@ import static java.math.BigInteger.ONE;
  * EOS extends the data and then hash it by rcf6979  to generate Canonical Signatures.
  * The BitcoinJ doesn't expose the same api as libsecp256k1, we can't overwrite it by inheriting
  */
+/** Compatibility-only old SpongyCastle signer; use EOSSign for maintained K1 signing. */
+@Deprecated
 public class EOSECDSASigner {
   private final DSAKCalculator kCalculator;
 

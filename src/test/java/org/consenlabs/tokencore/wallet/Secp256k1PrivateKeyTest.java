@@ -73,9 +73,10 @@ class Secp256k1PrivateKeyTest {
     }
 
     @Test
-    void legacyBitcoinjAddressEntryDoesNotSilentlyChangeItsProviderBoundary() {
+    void legacyBitcoinAddressEntryNowUsesTheFullValidatedProviderBoundary() {
         BitcoinAddressCreator legacy = new BitcoinAddressCreator(TestNet3Params.get());
-        assertThrows(IllegalArgumentException.class, () -> legacy.fromPrivateKey(ONE));
+        assertEquals("mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r", legacy.fromPrivateKey(ONE));
+        assertThrows(IllegalArgumentException.class, () -> legacy.fromPrivateKey(N));
         assertDoesNotThrow(() -> legacy.fromPrivateKey(LAST));
     }
 }

@@ -1,12 +1,12 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.27**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.28**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.27`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.28`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -29,21 +29,26 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.27'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.27'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.27'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.27'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.28'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.28'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.28'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.28'  // Java 11+; native libsecp256k1
 }
 ```
 
 No PAT or paid account is required to download public stable Release assets.
 Never mix these classes with the old build-service artifact on the same classpath.
 RC26 was used by different development commits, so pin a verified source commit
-and archive digest when resolving an existing RC26 consumer. RC27 is a new
-coordinate for the expanded API, and supersedes that candidate; do not overwrite
-or redistribute a different binary under an already consumed coordinate. RC27
-also exposes Guava and EOS4J (legacy public constructor types) explicitly at
-compile scope. This does not re-certify EOS network functionality.
+and archive digest when resolving an existing RC26 consumer. RC28 is an isolated new coordinate for cumulative legacy signing and key
+boundary research; frozen RC27 coordinates and bytes remain unchanged.
+Do not overwrite or redistribute a different binary under an already consumed
+coordinate. RC28 retains Guava and EOS4J (legacy public constructor types)
+explicitly at compile scope. This does not re-certify EOS network functionality
+or certify delegated external signers. The [research acceptance record](research/rc28-legacy-key-boundary-2026-12-24/README.md)
+documents residual private HD and externally selected legacy signer limits.
+Official CI artifacts and the downstream exact-artifact smoke tests, when
+successful, establish candidate reproducibility only. Do not publish stable
+3.0.0 until separate review and joint acceptance.
 
 ## Maintainer gates
 

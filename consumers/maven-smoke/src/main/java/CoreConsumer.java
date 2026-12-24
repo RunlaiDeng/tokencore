@@ -11,10 +11,23 @@ import org.consenlabs.tokencore.wallet.transaction.EOSTransaction;
 import org.consenlabs.tokencore.wallet.transaction.TxSignResult;
 import java.math.BigInteger;
 import java.io.File;
+import java.util.Collections;
+import java.util.Date;
+import org.bitcoinj.params.MainNetParams;
+import org.bitcoinj.params.TestNet3Params;
+import org.consenlabs.tokencore.wallet.address.BitcoinAddressCreator;
+import org.consenlabs.tokencore.wallet.address.SegWitBitcoinAddressCreator;
+import org.consenlabs.tokencore.wallet.transaction.EOSKey;
+import org.consenlabs.tokencore.wallet.model.Metadata;
+import org.consenlabs.tokencore.wallet.Wallet;
+import org.consenlabs.tokencore.wallet.keystore.EOSKeystore;
+import org.consenlabs.tokencore.foundation.utils.NumericUtil;
+import org.consenlabs.tokencore.wallet.validators.WIFValidator;
 
 public class CoreConsumer {
     // The old public constructors must link without a consumer adding an EOS SDK.
-    // Never call them; EOS here is legacy compatibility, not a certified network.
+    // Historical constructors are linked independently; the actual bounded synthetic
+    // offline cases below are exercised, not a live network certification.
     static EOSTransaction transfer(SignParam p) {
         return new EOSTransaction(p, "contract", "from", "to", "0 EOS", "");
     }
@@ -36,6 +49,56 @@ public class CoreConsumer {
     static BigInteger n(JsonNode c, String field) {
         return new BigInteger(c.path(field).asText());
     }
+    static void legacyCompatibility(String[] args) throws Exception {
+        ObjectMapper mapper=new ObjectMapper();
+        File root=new File(args[0],"src/test/resources");
+        JsonNode addresses=mapper.readTree(new File(root,"bitcoin/legacy-key-address-vectors.json"));
+        check(addresses.size()==6,"Missing independent legacy scalar/address vectors");
+        for(JsonNode f:addresses){
+            org.bitcoinj.core.NetworkParameters network="mainnet".equals(f.path("net").asText())
+                    ?MainNetParams.get():TestNet3Params.get();
+            byte[] key=NumericUtil.hexToBytes(f.path("key").asText());
+            String wif=f.path("wif").asText(), uncompressed=f.path("uncompressedWif").asText();
+            BitcoinAddressCreator p2pkh=new BitcoinAddressCreator(network);
+            SegWitBitcoinAddressCreator nested=new SegWitBitcoinAddressCreator(network);
+            check(p2pkh.fromPrivateKey(key).equals(f.path("address").asText()),"Legacy scalar P2PKH");
+            check(p2pkh.fromPrivateKey(wif).equals(f.path("address").asText()),"Legacy WIF P2PKH");
+            check(p2pkh.fromPrivateKey(uncompressed).equals(f.path("uncompressedAddress").asText()),"Legacy uncompressed WIF");
+            check(nested.fromPrivateKey(wif).equals(f.path("nested").asText()),"Legacy nested WIF");
+            check(new WIFValidator(wif,network,true).validate().equals(wif),"Legacy compressed WIF validation");
+            check(EOSKey.privateToPublicKey(key).equals(f.path("eos").asText()),"Legacy EOS public key");
+        }
+        JsonNode structured=mapper.readTree(new File(root,"eos/structured-antelope-inputs.json"));
+        JsonNode expected=mapper.readTree(new File(root,"eos/structured-antelope-wharfkit-4.0.2.json"));
+        check(structured.size()==5,"Missing structured EOS fixtures");
+        byte[] secret=NumericUtil.hexToBytes(structured.get(0).path("secret").asText());
+        EOSKeystore.PermissionObject permission=new EOSKeystore.PermissionObject();
+        permission.setPermission("active");
+        permission.setPublicKey(EOSKey.privateToPublicKey(secret));
+        Wallet wallet=new Wallet(EOSKeystore.create(new Metadata("EOS","TESTNET","fixture-only",""),
+                "fixture-only","fixtureowner",Collections.singletonList(EOSKey.fromPrivate(secret).toBase58()),
+                Collections.singletonList(permission)));
+        for(JsonNode f:structured){
+            SignParam p=new SignParam();
+            p.setChainId(f.path("chainId").asText());
+            p.setHeadBlockTime(new Date(f.path("headMillis").asLong()));
+            p.setExp(f.path("expirySeconds").asLong());
+            p.setLastIrreversibleBlockNum(f.path("lastBlock").asLong());
+            p.setRefBlockPrefix(f.path("refPrefix").asLong());
+            TxSignResult result;
+            if("transfer".equals(f.path("type").asText())){
+                result=new EOSTransaction(p,f.path("contract").asText(),f.path("creator").asText(),
+                        f.path("receiver").asText(),f.path("quantity").asText(),f.path("memo").asText())
+                        .signTransaction("fixture-only",wallet);
+            }else{
+                result=new EOSCreateAccount(p,f.path("creator").asText(),f.path("newAccount").asText(),
+                        f.path("newKey").asText(),f.path("buyRam").asLong()).signTransaction(p.getChainId(),"fixture-only",wallet);
+            }
+            check(result.getTxHash().isEmpty() && mapper.readTree(result.getSignedTx()).equals(
+                    expected.path(f.path("id").asText()).path("request")),"Legacy structured public DTO " + f.path("id").asText());
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -61,6 +124,7 @@ public class CoreConsumer {
             check(result.getTxHash().equals(v.path("txHash").asText())
                     && result.getSignedTx().equals(v.path("raw").asText()), "CW20 signed bytes");
         }
-        System.out.println("Packaged core: EOS and Guava public linkage, BCH address and 3 CosmJS transaction vectors");
+        legacyCompatibility(args);
+        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS vectors, legacy BTC/EOS addresses and 5 structured EOS fixtures");
     }
 }

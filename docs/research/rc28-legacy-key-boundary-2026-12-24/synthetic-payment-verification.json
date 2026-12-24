@@ -1,0 +1,11 @@
+{
+  "verified": true,
+  "txid": "b715149229b840cebd7de0627230d332ec8ff57b69c40df5910a4a46823f51c8",
+  "signatureHash": "15405898429ce0f55f47fb9e07462b1ad52cae45a78f8b45c22cdc6428ba592d",
+  "reviewedSyntheticOutpoint": true,
+  "recipientOutput": 4000,
+  "changeOutput": 17500,
+  "fee": 500,
+  "lowS": true,
+  "networkUse": false
+}

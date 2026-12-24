@@ -8,6 +8,7 @@ import org.bitcoinj.crypto.TransactionSignature;
 import org.bitcoinj.script.Script;
 import org.bitcoinj.script.ScriptBuilder;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
+import org.consenlabs.tokencore.foundation.crypto.LegacyUtxoKey;
 import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.MetaUtil;
@@ -23,7 +24,6 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -287,19 +287,13 @@ public class BitcoinTransaction implements TransactionSigner {
             UTXO output = getOutputs().get(i);
 
             BigInteger privateKey = wallet.getMetadata().getSource().equals(Metadata.FROM_WIF) ? prvKeys.get(0) : prvKeys.get(i);
-            ECKey ecKey;
-            if (output.getAddress().equals(ECKey.fromPrivate(privateKey).toAddress(network).toBase58())) {
-                ecKey = ECKey.fromPrivate(privateKey);
-            } else if (output.getAddress().equals(ECKey.fromPrivate(privateKey, false).toAddress(network).toBase58())) {
-                ecKey = ECKey.fromPrivate(privateKey, false);
-            } else {
-                throw new TokenException(Messages.CAN_NOT_FOUND_PRIVATE_KEY);
-            }
+            Secp256k1PrivateKey signer = LegacyUtxoKey.fromScalar(privateKey);
+            ECKey ecKey = matchPublicAddress(signer, output.getAddress(), network);
 
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(signer, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -354,19 +348,13 @@ public class BitcoinTransaction implements TransactionSigner {
             UTXO output = getOutputs().get(i);
 
             BigInteger privateKey = wallet.getMetadata().getSource().equals(Metadata.FROM_WIF) ? prvKeys.get(0) : prvKeys.get(i);
-            ECKey ecKey;
-            if (output.getAddress().equals(ECKey.fromPrivate(privateKey).toAddress(network).toBase58())) {
-                ecKey = ECKey.fromPrivate(privateKey);
-            } else if (output.getAddress().equals(ECKey.fromPrivate(privateKey, false).toAddress(network).toBase58())) {
-                ecKey = ECKey.fromPrivate(privateKey, false);
-            } else {
-                throw new TokenException(Messages.CAN_NOT_FOUND_PRIVATE_KEY);
-            }
+            Secp256k1PrivateKey signer = LegacyUtxoKey.fromScalar(privateKey);
+            ECKey ecKey = matchPublicAddress(signer, output.getAddress(), network);
 
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(signer, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -432,19 +420,13 @@ public class BitcoinTransaction implements TransactionSigner {
 
             BigInteger privateKey = wallet.getMetadata().getSource().equals(Metadata.FROM_WIF) ? prvKeys.get(0) : prvKeys.get(i);
 
-            ECKey ecKey;
-            if (output.getAddress().equals(ECKey.fromPrivate(privateKey).toAddress(network).toBase58())) {
-                ecKey = ECKey.fromPrivate(privateKey);
-            } else if (output.getAddress().equals(ECKey.fromPrivate(privateKey, false).toAddress(network).toBase58())) {
-                ecKey = ECKey.fromPrivate(privateKey, false);
-            } else {
-                throw new TokenException(Messages.CAN_NOT_FOUND_PRIVATE_KEY);
-            }
+            Secp256k1PrivateKey signer = LegacyUtxoKey.fromScalar(privateKey);
+            ECKey ecKey = matchPublicAddress(signer, output.getAddress(), network);
 
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(signer, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -545,7 +527,8 @@ public class BitcoinTransaction implements TransactionSigner {
             for (int i = 0; i < getOutputs().size(); i++) {
                 UTXO utxo = getOutputs().get(i);
                 BigInteger prvKey = Metadata.FROM_WIF.equals(wallet.getMetadata().getSource()) ? prvKeys.get(0) : prvKeys.get(i);
-                ECKey key = ECKey.fromPrivate(prvKey, true);
+                Secp256k1PrivateKey signer = LegacyUtxoKey.fromScalar(prvKey);
+                ECKey key = ECKey.fromPublicOnly(signer.publicKey(true));
                 String redeemScript = String.format("0014%s", NumericUtil.bytesToHex(key.getPubKeyHash()));
                 redeemScripts.add(redeemScript);
 
@@ -574,7 +557,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
                 byte[] hashPreimage = stream.toByteArray();
                 byte[] sigHash = Sha256Hash.hashTwice(hashPreimage);
-                ECKey.ECDSASignature signature = signWithMaintainedProvider(key, sigHash);
+                ECKey.ECDSASignature signature = signWithMaintainedProvider(signer, sigHash);
                 byte hashType = 0x01;
                 // witnesses
                 byte[] sig = ByteUtil.concat(signature.encodeToDER(), new byte[]{hashType});
@@ -632,7 +615,7 @@ public class BitcoinTransaction implements TransactionSigner {
                     for (int i = 0; i < witnesses.size(); i++) {
                         BigInteger prvKey = Metadata.FROM_WIF.equals(wallet.getMetadata().getSource()) ? prvKeys.get(0) : prvKeys.get(i);
 
-                        ECKey ecKey = ECKey.fromPrivate(prvKey);
+                        ECKey ecKey = ECKey.fromPublicOnly(LegacyUtxoKey.fromScalar(prvKey).publicKey(true));
                         byte[] wit = witnesses.get(i);
                         stream.write(new VarInt(2).encode());
                         stream.write(new VarInt(wit.length).encode());
@@ -731,7 +714,8 @@ public class BitcoinTransaction implements TransactionSigner {
             for (int i = 0; i < getOutputs().size(); i++) {
                 UTXO utxo = getOutputs().get(i);
                 BigInteger prvKey = Metadata.FROM_WIF.equals(wallet.getMetadata().getSource()) ? prvKeys.get(0) : prvKeys.get(i);
-                ECKey key = ECKey.fromPrivate(prvKey, true);
+                Secp256k1PrivateKey signer = LegacyUtxoKey.fromScalar(prvKey);
+                ECKey key = ECKey.fromPublicOnly(signer.publicKey(true));
                 String redeemScript = String.format("0014%s", NumericUtil.bytesToHex(key.getPubKeyHash()));
                 redeemScripts.add(redeemScript);
 
@@ -760,7 +744,7 @@ public class BitcoinTransaction implements TransactionSigner {
 
                 byte[] hashPreimage = stream.toByteArray();
                 byte[] sigHash = Sha256Hash.hashTwice(hashPreimage);
-                ECKey.ECDSASignature signature = signWithMaintainedProvider(key, sigHash);
+                ECKey.ECDSASignature signature = signWithMaintainedProvider(signer, sigHash);
                 byte hashType = 0x01;
                 // witnesses
                 byte[] sig = ByteUtil.concat(signature.encodeToDER(), new byte[]{hashType});
@@ -812,7 +796,7 @@ public class BitcoinTransaction implements TransactionSigner {
                     for (int i = 0; i < witnesses.size(); i++) {
                         BigInteger prvKey = Metadata.FROM_WIF.equals(wallet.getMetadata().getSource()) ? prvKeys.get(0) : prvKeys.get(i);
 
-                        ECKey ecKey = ECKey.fromPrivate(prvKey);
+                        ECKey ecKey = ECKey.fromPublicOnly(LegacyUtxoKey.fromScalar(prvKey).publicKey(true));
                         byte[] wit = witnesses.get(i);
                         stream.write(new VarInt(2).encode());
                         stream.write(new VarInt(wit.length).encode());
@@ -840,12 +824,13 @@ public class BitcoinTransaction implements TransactionSigner {
     //多笔对多笔交易
     public TxSignResult signMultiTransaction(String chainID, String password, List<Wallet> wallets) {
         rejectBitcoinCash(chainID, wallets.toArray(new Wallet[0]));
-        HashMap<String, ECKey> ecKeyMap = new HashMap<>();
+        HashMap<String, Secp256k1PrivateKey> ecKeyMap = new HashMap<>();
         wallets.forEach(wallet -> {
             BigInteger prvKey = getPrvKeysByAddress(Metadata.NONE, password, wallet, 0, 0);
-            ECKey ecKey = ECKey.fromPrivate(prvKey);
+            Secp256k1PrivateKey signer = LegacyUtxoKey.fromScalar(prvKey);
+            ECKey ecKey = ECKey.fromPublicOnly(signer.publicKey(true));
             String address = ecKey.toAddress(network).toBase58();
-            ecKeyMap.put(address, ecKey);
+            ecKeyMap.put(address, signer);
         });
         Transaction tran = new Transaction(network);
         long totalAmount = 0L;
@@ -874,13 +859,14 @@ public class BitcoinTransaction implements TransactionSigner {
         for (int i = 0; i < getOutputs().size(); i++) {
             UTXO output = getOutputs().get(i);
 
-            ECKey ecKey = ecKeyMap.get(output.getAddress());
-            if (ecKey == null) throw new TokenException(Messages.CAN_NOT_FOUND_PRIVATE_KEY);
+            Secp256k1PrivateKey signer = ecKeyMap.get(output.getAddress());
+            if (signer == null) throw new TokenException(Messages.CAN_NOT_FOUND_PRIVATE_KEY);
+            ECKey ecKey = ECKey.fromPublicOnly(signer.publicKey(true));
 
             TransactionInput transactionInput = tran.getInput(i);
             Script scriptPubKey = ScriptBuilder.createOutputScript(Address.fromBase58(network, output.getAddress()));
             Sha256Hash hash = tran.hashForSignature(i, scriptPubKey, Transaction.SigHash.ALL, false);
-            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(ecKey, hash.getBytes());
+            ECKey.ECDSASignature ecSig = signWithMaintainedProvider(signer, hash.getBytes());
             TransactionSignature txSig = new TransactionSignature(ecSig, Transaction.SigHash.ALL, false);
             if (scriptPubKey.isSentToRawPubKey()) {
                 transactionInput.setScriptSig(ScriptBuilder.createInputScript(txSig));
@@ -910,15 +896,24 @@ public class BitcoinTransaction implements TransactionSigner {
         }
     }
 
-    // Public bitcoinj types and byte encoding remain compatible. All keys passed
-    // here are internally reconstructed software keys, never custom/HSM signers.
-    private static ECKey.ECDSASignature signWithMaintainedProvider(ECKey key, byte[] digest) {
-        byte[] privateKey = key.getPrivKeyBytes();
-        try {
-            BigInteger[] signature = new Secp256k1PrivateKey(privateKey).signDigest(digest);
-            return new ECKey.ECDSASignature(signature[0], signature[1]);
-        } finally {
-            Arrays.fill(privateKey, (byte) 0);
+    // bitcoinj is retained for public transaction and script types, not the
+    // private point derivation or ECDSA operations on reconstructed software keys.
+    private static ECKey matchPublicAddress(Secp256k1PrivateKey key, String address, NetworkParameters network) {
+        ECKey compressed=ECKey.fromPublicOnly(key.publicKey(true));
+        if (address.equals(compressed.toAddress(network).toBase58())) return compressed;
+        ECKey uncompressed=ECKey.fromPublicOnly(key.publicKey(false));
+        if (address.equals(uncompressed.toAddress(network).toBase58())) return uncompressed;
+        throw new TokenException(Messages.CAN_NOT_FOUND_PRIVATE_KEY);
+    }
+
+    private static ECKey.ECDSASignature signWithMaintainedProvider(Secp256k1PrivateKey key, byte[] digest) {
+        BigInteger[] signature = key.signDigest(digest);
+        return new ECKey.ECDSASignature(signature[0], signature[1]);
+    }
+
+    private static BigInteger decodedWifScalar(NetworkParameters network, String text) {
+        try (LegacyUtxoKey.Wif key=LegacyUtxoKey.decodeWif(network,text)) {
+            return key.scalar();
         }
     }
 
@@ -926,13 +921,12 @@ public class BitcoinTransaction implements TransactionSigner {
         this.network = MetaUtil.getNetWork(wallet.getMetadata());
         if (wallet.getMetadata().getSource().equals(Metadata.FROM_WIF)) {
             changeAddress = Address.fromBase58(network, wallet.getAddress());
-            BigInteger prvKey = DumpedPrivateKey.fromBase58(network, wallet.exportPrivateKey(password)).getKey().getPrivKey();
+            BigInteger prvKey = decodedWifScalar(network,wallet.exportPrivateKey(password));
             prvKeys = Collections.singletonList(prvKey);
         } else {
             prvKeys = new ArrayList<>(getOutputs().size());
             String xprv = new String(wallet.decryptMainKey(password), Charset.forName("UTF-8"));
             DeterministicKey xprvKey = DeterministicKey.deserializeB58(xprv, network);
-            DeterministicKey changeKey = HDKeyDerivation.deriveChildKey(xprvKey, ChildNumber.ONE);
             //将找零指向自己地址
             changeAddress = Address.fromBase58(network, wallet.getAddress());
 //      DeterministicKey indexKey = HDKeyDerivation.deriveChildKey(changeKey, new ChildNumber(getChangeIdx(), false));
@@ -960,7 +954,7 @@ public class BitcoinTransaction implements TransactionSigner {
         this.network = MetaUtil.getNetWork(wallet.getMetadata());
         if (wallet.getMetadata().getSource().equals(Metadata.FROM_WIF)) {
             changeAddress = Address.fromBase58(network, wallet.getAddress());
-            prvKey = DumpedPrivateKey.fromBase58(network, wallet.exportPrivateKey(password)).getKey().getPrivKey();
+            prvKey = decodedWifScalar(network,wallet.exportPrivateKey(password));
         } else {
             String xprv = new String(wallet.decryptMainKey(password), Charset.forName("UTF-8"));
             DeterministicKey xprvKey = DeterministicKey.deserializeB58(xprv, network);

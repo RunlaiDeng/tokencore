@@ -32,7 +32,7 @@ a particular address, transaction type or network.
   GitHub Release ZIP) under the
   io.github.runlaideng group, pinned Maven Central dependencies,
   corresponding GPLv3 source, and checksums. No historical JitPack build is
-  required or altered. RC27 has a distinct Maven coordinate and correct
+  required or altered. RC28 is a distinct isolated research Maven coordinate (RC27 remains frozen) and retains correct
   compile-scope metadata for public EOS4J and Guava types. The old service's
   historical tags/cache are not a dependency of this candidate. The EOS
   transport uses patched OkHttp 4.12.1. The

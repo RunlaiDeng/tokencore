@@ -2,10 +2,10 @@ package org.consenlabs.tokencore.wallet.transaction;
 
 import org.bitcoinj.core.AddressFormatException;
 import org.bitcoinj.core.Base58;
-import org.bitcoinj.core.ECKey;
 import org.bitcoinj.core.VersionedChecksummedBytes;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
-import org.spongycastle.crypto.digests.RIPEMD160Digest;
+import org.bouncycastle.crypto.digests.RIPEMD160Digest;
+import org.consenlabs.tokencore.foundation.crypto.Secp256k1PrivateKey;
 
 import java.util.Arrays;
 
@@ -33,8 +33,10 @@ public class EOSKey extends VersionedChecksummedBytes {
   }
 
   public String getPublicKeyAsHex() {
-    ECKey ecKey = ECKey.fromPrivate(bytes);
-    byte[] pubKeyData = ecKey.getPubKey();
+    if (getVersion() != 128) {
+      throw new IllegalArgumentException("Expected EOS K1 WIF version 128");
+    }
+    byte[] pubKeyData = new Secp256k1PrivateKey(bytes).publicKey(true);
     RIPEMD160Digest digest = new RIPEMD160Digest();
     digest.update(pubKeyData, 0, pubKeyData.length);
     byte[] out = new byte[20];
@@ -49,8 +51,5 @@ public class EOSKey extends VersionedChecksummedBytes {
     return bytes;
   }
 
-  ECKey getECKey() {
-    return ECKey.fromPrivate(bytes, true);
-  }
 
 }

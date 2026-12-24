@@ -1,0 +1,74 @@
+{
+  "mainnet-0000000000000000000000000000000000000000000000000000000000000001" : {
+    "addressText" : "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+    "addressBytes" : "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+    "addressWif" : "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+    "addressUncompressed" : "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+    "nestedText" : "3JvL6Ymt8MVWiCNHC7oWU6nLeHNJKLZGLN",
+    "nestedBytes" : "3JvL6Ymt8MVWiCNHC7oWU6nLeHNJKLZGLN",
+    "nestedWif" : "3JvL6Ymt8MVWiCNHC7oWU6nLeHNJKLZGLN",
+    "checkWif" : "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn",
+    "eosRaw" : "EOS5p78kHbL33Rn3JWkTWRE2B9uz6gy4r1KbfAKLNQGE3ovMBS5bu",
+    "eosWif" : "EOS5p78kHbL33Rn3JWkTWRE2B9uz6gy4r1KbfAKLNQGE3ovMBS5bu"
+  },
+  "testnet-0000000000000000000000000000000000000000000000000000000000000001" : {
+    "addressText" : "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+    "addressBytes" : "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+    "addressWif" : "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+    "addressUncompressed" : "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+    "nestedText" : "2NAUYAHhujozruyzpsFRP63mbrdaU5wnEpN",
+    "nestedBytes" : "2NAUYAHhujozruyzpsFRP63mbrdaU5wnEpN",
+    "nestedWif" : "2NAUYAHhujozruyzpsFRP63mbrdaU5wnEpN",
+    "checkWif" : "cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA",
+    "eosRaw" : "EOS5p78kHbL33Rn3JWkTWRE2B9uz6gy4r1KbfAKLNQGE3ovMBS5bu",
+    "eosWif" : "EOS5p78kHbL33Rn3JWkTWRE2B9uz6gy4r1KbfAKLNQGE3ovMBS5bu"
+  },
+  "mainnet-0000000000000000000000000000000000000000000000000000000000000007" : {
+    "addressText" : "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+    "addressBytes" : "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+    "addressWif" : "19ZewH8Kk1PDbSNdJ97FP4EiCjTRaZMZQA",
+    "addressUncompressed" : "1BYbgHpSKQCtMrQfwN6b6n5S718EJkEJ41",
+    "nestedText" : "3BW9kFfY5TGhjVoRtxoijfjJvfggZgfNDX",
+    "nestedBytes" : "3BW9kFfY5TGhjVoRtxoijfjJvfggZgfNDX",
+    "nestedWif" : "3BW9kFfY5TGhjVoRtxoijfjJvfggZgfNDX",
+    "checkWif" : "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU76rnZwVdz",
+    "eosRaw" : "EOS5bLKeM4wjJXavMEKdJjipWRbP9PEwcpbpbmFV3tC5NAarPdUSo",
+    "eosWif" : "EOS5bLKeM4wjJXavMEKdJjipWRbP9PEwcpbpbmFV3tC5NAarPdUSo"
+  },
+  "testnet-0000000000000000000000000000000000000000000000000000000000000007" : {
+    "addressText" : "mp5cELDJZ2pUNYrF1i5dCyT34j48UzaKRU",
+    "addressBytes" : "mp5cELDJZ2pUNYrF1i5dCyT34j48UzaKRU",
+    "addressWif" : "mp5cELDJZ2pUNYrF1i5dCyT34j48UzaKRU",
+    "addressUncompressed" : "mr4YyLuR8Re98xtHew4xvhHkxziw9rnhpJ",
+    "nestedText" : "2N34MozbZgun3wHRya6RbMcia91trTTC9xY",
+    "nestedBytes" : "2N34MozbZgun3wHRya6RbMcia91trTTC9xY",
+    "nestedWif" : "2N34MozbZgun3wHRya6RbMcia91trTTC9xY",
+    "checkWif" : "cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87MbvFSpLf",
+    "eosRaw" : "EOS5bLKeM4wjJXavMEKdJjipWRbP9PEwcpbpbmFV3tC5NAarPdUSo",
+    "eosWif" : "EOS5bLKeM4wjJXavMEKdJjipWRbP9PEwcpbpbmFV3tC5NAarPdUSo"
+  },
+  "mainnet-fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364140" : {
+    "addressText" : "1GrLCmVQXoyJXaPJQdqssNqwxvha1eUo2E",
+    "addressBytes" : "1GrLCmVQXoyJXaPJQdqssNqwxvha1eUo2E",
+    "addressWif" : "1GrLCmVQXoyJXaPJQdqssNqwxvha1eUo2E",
+    "addressUncompressed" : "1JPbzbsAx1HyaDQoLMapWGoqf9pD5uha5m",
+    "nestedText" : "38Kw57SDszoUEikRwJNBpypPSdpbAhToeD",
+    "nestedBytes" : "38Kw57SDszoUEikRwJNBpypPSdpbAhToeD",
+    "nestedWif" : "38Kw57SDszoUEikRwJNBpypPSdpbAhToeD",
+    "checkWif" : "L5oLkpV3aqBjhki6LmvChTCV6odsp4SXM6FfU2Gppt5kFLaHLuZ9",
+    "eosRaw" : "EOS7krJyjdBTieurtDf38RBLmvq6iQcmgt7EjGZV4JFt4CQyumk8G",
+    "eosWif" : "EOS7krJyjdBTieurtDf38RBLmvq6iQcmgt7EjGZV4JFt4CQyumk8G"
+  },
+  "testnet-fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364140" : {
+    "addressText" : "mwNHVpaPLqQZJgrv8CpFhJ4GpvJGumskXi",
+    "addressBytes" : "mwNHVpaPLqQZJgrv8CpFhJ4GpvJGumskXi",
+    "addressWif" : "mwNHVpaPLqQZJgrv8CpFhJ4GpvJGumskXi",
+    "addressUncompressed" : "mxuZHex9m2jEMKtR3vZCLC2AX9QuyLzj7L",
+    "nestedText" : "2Myt98rNFVTJpSWNycRz4Svoeez2kzgwFGP",
+    "nestedBytes" : "2Myt98rNFVTJpSWNycRz4Svoeez2kzgwFGP",
+    "nestedWif" : "2Myt98rNFVTJpSWNycRz4Svoeez2kzgwFGP",
+    "checkWif" : "cWALDjUu1tszsCBMjBjL4mhYj2wHUWYDR8Q8aSjLKzjkW5eBtpzu",
+    "eosRaw" : "EOS7krJyjdBTieurtDf38RBLmvq6iQcmgt7EjGZV4JFt4CQyumk8G",
+    "eosWif" : "EOS7krJyjdBTieurtDf38RBLmvq6iQcmgt7EjGZV4JFt4CQyumk8G"
+  }
+}

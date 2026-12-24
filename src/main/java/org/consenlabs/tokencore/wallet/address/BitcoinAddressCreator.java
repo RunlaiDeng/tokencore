@@ -1,9 +1,9 @@
 package org.consenlabs.tokencore.wallet.address;
 
-import org.bitcoinj.core.DumpedPrivateKey;
-import org.bitcoinj.core.ECKey;
+import org.bitcoinj.core.Address;
+import org.bitcoinj.core.Utils;
 import org.bitcoinj.core.NetworkParameters;
-import org.consenlabs.tokencore.foundation.utils.NumericUtil;
+import org.consenlabs.tokencore.foundation.crypto.LegacyUtxoKey;
 
 public class BitcoinAddressCreator implements AddressCreator {
   private NetworkParameters networkParameters;
@@ -14,20 +14,21 @@ public class BitcoinAddressCreator implements AddressCreator {
 
   @Override
   public String fromPrivateKey(String prvKeyHex) {
-    ECKey key;
-    if (prvKeyHex.length() == 51 || prvKeyHex.length() == 52) {
-      DumpedPrivateKey dumpedPrivateKey = DumpedPrivateKey.fromBase58(networkParameters, prvKeyHex);
-      key = dumpedPrivateKey.getKey();
-    } else {
-      key = ECKey.fromPrivate(NumericUtil.hexToBytes(prvKeyHex));
+    if (prvKeyHex != null && (prvKeyHex.length() == 51 || prvKeyHex.length() == 52)) {
+      try (LegacyUtxoKey.Wif wif = LegacyUtxoKey.decodeWif(networkParameters, prvKeyHex)) {
+        return fromPublicKey(wif.publicKey());
+      }
     }
-    return key.toAddress(this.networkParameters).toBase58();
+    return fromPublicKey(LegacyUtxoKey.fromHex(prvKeyHex).publicKey(true));
   }
 
   @Override
   public String fromPrivateKey(byte[] prvKeyBytes) {
-    ECKey key = ECKey.fromPrivate(prvKeyBytes);
-    return key.toAddress(this.networkParameters).toBase58();
+    return fromPublicKey(LegacyUtxoKey.fromRaw(prvKeyBytes).publicKey(true));
+  }
+
+  private String fromPublicKey(byte[] publicKey) {
+    return new Address(networkParameters,Utils.sha256hash160(publicKey)).toBase58();
   }
 
 }

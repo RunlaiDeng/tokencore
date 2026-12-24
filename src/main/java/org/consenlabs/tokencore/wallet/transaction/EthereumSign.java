@@ -119,6 +119,11 @@ public class EthereumSign {
     return NumericUtil.bytesToBigInteger(Arrays.copyOfRange(pubKeyBytes, 1, pubKeyBytes.length));
   }
 
+  /**
+   * Legacy public ECKey overload. For ordinary raw software keys prefer
+   * signDigest. Subclass/HD/encrypted/delegated signing retains the caller's
+   * own provider behavior; TokenCore does not certify its implementation.
+   */
   public static SignatureData signAsRecoverable(byte[] value, ECKey ecKey) {
     Sha256Hash digest = Sha256Hash.wrap(value);
     ECKey.ECDSASignature signature;

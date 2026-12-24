@@ -2,6 +2,7 @@ package org.consenlabs.tokencore.wallet.address;
 
 import org.bitcoinj.core.*;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
+import org.consenlabs.tokencore.foundation.crypto.LegacyUtxoKey;
 import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
@@ -14,23 +15,20 @@ public class SegWitBitcoinAddressCreator implements AddressCreator {
 
   @Override
   public String fromPrivateKey(String prvKeyHex) {
-    ECKey key;
-    if (prvKeyHex.length() == 51 || prvKeyHex.length() == 52) {
-      DumpedPrivateKey dumpedPrivateKey = DumpedPrivateKey.fromBase58(networkParameters, prvKeyHex);
-      key = dumpedPrivateKey.getKey();
-      if (!key.isCompressed()) {
-        throw new TokenException(Messages.SEGWIT_NEEDS_COMPRESS_PUBLIC_KEY);
+    if (prvKeyHex != null && (prvKeyHex.length() == 51 || prvKeyHex.length() == 52)) {
+      try (LegacyUtxoKey.Wif wif = LegacyUtxoKey.decodeWif(networkParameters,prvKeyHex)) {
+        if (!wif.compressed()) {
+          throw new TokenException(Messages.SEGWIT_NEEDS_COMPRESS_PUBLIC_KEY);
+        }
+        return calcSegWitAddress(Utils.sha256hash160(wif.publicKey()));
       }
-    } else {
-      key = ECKey.fromPrivate(NumericUtil.hexToBytes(prvKeyHex), true);
     }
-    return calcSegWitAddress(key.getPubKeyHash());
+    return calcSegWitAddress(Utils.sha256hash160(LegacyUtxoKey.fromHex(prvKeyHex).publicKey(true)));
   }
 
   @Override
   public String fromPrivateKey(byte[] prvKeyBytes) {
-    ECKey key = ECKey.fromPrivate(prvKeyBytes, true);
-    return calcSegWitAddress(key.getPubKeyHash());
+    return calcSegWitAddress(Utils.sha256hash160(LegacyUtxoKey.fromRaw(prvKeyBytes).publicKey(true)));
   }
 
   private String calcSegWitAddress(byte[] pubKeyHash) {

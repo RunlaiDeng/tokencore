@@ -59,7 +59,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.27`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.28`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -68,7 +68,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.27 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.28 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -194,12 +194,22 @@ supported scalar interval is the full SEC 1 range from 1 through n−1; the SDK
 does not reduce invalid values modulo the curve order. Never use public
 boundary fixtures as production keys.
 
-This does not broaden the legacy bitcoinj WIF, legacy UTXO, EOS or identity HD
-providers. In particular, the old bitcoinj entry points still refuse
-scalar 1. For Bitcoin, select the dedicated native SegWit or optional
-Taproot API rather than assuming the legacy wallet and transaction
-classes accept the same raw keys. Offline address or signature compatibility
-does not establish network confirmation.
+The RC28 compatibility research migrates the ordinary legacy Bitcoin-family
+byte/hex and WIF address paths, reconstructed software signing keys, and
+legacy EOS K1 public-key derivation to the maintained scalar provider too.
+The legal scalar 1 endpoint now works on those tested paths; invalid values
+are not reduced. Short unsigned legacy address inputs are still padded, but
+overlong or malformed encodings are rejected. The Bitcoin-family network
+prefix and WIF compression semantics and historical offline transaction
+bytes are preserved in tested fixtures. The six older internal transaction
+entry points are not substitutes for the explicit native SegWit, optional
+Taproot, or BCH-specific APIs.
+
+The older private HD derivation and identity format, publicly selected
+SpongyCastle signer classes, EOS4J dependency and externally supplied ECKey
+signers still have separate migration limits. See the [RC28 research acceptance record](docs/research/rc28-legacy-key-boundary-2026-12-24/README.md).
+Offline address/signature compatibility does not establish network settlement
+or independently audited custody.
 
 ### Native SegWit on Bitcoin
 

@@ -26,7 +26,7 @@ Registering an EVM or UTXO chain does not validate that chain's operational rule
 | NEAR | Native Ed25519 implicit and existing named account IDs; raw seeds and explicit NEP-649 ML-DSA-65 BIP-39 recovery | Native NEAR V0 transfer; Ed25519 or opt-in ML-DSA-65 on an authorized named account, near-api-js Borsh/signature fixtures | No NEP-141 tokens, Ethereum-style implicit accounts, V1 gas keys, delegated actions or key lifecycle | Not implemented |
 | Cardano Conway, optional Java 11 module | Normal Ed25519 Shelley enterprise; key-backed Shelley base/enterprise address verification | Native ADA, one input payment credential, explicit UTXOs/fee/slot, CSL CBOR and witness fixture | [Native-asset bundle payment](cardano-native-assets.md), exact change, explicit min-UTXO/fee/size constraints; independent CSL vectors. No mint/burn, scripts, HD/extended keys, staking, selection or fee estimation | Not implemented |
 | Polkadot Asset Hub | SS58 prefix 0 AccountId32; Ed25519 raw seed | Native DOT keep-alive signed V4, plus XCM V5 native DOT teleport signing Asset Hub → People only, both runtimes pinned | No sr25519, other XCM routes, relay chain, V5 extrinsics, tokens or other fee assets | Not implemented |
-| EOS | Existing keys and account/permission adapter | Existing legacy signer, current chain not revalidated | Legacy adapters only | Not implemented |
+| EOS | Legacy EOS K1 key format; RC28 bounded scalar derivation, same historical key format | Maintained K1 digest signer and historical structured transfer/newaccount + uint32 RAM ABI, offline independent fixtures; current network not revalidated | Historical adapters only; legacy public EOS4J/Spongy and external provider/HD limits remain | Not implemented |
 
 ## 3.0 acceptance by protocol family
 

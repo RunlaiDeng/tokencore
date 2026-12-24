@@ -10,6 +10,8 @@ import org.spongycastle.util.BigIntegers;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 
+/** Compatibility-only old SpongyCastle nonce implementation; not recommended for new signing. */
+@Deprecated
 public class MyHMacDSAKCalculator implements DSAKCalculator {
   private static final BigInteger ZERO = BigInteger.valueOf(0);
 
