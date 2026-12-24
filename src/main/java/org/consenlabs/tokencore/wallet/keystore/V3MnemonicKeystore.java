@@ -16,7 +16,6 @@ import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
 import java.security.MessageDigest;
-import java.util.Objects;
 
 import java.util.Arrays;
 import java.util.List;
@@ -86,6 +85,12 @@ public class V3MnemonicKeystore extends IMTKeystore implements EncMnemonicKeysto
   public Keystore changePassword(String oldPassword, String newPassword) {
     // Reject inconsistent mnemonic/path metadata, rather than silently
     // switching to a different private key as part of a password change.
+    if (metadata == null || metadata.getChainType() == null || getCrypto() == null
+        || getEncMnemonic() == null || mnemonicPath == null || version != VERSION
+        || Metadata.FROM_WIF.equals(metadata.getSource())) {
+      throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+    }
+    RotationIdentity.requireLegacyMetadata(metadata, Metadata.V3);
     byte[] primary = getCrypto().decrypt(oldPassword);
     byte[] mnemonicBytes = null;
     byte[] rebuiltPrimary = null;
@@ -95,10 +100,15 @@ public class V3MnemonicKeystore extends IMTKeystore implements EncMnemonicKeysto
       V3MnemonicKeystore rebuilt = new V3MnemonicKeystore(this.metadata.clone(), newPassword,
           mnemonicCodes, this.mnemonicPath, this.id);
       rebuiltPrimary = rebuilt.decryptCiphertext(newPassword);
-      if (!MessageDigest.isEqual(primary, rebuiltPrimary)
-          || !Objects.equals(this.address, rebuilt.address)) {
+      if (!MessageDigest.isEqual(primary, rebuiltPrimary)) {
         throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
       }
+      RotationIdentity.requireSameAddress(metadata, this.address, rebuilt.address);
+      rebuilt.address = address;
+      rebuilt.metadata = metadata.clone();
+      // Re-encrypt the actual historical mnemonic bytes, rather than
+      // silently normalizing their spelling or separating whitespace.
+      rebuilt.encMnemonic = rebuilt.crypto.deriveEncPair(newPassword, mnemonicBytes);
       return rebuilt;
     } finally {
       Arrays.fill(primary, (byte) 0);

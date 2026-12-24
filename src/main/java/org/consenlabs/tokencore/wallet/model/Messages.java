@@ -3,6 +3,7 @@ package org.consenlabs.tokencore.wallet.model;
 public class Messages {
   public static final String UNKNOWN = "unknown";
 
+  public static final String WALLET_PASSWORD_ROTATION_UNSUPPORTED = "wallet_password_rotation_unsupported";
   public static final String WALLET_INVALID_PASSWORD = "password_incorrect";
   public static final String PASSWORD_BLANK = "password_blank";
   public static final String PASSWORD_WEAK = "password_weak";

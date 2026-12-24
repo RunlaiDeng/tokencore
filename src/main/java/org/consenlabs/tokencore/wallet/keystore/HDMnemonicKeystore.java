@@ -127,6 +127,17 @@ public final class HDMnemonicKeystore extends IMTKeystore implements EncMnemonic
     // A password change is not a mnemonic/path recovery or wallet migration.
     // Authenticate the current primary xprv, then validate that the auxiliary
     // mnemonic, path, public account key and initial address all describe it.
+    if (metadata == null || metadata.getChainType() == null || getCrypto() == null
+        || encMnemonic == null || mnemonicPath == null || version != VERSION
+        || Metadata.FROM_WIF.equals(metadata.getSource())) {
+      throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+    }
+    RotationIdentity.requireLegacyMetadata(metadata, Metadata.HD);
+    if (MetaUtil.getNetWork(metadata) == null || (info != null
+        && ((info.curve != null && !"secp256k1".equalsIgnoreCase(info.curve))
+        || (info.purpose != null && !"sign".equalsIgnoreCase(info.purpose))))) {
+      throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+    }
     byte[] primary = getCrypto().decrypt(oldPassword);
     byte[] mnemonicBytes = null;
     byte[] rebuiltPrimary = null;
@@ -142,6 +153,14 @@ public final class HDMnemonicKeystore extends IMTKeystore implements EncMnemonic
         // Retain the original record. Never rewrite it to another account.
         throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
       }
+      rebuilt.metadata = metadata.clone();
+      if (info == null) rebuilt.info = null;
+      else {
+        rebuilt.info = new Info();
+        rebuilt.info.curve = info.curve;
+        rebuilt.info.purpose = info.purpose;
+      }
+      rebuilt.encMnemonic = rebuilt.crypto.deriveEncPair(newPassword, mnemonicBytes);
       return rebuilt;
     } finally {
       Arrays.fill(primary, (byte) 0);

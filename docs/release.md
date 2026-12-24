@@ -1,12 +1,12 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.29**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.30**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.29`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.30`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -29,29 +29,33 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.29'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.29'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.29'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.29'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.30'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.30'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.30'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.30'  // Java 11+; native libsecp256k1
 }
 ```
 
 No PAT or paid account is required to download public stable Release assets.
 Never mix these classes with the old build-service artifact on the same classpath.
 RC26 was used by different development commits, so pin a verified source commit
-and archive digest when resolving an existing RC26 consumer. RC29 is an isolated new coordinate for cumulative legacy signing,
-key boundary and mnemonic password-rotation integrity research; frozen
-RC27 and RC28 coordinates and bytes remain unchanged. The official RC28
-package still contains reproduced wallet-integrity defects and is not a
+and archive digest when resolving an existing RC26 consumer. RC30 is an isolated new coordinate for cumulative legacy signing,
+key boundary and unified raw/mnemonic password-rotation integrity research; frozen
+RC27, RC28 and RC29 coordinates and bytes remain unchanged. The earlier official
+packages still contain reproduced wallet-integrity defects and is not a
 deployment substitute.
 Do not overwrite or redistribute a different binary under an already consumed
-coordinate. RC29 retains Guava and EOS4J (legacy public constructor types)
+coordinate. RC30 retains Guava and EOS4J (legacy public constructor types)
 explicitly at compile scope. This does not re-certify EOS network functionality
 or certify delegated external signers. The [research acceptance record](research/rc28-legacy-key-boundary-2026-12-24/README.md)
 documents residual private HD and externally selected legacy signer limits.
 The [RC29 integrity report](research/rc29-wallet-rotation-integrity-2026-12-24/README.md)
 adds verified exact-ID password rotation and initial receive-address checks,
-not a private HD provider migration.
+not a private HD provider migration. The [RC30 evidence](research/rc30-unified-wallet-rotation-2026-12-24/README.md)
+extends the exact stored identity contract to recognized raw wallet formats,
+refreshes every recognized mnemonic credential, and explicitly rejects
+unsupported EOS rotation and unknown stored extensions; it is not a recovery,
+chain certification or external signer audit.
 Official CI artifacts and the downstream exact-artifact smoke tests, when
 successful, establish candidate reproducibility only. Do not publish stable
 3.0.0 until separate review and joint acceptance.

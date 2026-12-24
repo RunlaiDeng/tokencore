@@ -1,0 +1,312 @@
+{
+  "vectors": [
+    {
+      "label": "eth",
+      "chain": "ETHEREUM",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "version": 3
+    },
+    {
+      "label": "eth-v1",
+      "chain": "ETHEREUM",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "version": 1
+    },
+    {
+      "label": "eth-v1-scrypt",
+      "chain": "ETHEREUM",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "version": 1
+    },
+    {
+      "label": "eth-legacy-spelling",
+      "chain": "ETHEREUM",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "0X7E5F4552091A69125D5DFCB7B8C2659029395BDF",
+      "version": 3
+    },
+    {
+      "label": "eth-erc55",
+      "chain": "ETHEREUM",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "7e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
+      "version": 3
+    },
+    {
+      "label": "tron",
+      "chain": "TRON",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC",
+      "version": 3
+    },
+    {
+      "label": "tron-hex",
+      "chain": "TRON",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "0x417E5F4552091A69125D5DFCB7B8C2659029395BDF",
+      "version": 3
+    },
+    {
+      "label": "filecoin",
+      "chain": "FILECOIN",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i=",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i=",
+      "version": 3
+    },
+    {
+      "label": "filecoin-unpadded",
+      "chain": "FILECOIN",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i=",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i",
+      "version": 3
+    },
+    {
+      "label": "filecoin-testnet-historical-f1",
+      "chain": "FILECOIN",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i=",
+      "network": "TESTNET",
+      "wif": false,
+      "nested": false,
+      "stored": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i=",
+      "version": 3
+    },
+    {
+      "label": "filecoin-testnet-canonical",
+      "chain": "FILECOIN",
+      "key": "0000000000000000000000000000000000000000000000000000000000000001",
+      "address": "f1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i=",
+      "network": "TESTNET",
+      "wif": false,
+      "nested": false,
+      "stored": "t1wcuzrs736zqzbbjjdgl2wvyyufuk4pefbymzf2i",
+      "version": 3
+    },
+    {
+      "label": "solana",
+      "chain": "SOLANA",
+      "key": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+      "address": "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z",
+      "network": "MAINNET",
+      "wif": false,
+      "nested": false,
+      "stored": "FVen3X669xLzsi6N2V91DoiyzHzg1uAgqiT8jZ9nS96Z",
+      "version": 3
+    },
+    {
+      "label": "btc-main-compressed",
+      "chain": "BITCOIN",
+      "key": "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn",
+      "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "version": 3
+    },
+    {
+      "label": "btc-main-uncompressed",
+      "chain": "BITCOIN",
+      "key": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf",
+      "address": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "version": 3
+    },
+    {
+      "label": "btc-main-nested",
+      "chain": "BITCOIN",
+      "key": "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn",
+      "address": "3JvL6Ymt8MVWiCNHC7oWU6nLeHNJKLZGLN",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": true,
+      "stored": "3JvL6Ymt8MVWiCNHC7oWU6nLeHNJKLZGLN",
+      "version": 3
+    },
+    {
+      "label": "btc-test-compressed",
+      "chain": "BITCOIN",
+      "key": "cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA",
+      "address": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "network": "TESTNET",
+      "wif": true,
+      "nested": false,
+      "stored": "mrCDrCybB6J1vRfbwM5hemdJz73FwDBC8r",
+      "version": 3
+    },
+    {
+      "label": "btc-test-uncompressed",
+      "chain": "BITCOIN",
+      "key": "91avARGdfge8E4tZfYLoxeJ5sGBdNJQH4kvjJoQFacbgwmaKkrx",
+      "address": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "network": "TESTNET",
+      "wif": true,
+      "nested": false,
+      "stored": "mtoKs9V381UAhUia3d7Vb9GNak8Qvmcsme",
+      "version": 3
+    },
+    {
+      "label": "btc-test-nested",
+      "chain": "BITCOIN",
+      "key": "cMahea7zqjxrtgAbB7LSGbcQUr1uX1ojuat9jZodMN87JcbXMTcA",
+      "address": "2NAUYAHhujozruyzpsFRP63mbrdaU5wnEpN",
+      "network": "TESTNET",
+      "wif": true,
+      "nested": true,
+      "stored": "2NAUYAHhujozruyzpsFRP63mbrdaU5wnEpN",
+      "version": 3
+    },
+    {
+      "label": "ltc-compressed",
+      "chain": "LITECOIN",
+      "key": "T33ydQRKp4FCW5LCLLUB7deioUMoveiwekdwUwyfRDeGZm76aUjV",
+      "address": "LVuDpNCSSj6pQ7t9Pv6d6sUkLKoqDEVUnJ",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "LVuDpNCSSj6pQ7t9Pv6d6sUkLKoqDEVUnJ",
+      "version": 3
+    },
+    {
+      "label": "ltc-uncompressed",
+      "chain": "LITECOIN",
+      "key": "6u823ozcyt2rjPH8Z2ErsSXJB5PPQwK7VVTwwN4mxLBFrao69XQ",
+      "address": "LYWKqJhtPeGyBAw7WC8R3F7ovxtzAiubdM",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "LYWKqJhtPeGyBAw7WC8R3F7ovxtzAiubdM",
+      "version": 3
+    },
+    {
+      "label": "dash-compressed",
+      "chain": "DASH",
+      "key": "XBHddvWWiMu3nZhhpTXBQWJMmdz5JNKJD85b9fgKAckCT2coW3Y4",
+      "address": "XmN7PQYWKn5MJFna5fRYgP6mxT2F7xpekE",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "XmN7PQYWKn5MJFna5fRYgP6mxT2F7xpekE",
+      "version": 3
+    },
+    {
+      "label": "dash-uncompressed",
+      "chain": "DASH",
+      "key": "7qYrzJZWqnyCWMYswFcqaRJypGdVceudXPSxmZKsngN7fyo7aAV",
+      "address": "XoyDQM3xGhFW5JqYBwTLckjqZ67Q3jZfAL",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "XoyDQM3xGhFW5JqYBwTLckjqZ67Q3jZfAL",
+      "version": 3
+    },
+    {
+      "label": "doge-compressed",
+      "chain": "DOGECOIN",
+      "key": "QNcdLVw8fHkixm6NNyN6nVwxKek4u7qrioRbQmjxac5TVoTtZuot",
+      "address": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "DFpN6QqFfUm3gKNaxN6tNcab1FArL9cZLE",
+      "version": 3
+    },
+    {
+      "label": "doge-uncompressed",
+      "chain": "DOGECOIN",
+      "key": "6J8csdv3eDrnJcpSEb4shfjMh2JTiG9MKzC1Yfge4Y4GyUsjdM6",
+      "address": "DJRU7MLhcPwCTNRZ4e8gJzDebtG1H5M7pc",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "DJRU7MLhcPwCTNRZ4e8gJzDebtG1H5M7pc",
+      "version": 3
+    },
+    {
+      "label": "bch-compressed",
+      "chain": "BITCOINCASH",
+      "key": "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn",
+      "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "version": 3
+    },
+    {
+      "label": "bch-uncompressed",
+      "chain": "BITCOINCASH",
+      "key": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf",
+      "address": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "version": 3
+    },
+    {
+      "label": "bsv-compressed",
+      "chain": "BITCOINSV",
+      "key": "KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn",
+      "address": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH",
+      "version": 3
+    },
+    {
+      "label": "bsv-uncompressed",
+      "chain": "BITCOINSV",
+      "key": "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf",
+      "address": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "network": "MAINNET",
+      "wif": true,
+      "nested": false,
+      "stored": "1EHNa6Q4Jz2uvNExL497mE43ikXhwF6kZm",
+      "version": 3
+    }
+  ]
+}

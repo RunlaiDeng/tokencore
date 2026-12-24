@@ -52,7 +52,7 @@ public class EOSKeystore extends IMTKeystore implements EncMnemonicKeystore {
 
   @Override
   public Keystore changePassword(String oldPassword, String newPassword) {
-    return null;
+    throw new TokenException(Messages.WALLET_PASSWORD_ROTATION_UNSUPPORTED);
   }
 
   public EOSKeystore() {

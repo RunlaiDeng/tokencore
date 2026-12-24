@@ -65,38 +65,70 @@ public class WalletManager {
         return keystoreMap;
     }
 
-    public static void changePassword(String id, String oldPassword, String newPassword) {
+    public static synchronized void changePassword(String id, String oldPassword, String newPassword) {
         IMTKeystore keystore = mustFindKeystoreById(id);
-        IMTKeystore newKeystore = (IMTKeystore) keystore.changePassword(oldPassword, newPassword);
-        if (keystore instanceof HDMnemonicKeystore || keystore instanceof V3MnemonicKeystore) {
-            // Password rotation targets the requested persisted ID, not an
-            // address lookup. Two separately restored backup records may
-            // share an address, so flushWallet(..., true) can select the
-            // wrong file and overwrite another valid wallet.
-            if (newKeystore == null || !id.equals(newKeystore.getId())
-                    || !Objects.equals(keystore.getAddress(), newKeystore.getAddress())) {
-                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
-            }
-            File target = generateWalletFile(id);
-            if (!java.nio.file.Files.isRegularFile(target.toPath(), LinkOption.NOFOLLOW_LINKS)) {
-                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
-            }
-            // A loaded historic backup may have been copied under the wrong
-            // filename. Never overwrite a record whose own ID differs.
-            try {
-                IMTKeystore persisted = READ_MAPPER.readValue(target, keystore.getClass());
-                if (!id.equals(persisted.getId())
-                        || !Objects.equals(keystore.getAddress(), persisted.getAddress())) {
+        Class<?> type = keystore.getClass();
+        if (type == EOSKeystore.class || type == LegacyEOSKeystore.class) {
+            throw new TokenException(Messages.WALLET_PASSWORD_ROTATION_UNSUPPORTED);
+        }
+        String address = keystore.getAddress();
+        boolean builtin = type == V3Keystore.class || type == HDMnemonicKeystore.class
+                || type == V3MnemonicKeystore.class;
+        boolean mnemonic = type == HDMnemonicKeystore.class || type == V3MnemonicKeystore.class;
+        File target = generateWalletFile(id);
+        if (address == null || address.isEmpty() || !id.equals(keystore.getId())
+                || !java.nio.file.Files.isRegularFile(target.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+            throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+        }
+        try {
+            // Use the actual selected backup record, not an address lookup.
+            // A stale in-memory wallet or a file with another record's ID
+            // must not overwrite a separately restored or newer backup.
+            byte[] original = java.nio.file.Files.readAllBytes(target.toPath());
+            JsonNode record = READ_MAPPER.readTree(original);
+            WalletRotationRecord.requireIdentity(record, id, address);
+            if (builtin) {
+                WalletRotationRecord.requireSupportedFormat(record, type == HDMnemonicKeystore.class, mnemonic);
+                IMTKeystore persisted = READ_MAPPER.treeToValue(record, keystore.getClass());
+                if (!WRITE_MAPPER.valueToTree(persisted).equals(WRITE_MAPPER.valueToTree(keystore))) {
                     throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
                 }
-            } catch (IOException ex) {
-                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE, ex);
+            } else if (!record.equals(WRITE_MAPPER.valueToTree(keystore))) {
+                // External subclasses own their private/delegated rotation.
+                // Do not deserialize/export their keys or overwrite a record
+                // which is different from their loaded serialized object.
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
             }
-            writeToFile(newKeystore, target);
-            keystoreMap.put(id, newKeystore);
-            return;
+            Keystore result = keystore.changePassword(oldPassword, newPassword);
+            if (!(result instanceof IMTKeystore) || !id.equals(result.getId())
+                    || !Objects.equals(address, ((IMTKeystore) result).getAddress())) {
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+            }
+            IMTKeystore replacement = (IMTKeystore) result;
+            Object output = replacement;
+            if (builtin) {
+                if (replacement.getClass() != type || replacement.getVersion() != keystore.getVersion()) {
+                    throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+                }
+                // Only rotate recognized credential fields. Retain known
+                // historical metadata, address spelling and version,
+                // including their original JSON spelling. Refuse unknown
+                // extensions rather than leave unidentified credentials.
+                output = WalletRotationRecord.reencrypted(record, WRITE_MAPPER.valueToTree(replacement), mnemonic);
+            }
+            if (!java.nio.file.Files.isRegularFile(target.toPath(), LinkOption.NOFOLLOW_LINKS)
+                    || !Arrays.equals(original, java.nio.file.Files.readAllBytes(target.toPath()))) {
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+            }
+            try {
+                KeystoreFiles.write(WRITE_MAPPER, output, target.toPath());
+            } catch (IOException ex) {
+                throw new TokenException(Messages.WALLET_STORE_FAIL, ex);
+            }
+            keystoreMap.put(id, replacement);
+        } catch (IOException ex) {
+            throw new TokenException(Messages.WALLET_INVALID_KEYSTORE, ex);
         }
-        flushWallet(newKeystore, true);
     }
 
     public static String exportPrivateKey(String id, String password) {

@@ -5,6 +5,7 @@ import org.consenlabs.tokencore.foundation.crypto.Crypto;
 import org.consenlabs.tokencore.wallet.model.ChainType;
 import org.consenlabs.tokencore.wallet.model.KeyPair;
 import org.consenlabs.tokencore.wallet.model.Metadata;
+import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 import org.consenlabs.tokencore.wallet.transaction.EOSKey;
 
@@ -20,6 +21,11 @@ public class LegacyEOSKeystore extends V3Keystore {
 
     public static LegacyEOSKeystore create(Metadata metadata, String accountName, String password, String prvKeyHex) {
         return new LegacyEOSKeystore(metadata, accountName, password, prvKeyHex, "");
+    }
+
+    @Override
+    public Keystore changePassword(String oldPassword, String newPassword) {
+        throw new TokenException(Messages.WALLET_PASSWORD_ROTATION_UNSUPPORTED);
     }
 
     public List<KeyPair> exportPrivateKeys(String password) {

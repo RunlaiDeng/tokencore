@@ -59,7 +59,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.29`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.30`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -68,7 +68,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.29 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.30 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -219,8 +219,17 @@ checks the public account's initial address first. This is an explicit
 same-identity guard, not a new HD algorithm, recovery/identity migration
 or proof that two simultaneously altered public fields are authenticated.
 See the [RC29 candidate acceptance evidence](docs/research/rc29-wallet-rotation-integrity-2026-12-24/README.md).
-Frozen official RC28 remains unchanged and contains the reproduced defects;
-do not deploy it as a fully accepted wallet candidate.
+RC30 extends the same-identity guard to existing raw V3 (including recognized
+version 1) and all supported existing mnemonic records. It rotates exactly the
+requested ID's original matching backup, preserves its known non-secret metadata
+and legal address spelling, and rejects unknown extensions, conflicting identity
+metadata or stale loaded records instead of guessing or rewriting accounts.
+Recognized auxiliary mnemonic bytes are re-encrypted with the new password.
+Current and legacy EOS wallet password rotation remains explicitly unsupported.
+The exact format/compatibility boundaries and public synthetic tests are in the
+[RC30 unified rotation evidence](docs/research/rc30-unified-wallet-rotation-2026-12-24/README.md).
+Frozen official RC28/RC29 artifacts contain reproduced integrity defects;
+do not deploy them as fully accepted wallet candidates.
 
 ### Native SegWit on Bitcoin
 

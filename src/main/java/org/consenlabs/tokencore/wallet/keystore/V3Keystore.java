@@ -8,10 +8,12 @@ import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.address.*;
 import org.consenlabs.tokencore.wallet.model.ChainType;
 import org.consenlabs.tokencore.wallet.model.Metadata;
+import org.consenlabs.tokencore.wallet.model.Messages;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 import org.consenlabs.tokencore.wallet.validators.PrivateKeyValidator;
 import org.consenlabs.tokencore.wallet.validators.WIFValidator;
 
+import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.UUID;
 
@@ -92,13 +94,37 @@ public class V3Keystore extends IMTKeystore implements ExportableKeystore {
 
     @Override
     public Keystore changePassword(String oldPassword, String newPassword) {
-        byte[] decrypted = this.crypto.decrypt(oldPassword);
-        String prvKeyHex;
-        if (Metadata.FROM_WIF.equals(getMetadata().getSource())) {
-            prvKeyHex = new String(decrypted);
-        } else {
-            prvKeyHex = NumericUtil.bytesToHex(decrypted);
+        if (metadata == null || metadata.getChainType() == null || crypto == null || (version != 1 && version != VERSION)) {
+            throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
         }
-        return new V3Keystore(metadata, newPassword, prvKeyHex, this.id);
+        RotationIdentity.requireLegacyMetadata(metadata, Metadata.V3);
+        String chain = metadata.getChainType();
+        boolean utxo = ChainType.BITCOIN.equals(chain) || ChainType.LITECOIN.equals(chain)
+                || ChainType.DASH.equals(chain) || ChainType.DOGECOIN.equals(chain)
+                || ChainType.BITCOINCASH.equals(chain) || ChainType.BITCOINSV.equals(chain);
+        boolean wif = Metadata.FROM_WIF.equals(metadata.getSource());
+        if (utxo != wif) {
+            // The public raw-wallet export/signing format is determined by this
+            // metadata. Never reinterpret contradictory historical records.
+            throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+        }
+        byte[] decrypted = crypto.decrypt(oldPassword);
+        byte[] rebuiltKey = null;
+        try {
+            String key = wif ? new String(decrypted) : NumericUtil.bytesToHex(decrypted);
+            V3Keystore rebuilt = new V3Keystore(metadata.clone(), newPassword, key, id);
+            rebuiltKey = rebuilt.decryptCiphertext(newPassword);
+            if (!MessageDigest.isEqual(decrypted, rebuiltKey)) {
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+            }
+            RotationIdentity.requireSameAddress(metadata, address, rebuilt.address);
+            rebuilt.address = address;
+            rebuilt.metadata = metadata.clone();
+            rebuilt.version = version;
+            return rebuilt;
+        } finally {
+            Arrays.fill(decrypted, (byte) 0);
+            if (rebuiltKey != null) Arrays.fill(rebuiltKey, (byte) 0);
+        }
     }
 }

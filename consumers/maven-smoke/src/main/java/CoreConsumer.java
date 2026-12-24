@@ -30,6 +30,10 @@ import org.consenlabs.tokencore.wallet.keystore.EOSKeystore;
 import org.consenlabs.tokencore.wallet.keystore.HDMnemonicKeystore;
 import org.consenlabs.tokencore.wallet.keystore.V3MnemonicKeystore;
 import org.consenlabs.tokencore.wallet.keystore.IMTKeystore;
+import org.consenlabs.tokencore.wallet.keystore.V3Keystore;
+import org.consenlabs.tokencore.wallet.keystore.LegacyEOSKeystore;
+import org.consenlabs.tokencore.wallet.model.Messages;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.consenlabs.tokencore.wallet.WalletManager;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
@@ -170,6 +174,65 @@ public class CoreConsumer {
         }
     }
 
+    static void rawRotationIntegrity(String[] args) throws Exception {
+        final ObjectMapper mapper=new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        JsonNode fixture=mapper.readTree(new File(args[0],"src/test/resources/wallet-rotation/public-vectors.json")).path("vectors");
+        Path dir=Files.createTempDirectory("tokencore-raw-rotation-public-fixtures");
+        Path wallets=Files.createDirectories(dir.resolve("wallets"));
+        final String oldPass="public-r30-old",newPass="public-r30-new";
+        try {
+            WalletManager.storage=()->dir.toFile();
+            List<String> labels=Arrays.asList("eth-legacy-spelling","tron-hex","filecoin-testnet-canonical","bch-compressed","solana");
+            for(JsonNode row:fixture) {
+                if(!labels.contains(row.path("label").asText())) continue;
+                String chain=row.path("chain").asText(),stored=row.path("stored").asText(),key=row.path("key").asText();
+                Metadata meta=new Metadata(chain,row.path("network").asText(),"offline public fixture","",Metadata.NONE);
+                meta.setSource(row.path("wif").asBoolean()?Metadata.FROM_WIF:Metadata.FROM_PRIVATE);
+                V3Keystore a=V3Keystore.create(meta,oldPass,key),b=V3Keystore.create(meta.clone(),oldPass+"-other",key);
+                check(a.getAddress().equals(row.path("address").asText()),"Independent raw wallet address");
+                a.setAddress(stored); b.setAddress(stored);
+                if(chain.equals("ETHEREUM")) a.setVersion(1);
+                Path first=wallets.resolve(a.getId()+".json"),second=wallets.resolve(b.getId()+".json");
+                mapper.writeValue(first.toFile(),a);mapper.writeValue(second.toFile(),b);
+                byte[] original=Files.readAllBytes(first),untouched=Files.readAllBytes(second);
+                byte[] expected=row.path("wif").asBoolean()?key.getBytes(StandardCharsets.UTF_8):NumericUtil.hexToBytes(key);
+                WalletManager.scanWallets();
+                boolean rejected=false;
+                try{WalletManager.changePassword(a.getId(),"incorrect",newPass);}catch(TokenException e){rejected=true;}
+                check(rejected&&Arrays.equals(original,Files.readAllBytes(first)),"Packaged incorrect password preserves original");
+                WalletManager.changePassword(a.getId(),oldPass,newPass);WalletManager.scanWallets();
+                Wallet changed=WalletManager.mustFindWalletById(a.getId());
+                check(stored.equals(changed.getAddress())&&a.getId().equals(changed.getId())
+                        && Arrays.equals(expected,changed.decryptMainKey(newPass))
+                        && changed.getKeystore().getVersion()==a.getVersion(),"Packaged raw original key, address and version");
+                check(changed.getKeystore().verifyPassword(newPass)&&!changed.getKeystore().verifyPassword(oldPass)
+                        && Arrays.equals(untouched,Files.readAllBytes(second))
+                        && WalletManager.mustFindWalletById(b.getId()).getKeystore().verifyPassword(oldPass+"-other"),
+                        "Packaged exact raw backup target and other backup intact");
+                ObjectNode inconsistent=(ObjectNode)mapper.readTree(Files.readAllBytes(first));
+                inconsistent.put("address","other-public-fixture-account");
+                mapper.writeValue(first.toFile(),inconsistent);WalletManager.scanWallets();
+                byte[] bad=Files.readAllBytes(first);rejected=false;
+                try{WalletManager.changePassword(a.getId(),newPass,oldPass);}catch(TokenException e){rejected=true;}
+                check(rejected&&Arrays.equals(bad,Files.readAllBytes(first)),"Packaged contradictory identity never rewritten");
+            }
+            EOSKeystore eos=new EOSKeystore();
+            LegacyEOSKeystore legacy=new LegacyEOSKeystore();
+            for(IMTKeystore store:Arrays.asList(eos,legacy)){
+                boolean unsupported=false;
+                try {store.changePassword(oldPass,newPass);} catch(TokenException e) {
+                    unsupported=Messages.WALLET_PASSWORD_ROTATION_UNSUPPORTED.equals(e.getMessage());
+                }
+                check(unsupported,"Packaged unsupported EOS password rotation has explicit exception");
+            }
+        } finally {
+            WalletManager.clearKeystoreMap();WalletManager.storage=null;
+            try(java.util.stream.Stream<Path> paths=Files.walk(dir)){
+                for(Path entry:paths.sorted(java.util.Comparator.reverseOrder()).toArray(Path[]::new))Files.deleteIfExists(entry);
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -197,6 +260,7 @@ public class CoreConsumer {
         }
         legacyCompatibility(args);
         mnemonicIntegrity(args);
-        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID mnemonic rotation");
+        rawRotationIntegrity(args);
+        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }
