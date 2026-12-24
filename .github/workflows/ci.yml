@@ -76,6 +76,15 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
 
+      - name: Regenerate independent Stellar classic and muxed payment fixtures
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix interop/stellar --ignore-scripts --no-audit --no-fund
+          node interop/stellar/generate-credit-vectors.mjs > "$RUNNER_TEMP/stellar-credit.json"
+          node interop/stellar/generate-muxed-vectors.mjs > "$RUNNER_TEMP/stellar-muxed.json"
+          cmp src/test/resources/stellar-credit-reference.json "$RUNNER_TEMP/stellar-credit.json"
+          cmp src/test/resources/stellar-muxed-payment-reference.json "$RUNNER_TEMP/stellar-muxed.json"
+
       - name: Verify packaged Cosmos CW20 transfers with CosmJS
         if: matrix.java == '21'
         run: |
