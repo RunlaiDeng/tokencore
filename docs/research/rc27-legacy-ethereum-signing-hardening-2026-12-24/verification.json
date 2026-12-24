@@ -1,0 +1,71 @@
+{
+  "baseline_synthetic_tsv_sha256": "658945181eccff3e046d789e025f2b00b1343110d7999dd51cfca117741de478",
+  "candidate_packaged_tsv_sha256": "8aa9afaa34ab85b9cf7233e8e0aaee4b8f8fe3049532ec28c0f4e8c8130ae0bc",
+  "frozen_master": "3188d29b8d3eeaa7f93685699a22ba66eedff1e3",
+  "log_sha256": {
+    "full.log": "db7e1e0d5ebc75cbd8e4979a1827037fb87b053760c0d24400b8bd363533c531",
+    "oracle.log": "30e8fca06e4e75fe1bee16539c58675227392890457475d244aebf6ce7964537",
+    "targeted.log": "f41dc0415354f05f07f5e4a2a5c419969ece1277229e87d41a9b346a77659c59"
+  },
+  "npm_cache_verified_packages": {
+    "@noble/curves": {
+      "installed_tar_file_matches": 151,
+      "integrity": "sha512-oYclrNgRaM9SsBUBVbb8M6DTV7ZHRTKugureoYEncY5c65HOmRzvSiTE3y5CYaPYJA/GVkrhXEoF0M3Ya9PMnw==",
+      "package_metadata_version": "1.2.0",
+      "resolved": "https://registry.npmjs.org/@noble/curves/-/curves-1.2.0.tgz"
+    },
+    "@noble/hashes": {
+      "installed_tar_file_matches": 142,
+      "integrity": "sha512-MVC8EAQp7MvEcm30KWENFjgR+Mkmf+D189XJTkFIlwohU5hcBbn1ZkKq7KVTi2Hme3PMGF390DaL52beVrIihQ==",
+      "package_metadata_version": "1.3.2",
+      "resolved": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.3.2.tgz"
+    },
+    "ethers": {
+      "installed_tar_file_matches": 1301,
+      "integrity": "sha512-8h6PNqxNls7A0cUxA3hjJrAYj01L/BKYueh4GHHS2nFB1NeNuMkf+9pBNoNsE84i/Tf5xqHy9SMn66A08zmlrQ==",
+      "package_metadata_version": "6.18.0",
+      "resolved": "https://registry.npmjs.org/ethers/-/ethers-6.18.0.tgz",
+      "self_reported_runtime_version": "6.17.0"
+    }
+  },
+  "observed_date_utc": "2026-12-24",
+  "original_core_jar_sha256": "a0dcb23f6d8327512cf37037fe34b733d32c83fc74e8b67599d8b21f39b8b783",
+  "original_eos4j_1_0_1_sha256": "4da0456d61c780d039b4bdfb6a68a94483e1c77b8d8870d27cea86652f26887e",
+  "research_local_only_jar_sha256": "0dc4d77aeef98d58b656481786367e95abae8e653094c117601bfcd94f4374c6",
+  "research_parent": "4282434311cdffbc2ad5ecb3269f89951e604192",
+  "sdk_standard_tsv_sha256": "8aa9afaa34ab85b9cf7233e8e0aaee4b8f8fe3049532ec28c0f4e8c8130ae0bc",
+  "test_results": {
+    "delegated_callback_no_export": true,
+    "exact_original_bytes_match": 30,
+    "group_order_boundary_standard_changes": 6,
+    "java21_tests": {
+      "bitcoin": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 9
+      },
+      "cardano": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 8
+      },
+      "core": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 276
+      },
+      "ton": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 8
+      }
+    },
+    "locked_watch_only_and_invalid_digest_and_inconsistent_key_negative_cases": true,
+    "original_signature_recovers_expected_key": 36,
+    "standard_oracle_signature_and_recovery_match": 36
+  }
+}

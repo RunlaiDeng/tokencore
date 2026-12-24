@@ -120,11 +120,29 @@ public class EthereumSign {
   }
 
   public static SignatureData signAsRecoverable(byte[] value, ECKey ecKey) {
-
-    return encodeRecoverable(value, ecKey.sign(Sha256Hash.wrap(value)), ecKey.getPubKeyPoint().getEncoded(false));
+    Sha256Hash digest = Sha256Hash.wrap(value);
+    ECKey.ECDSASignature signature;
+    // Only ordinary, unencrypted, directly-owned software keys can be safely
+    // migrated without changing this public overload's signer contract.
+    // Subclasses may delegate signing to a device or supply non-exportable keys.
+    if (ecKey.getClass() == ECKey.class && ecKey.getKeyCrypter() == null
+        && ecKey.hasPrivKey() && !ECKey.FAKE_SIGNATURES) {
+      byte[] privateKey = ecKey.getPrivKeyBytes();
+      try {
+        BigInteger[] rs = new Secp256k1PrivateKey(privateKey).signDigest(digest.getBytes());
+        signature = new ECKey.ECDSASignature(rs[0], rs[1]);
+      } finally {
+        Arrays.fill(privateKey, (byte) 0);
+      }
+    } else {
+      // Preserve polymorphic signing and existing public-only/encrypted errors.
+      signature = ecKey.sign(digest);
+    }
+    return encodeRecoverable(value, signature, ecKey.getPubKeyPoint().getEncoded(false));
   }
 
-  // Bitcoinj is used only for public-key recovery here; raw private keys enter Bouncy Castle.
+  // The legacy bitcoinj recovery code operates on public values; normal raw
+  // private-key signing uses the maintained provider.
   private static SignatureData encodeRecoverable(byte[] value, ECKey.ECDSASignature sig, byte[] publicKey) {
     Sha256Hash digest = Sha256Hash.wrap(value);
     int recId = -1;
