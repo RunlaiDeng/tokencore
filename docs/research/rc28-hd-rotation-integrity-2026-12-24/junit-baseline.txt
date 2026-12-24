@@ -1,0 +1,29 @@
+
+Test run finished after 2486 ms
+[         2 containers found      ]
+[         0 containers skipped    ]
+[         2 containers started    ]
+[         0 containers aborted    ]
+[         2 containers successful ]
+[         0 containers failed     ]
+[         1 tests found           ]
+[         0 tests skipped         ]
+[         1 tests started         ]
+[         0 tests aborted         ]
+[         0 tests successful      ]
+[         1 tests failed          ]
+
+
+Failures (1):
+  JUnit Jupiter:HdBoundaryCompatibilityTest:preservesNormalIndependentDerivationAndRejectsInconsistentBackupMetadata()
+    MethodSource [className = 'org.consenlabs.tokencore.wallet.HdBoundaryCompatibilityTest', methodName = 'preservesNormalIndependentDerivationAndRejectsInconsistentBackupMetadata', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: hdPathMismatch ==> expected: <false> but was: <true>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:63)
+       org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:36)
+       org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:239)
+       org.consenlabs.tokencore.wallet.HdBoundaryCompatibilityTest.preservesNormalIndependentDerivationAndRejectsInconsistentBackupMetadata(HdBoundaryCompatibilityTest.java:29)
+       java.base/java.lang.reflect.Method.invoke(Method.java:580)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+       java.base/java.util.ArrayList.forEach(ArrayList.java:1596)

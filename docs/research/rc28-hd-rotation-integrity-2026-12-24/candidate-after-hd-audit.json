@@ -1,0 +1,33 @@
+{
+  "normalHdCases" : 4,
+  "normalV3Cases" : 3,
+  "normalEosCases" : 3,
+  "normalIdentityCases" : 2,
+  "normalPersistedRotations" : 2,
+  "hdPathMismatch" : {
+    "accepted" : false,
+    "exception" : "TokenException",
+    "addressChanged" : false,
+    "keyChanged" : false,
+    "fileChanged" : false,
+    "oldPasswordStillValid" : true,
+    "newPasswordRejected" : true
+  },
+  "v3PathMismatch" : {
+    "accepted" : false,
+    "exception" : "TokenException",
+    "addressChanged" : false,
+    "keyChanged" : false,
+    "fileChanged" : false,
+    "oldPasswordStillValid" : true,
+    "newPasswordRejected" : true
+  },
+  "receiveXpubMismatch" : {
+    "accepted" : false,
+    "exception" : "TokenException"
+  },
+  "rotationXpubMismatch" : {
+    "accepted" : false,
+    "exception" : "TokenException"
+  }
+}

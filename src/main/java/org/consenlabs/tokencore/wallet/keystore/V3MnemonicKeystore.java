@@ -12,6 +12,11 @@ import org.consenlabs.tokencore.foundation.utils.MnemonicUtil;
 import org.consenlabs.tokencore.wallet.address.AddressCreatorManager;
 import org.consenlabs.tokencore.wallet.model.BIP44Util;
 import org.consenlabs.tokencore.wallet.model.Metadata;
+import org.consenlabs.tokencore.wallet.model.Messages;
+import org.consenlabs.tokencore.wallet.model.TokenException;
+
+import java.security.MessageDigest;
+import java.util.Objects;
 
 import java.util.Arrays;
 import java.util.List;
@@ -79,8 +84,26 @@ public class V3MnemonicKeystore extends IMTKeystore implements EncMnemonicKeysto
 
   @Override
   public Keystore changePassword(String oldPassword, String newPassword) {
-    String mnemonic = new String(getCrypto().decryptEncPair(oldPassword, this.getEncMnemonic()));
-    List<String> mnemonicCodes = MnemonicUtil.toMnemonicCodes(mnemonic);
-    return new V3MnemonicKeystore(this.metadata, newPassword, mnemonicCodes, this.mnemonicPath, this.id);
+    // Reject inconsistent mnemonic/path metadata, rather than silently
+    // switching to a different private key as part of a password change.
+    byte[] primary = getCrypto().decrypt(oldPassword);
+    byte[] mnemonicBytes = null;
+    byte[] rebuiltPrimary = null;
+    try {
+      mnemonicBytes = getCrypto().decryptEncPair(oldPassword, this.getEncMnemonic());
+      List<String> mnemonicCodes = MnemonicUtil.toMnemonicCodes(new String(mnemonicBytes));
+      V3MnemonicKeystore rebuilt = new V3MnemonicKeystore(this.metadata.clone(), newPassword,
+          mnemonicCodes, this.mnemonicPath, this.id);
+      rebuiltPrimary = rebuilt.decryptCiphertext(newPassword);
+      if (!MessageDigest.isEqual(primary, rebuiltPrimary)
+          || !Objects.equals(this.address, rebuilt.address)) {
+        throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+      }
+      return rebuilt;
+    } finally {
+      Arrays.fill(primary, (byte) 0);
+      if (mnemonicBytes != null) Arrays.fill(mnemonicBytes, (byte) 0);
+      if (rebuiltPrimary != null) Arrays.fill(rebuiltPrimary, (byte) 0);
+    }
   }
 }

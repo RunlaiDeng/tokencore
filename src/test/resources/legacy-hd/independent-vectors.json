@@ -1,0 +1,115 @@
+{
+  "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+  "hd": [
+    {
+      "network": "mainnet",
+      "nested": false,
+      "path": "m/44'/0'/0'",
+      "xprv": "xprv9xpXFhFpqdQK3TmytPBqXtGSwS3DLjojFhTGht8gwAAii8py5X6pxeBnQ6ehJiyJ6nDjWGJfZ95WxByFXVkDxHXrqu53WCRGypk2ttuqncb",
+      "xpub": "xpub6BosfCnifzxcFwrSzQiqu2DBVTshkCXacvNsWGYJVVhhawA7d4R5WSWGFNbi8Aw6ZRc1brxMyWMzG3DSSSSoekkudhUd9yLb6qx39T9nMdj",
+      "addresses": {
+        "0": "1LqBGSKuX5yYUonjxT5qGfpUsXKYYWeabA",
+        "1": "1Ak8PffB2meyfYnbXZR9EGfLfFZVpzJvQP",
+        "7": "1B1wDxGPrfqWSi4qvQvaPdunD6kon3CeDG"
+      },
+      "firstPrivate": "e284129cc0922579a535bbf4d1a3b25773090d28c909bc0fed73b5e0222cc372"
+    },
+    {
+      "network": "mainnet",
+      "nested": true,
+      "path": "m/49'/0'/0'",
+      "xprv": "xprv9y7S1RkggDtZnP1RSzJ7PwUR4MUfF66Wz2jGv9TwJM52WLGmnnrQLLzBSTi7rNtBk4SGeQHBj5G4CuQvPXSn58BmhvX9vk6YzcMm37VuNYD",
+      "xpub": "xpub6C6nQwHaWbSrzs5tZ1q7m5R9cPK9eYpNMFesiXsYrgc1P8bvLLAet9JfHjYXKjToD8cBRswJXXbbFpXgwsswVPAZzKMa1jUp2kVkGVUaJa7",
+      "addresses": {
+        "0": "37VucYSaXLCAsxYyAPfbSi9eh4iEcbShgf",
+        "1": "3LtMnn87fqUeHBUG414p9CWwnoV6E2pNKS",
+        "7": "3KHhcgwPgYF9hE77zaKy2G36dpkcNtvQ33"
+      },
+      "firstPrivate": "508c73a06f6b6c817238ba61be232f5080ea4616c54f94771156934666d38ee3"
+    },
+    {
+      "network": "testnet",
+      "nested": false,
+      "path": "m/44'/1'/0'",
+      "xprv": "tprv8fPDJN9UQqg6pFsQsrVxTwHZmXLvHpfGGcsCA9rtnatUgVtBKxhtFeqiyaYKSWydunKpjhvgJf6PwTwgirwuCbFq8YKgpQiaVJf3JCrNmkR",
+      "xpub": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba",
+      "addresses": {
+        "0": "mkpZhYtJu2r87Js3pDiWJDmPte2NRZ8bJV",
+        "1": "mzpbWabUQm1w8ijuJnAof5eiSTep27deVH",
+        "7": "mwduZ8Ksa563v7rWdSPmqyKR4y2FeB5g8p"
+      },
+      "firstPrivate": "e01fea8a48e2854fdd0255c12b1d704967d9401f11c3f4980006ced8977574dc"
+    },
+    {
+      "network": "testnet",
+      "nested": true,
+      "path": "m/49'/1'/0'",
+      "xprv": "tprv8gRrNu65W2Msef2BdBSUgFdRTGzC8EwVXnV7UGS3faeXtuMVtGfEdidVeGbThs4ELEoayCAzZQ4uUji9DUiAs7erdVskqju7hrBcDvDsdbY",
+      "xpub": "tpubDD7tXK8KeQ3YY83yWq755fHY2JW8Ha8Q765tknUM5rSvjPcGWfUppDFMpQ1ScziKfW3ZNtZvAD7M3u7bSs7HofjTD3KP3YxPK7X6hwV8Rk2",
+      "addresses": {
+        "0": "2Mww8dCYPUpKHofjgcXcBCEGmniw9CoaiD2",
+        "1": "2N55m54k8vr95ggehfUcNkdbUuQvaqG2GxK",
+        "7": "2MsdaNvf3b8iGC9rC3ETr5nUvbRPeAMXNWM"
+      },
+      "firstPrivate": "c9bdb49cfbaedca21c4b1f3a7803c34636b1d7dc55a717132443fc3f4c5867e8"
+    }
+  ],
+  "v3": [
+    {
+      "chain": "ETHEREUM",
+      "path": "m/44'/60'/0'/0/0",
+      "key": "1ab42cc412b618bdea3a599e3c9bae199ebf030895b039e9db1e30dafb12b727",
+      "address": "9858effd232b4033e47d90003d41ec34ecaeda94"
+    },
+    {
+      "chain": "TRON",
+      "path": "m/44'/195'/0'/0/0",
+      "key": "b5a4cea271ff424d7c31dc12a3e43e401df7a40d7412a15750f3f0b6b5449a28",
+      "address": ""
+    },
+    {
+      "chain": "FILECOIN",
+      "path": "m/44'/461'/0'/0/0",
+      "key": "e1808079c6734eff9a187c917455dc1b2c70385e13f1cd6cecc94978e57f7f76",
+      "address": ""
+    }
+  ],
+  "eos": [
+    {
+      "path": "m/44'/194'/0'/0/0",
+      "key": "9f6cd81ace4dab5124f589852aec0933b6d44cf612d03040d084ccae9391ac80",
+      "publicKey": "EOS6zpSNY1YoLxNt2VsvJjoDfBueU6xC1M1ERJw1UoekL1NHn8KNA"
+    },
+    {
+      "path": "m/48'/4'/0'/0'/0'",
+      "key": "1b1323feed567fa340526001c4740ed68ed02d549397bc672e417fa30734688f",
+      "publicKey": "EOS7MJnrBqup9haF4KpokrWXpPSKqHQsdzuGyyn67iTg5sVgFvzg5"
+    },
+    {
+      "path": "m/48'/4'/1'/0'/0'",
+      "key": "099d1a439df3df14714fcdf41524671b9fa6cc1df9c8567cb9b7b6f304cb9446",
+      "publicKey": "EOS6tUSiQPe6Rwvh2qNrsr31JKhN24V7nJW9B6LgCnBCLordsCyLe"
+    }
+  ],
+  "identities": [
+    {
+      "network": "MAINNET",
+      "xprv": "xprv9s21ZrQH143K3GJpoapnV8SFfukcVBSfeCficPSGfubmSFDxo1kuHnLisriDvSnRRuL2Qrg5ggqHKNVpxR86QEC8w35uxmGoggxtQTPvfUu",
+      "identifier": "im14x5FdgXQCTsj7Z7UUnsRL161N6h46xyPbFxN",
+      "ipfsId": "Qmc2f9pePA6AGbpD4DqyuXDAi9ir12ES2A3ro3WnxrqhbS"
+    },
+    {
+      "network": "TESTNET",
+      "xprv": "xprv9s21ZrQH143K3GJpoapnV8SFfukcVBSfeCficPSGfubmSFDxo1kuHnLisriDvSnRRuL2Qrg5ggqHKNVpxR86QEC8w35uxmGoggxtQTPvfUu",
+      "identifier": "im14x5Eh5AxQS4RJ3WA3fBrfD558oeMAtkEapwF",
+      "ipfsId": "QmWVZ6A24SiVrEF3opPGooNd682Xav86t3RxWjtzuhVJUR"
+    }
+  ],
+  "altered": {
+    "evmPath": "m/44'/60'/0'/0/1",
+    "evmAddress": "6fac4d18c912343bf86fa7049364dd4e424ab9c0",
+    "path": "m/44'/1'/1'",
+    "xpub": "tpubDC5FSnBiZDMmkoat4aZFfbJdEthnPqJ1jXZcKWJNKC4yJanLA55dRW5qKJRRvAo1SwaXeUx2ayUQyVJ6eCbABbBB8Wn3T7dAuVJRnZgntVC",
+    "firstAddress": "n2VQDkgibQ3S8wPVH25Mea3TcQgVFFQqab"
+  }
+}

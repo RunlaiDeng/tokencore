@@ -24,6 +24,8 @@ import org.consenlabs.tokencore.wallet.model.Metadata;
 import org.consenlabs.tokencore.wallet.model.TokenException;
 
 import java.nio.charset.Charset;
+import java.security.MessageDigest;
+import java.util.Objects;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -122,9 +124,30 @@ public final class HDMnemonicKeystore extends IMTKeystore implements EncMnemonic
 
   @Override
   public Keystore changePassword(String oldPassword, String newPassword) {
-    String mnemonic = new String(getCrypto().decryptEncPair(oldPassword, encMnemonic));
-    List<String> mnemonicCodes = MnemonicUtil.toMnemonicCodes(mnemonic);
-    return new HDMnemonicKeystore(metadata, newPassword, mnemonicCodes, this.mnemonicPath, this.id);
+    // A password change is not a mnemonic/path recovery or wallet migration.
+    // Authenticate the current primary xprv, then validate that the auxiliary
+    // mnemonic, path, public account key and initial address all describe it.
+    byte[] primary = getCrypto().decrypt(oldPassword);
+    byte[] mnemonicBytes = null;
+    byte[] rebuiltPrimary = null;
+    try {
+      mnemonicBytes = getCrypto().decryptEncPair(oldPassword, encMnemonic);
+      List<String> mnemonicCodes = MnemonicUtil.toMnemonicCodes(new String(mnemonicBytes));
+      HDMnemonicKeystore rebuilt = new HDMnemonicKeystore(metadata.clone(), newPassword,
+          mnemonicCodes, this.mnemonicPath, this.id);
+      rebuiltPrimary = rebuilt.decryptCiphertext(newPassword);
+      if (!MessageDigest.isEqual(primary, rebuiltPrimary)
+          || !Objects.equals(this.address, rebuilt.address)
+          || !Objects.equals(this.xpub, rebuilt.xpub)) {
+        // Retain the original record. Never rewrite it to another account.
+        throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+      }
+      return rebuilt;
+    } finally {
+      Arrays.fill(primary, (byte) 0);
+      if (mnemonicBytes != null) Arrays.fill(mnemonicBytes, (byte) 0);
+      if (rebuiltPrimary != null) Arrays.fill(rebuiltPrimary, (byte) 0);
+    }
   }
 
   @JsonIgnore
@@ -144,14 +167,26 @@ public final class HDMnemonicKeystore extends IMTKeystore implements EncMnemonic
 
   public String newReceiveAddress(int nextIdx) {
     NetworkParameters networkParameters = MetaUtil.getNetWork(this.metadata);
+    if (nextIdx < 0) throw new IllegalArgumentException("Receive index must be nonhardened");
     DeterministicKey key = DeterministicKey.deserializeB58(this.xpub, networkParameters);
+    if (key.hasPrivKey()) throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
     DeterministicKey changeKey = HDKeyDerivation.deriveChildKey(key, ChildNumber.ZERO);
-    DeterministicKey indexKey = HDKeyDerivation.deriveChildKey(changeKey, new ChildNumber(nextIdx));
+    DeterministicKey firstKey = HDKeyDerivation.deriveChildKey(changeKey, ChildNumber.ZERO);
+    String firstAddress = receiveAddress(firstKey, networkParameters);
+    // Passwordless receiving can check public consistency with the stored
+    // initial address. It cannot authenticate both fields against the xprv.
+    if (!Objects.equals(address, firstAddress)) {
+      throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+    }
+    if (nextIdx == 0) return firstAddress;
+    return receiveAddress(HDKeyDerivation.deriveChildKey(changeKey, new ChildNumber(nextIdx)), networkParameters);
+  }
+
+  private String receiveAddress(DeterministicKey indexKey, NetworkParameters networkParameters) {
     if (Metadata.P2WPKH.equals(metadata.getSegWit())) {
       return new SegWitBitcoinAddressCreator(networkParameters).fromPrivateKey(indexKey).toBase58();
-    } else {
-      return indexKey.toAddress(networkParameters).toBase58();
     }
+    return indexKey.toAddress(networkParameters).toBase58();
   }
 
 

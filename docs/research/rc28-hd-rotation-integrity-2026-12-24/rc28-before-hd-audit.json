@@ -1,0 +1,28 @@
+{
+  "normalHdCases" : 4,
+  "normalV3Cases" : 3,
+  "normalEosCases" : 3,
+  "normalIdentityCases" : 2,
+  "normalPersistedRotations" : 2,
+  "hdPathMismatch" : {
+    "accepted" : true,
+    "addressChanged" : true,
+    "keyChanged" : true,
+    "fileChanged" : true
+  },
+  "v3PathMismatch" : {
+    "accepted" : true,
+    "addressChanged" : true,
+    "keyChanged" : true,
+    "fileChanged" : true
+  },
+  "receiveXpubMismatch" : {
+    "accepted" : true,
+    "addressDiffers" : true,
+    "matchesIndependentOtherAccount" : true
+  },
+  "rotationXpubMismatch" : {
+    "accepted" : true,
+    "xpubRewritten" : true
+  }
+}
