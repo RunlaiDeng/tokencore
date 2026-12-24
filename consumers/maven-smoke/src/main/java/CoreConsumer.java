@@ -1,5 +1,6 @@
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.collect.ImmutableList;
 import io.eblock.eos4j.api.vo.SignParam;
 import org.bitcoinj.crypto.ChildNumber;
@@ -13,6 +14,11 @@ import java.math.BigInteger;
 import java.io.File;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Arrays;
+import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import org.bitcoinj.params.MainNetParams;
 import org.bitcoinj.params.TestNet3Params;
 import org.consenlabs.tokencore.wallet.address.BitcoinAddressCreator;
@@ -21,6 +27,11 @@ import org.consenlabs.tokencore.wallet.transaction.EOSKey;
 import org.consenlabs.tokencore.wallet.model.Metadata;
 import org.consenlabs.tokencore.wallet.Wallet;
 import org.consenlabs.tokencore.wallet.keystore.EOSKeystore;
+import org.consenlabs.tokencore.wallet.keystore.HDMnemonicKeystore;
+import org.consenlabs.tokencore.wallet.keystore.V3MnemonicKeystore;
+import org.consenlabs.tokencore.wallet.keystore.IMTKeystore;
+import org.consenlabs.tokencore.wallet.WalletManager;
+import org.consenlabs.tokencore.wallet.model.TokenException;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.validators.WIFValidator;
 
@@ -99,6 +110,66 @@ public class CoreConsumer {
         }
     }
 
+    static void mnemonicIntegrity(String[] args) throws Exception {
+        ObjectMapper mapper=new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        JsonNode fixture=mapper.readTree(new File(args[0],"src/test/resources/legacy-hd/independent-vectors.json"));
+        String mnemonic=fixture.path("mnemonic").asText(), oldPass="public-fixture-A", otherPass="public-fixture-B", newPass="public-fixture-new";
+        List<String> words=Arrays.asList(mnemonic.split(" "));
+        JsonNode hd=fixture.path("hd").get(2);
+        Metadata m=new Metadata("BITCOIN","TESTNET","public-fixture","");m.setSource(Metadata.FROM_MNEMONIC);m.setSegWit(Metadata.NONE);
+        HDMnemonicKeystore first=HDMnemonicKeystore.create(m,oldPass,words,hd.path("path").asText());
+        HDMnemonicKeystore second=HDMnemonicKeystore.create(m.clone(),otherPass,words,hd.path("path").asText());
+        check(first.getXpub().equals(hd.path("xpub").asText()),"Packaged HD xpub");
+        check(new Wallet(first).newReceiveAddress(7).equals(hd.path("addresses").path("7").asText()),"Packaged HD receive");
+        byte[] expected=first.decryptCiphertext(oldPass);
+        check(new String(expected,StandardCharsets.UTF_8).equals(hd.path("xprv").asText()),"Packaged HD xprv");
+
+        JsonNode evm=fixture.path("v3").get(0);
+        Metadata vmeta=new Metadata("ETHEREUM","MAINNET","public-fixture","");vmeta.setSource(Metadata.FROM_MNEMONIC);
+        V3MnemonicKeystore inconsistent=V3MnemonicKeystore.create(vmeta,oldPass,words,evm.path("path").asText());
+        String original=inconsistent.getAddress();
+        inconsistent.setMnemonicPath(fixture.path("altered").path("evmPath").asText());
+        boolean rejected=false;
+        try{inconsistent.changePassword(oldPass,newPass);}catch(TokenException e){rejected=true;}
+        check(rejected && original.equals(inconsistent.getAddress()) && inconsistent.verifyPassword(oldPass)
+                && !inconsistent.verifyPassword(newPass),"Packaged inconsistent mnemonic rotation rejected");
+
+        // Distinct synthetic records for the same address may occur in
+        // historical backup sets; rotation must target the requested ID.
+        Path dir=Files.createTempDirectory("tokencore-rc29-public-fixture");
+        Path walletDir=Files.createDirectories(dir.resolve("wallets"));
+        try {
+            Path a=walletDir.resolve(first.getId()+".json"),b=walletDir.resolve(second.getId()+".json");
+            mapper.writeValue(a.toFile(),first);mapper.writeValue(b.toFile(),second);
+            WalletManager.storage=()->dir.toFile();
+            WalletManager.scanWallets();
+            check(WalletManager.getKeyMap().size()==2,"Packaged two historical IDs");
+            String selected=WalletManager.findWalletByAddress("BITCOIN",first.getAddress()).getId();
+            boolean chooseFirst=!selected.equals(first.getId());
+            IMTKeystore target=chooseFirst?first:second, other=chooseFirst?second:first;
+            String targetPw=chooseFirst?oldPass:otherPass, untouchedPw=chooseFirst?otherPass:oldPass;
+            Path targetPath=chooseFirst?a:b, otherPath=chooseFirst?b:a;
+            byte[] targetBefore=Files.readAllBytes(targetPath), otherBefore=Files.readAllBytes(otherPath);
+            WalletManager.changePassword(target.getId(),targetPw,newPass);
+            WalletManager.scanWallets();
+            Wallet changed=WalletManager.mustFindWalletById(target.getId());
+            Wallet untouched=WalletManager.mustFindWalletById(other.getId());
+            check(changed.getKeystore().verifyPassword(newPass)&&!changed.getKeystore().verifyPassword(targetPw),"Packaged target password");
+            check(untouched.getKeystore().verifyPassword(untouchedPw)&&!untouched.getKeystore().verifyPassword(newPass),"Packaged other password");
+            check(!Arrays.equals(targetBefore,Files.readAllBytes(targetPath))
+                    && Arrays.equals(otherBefore,Files.readAllBytes(otherPath)),"Packaged exact ID persistence");
+            check(Arrays.equals(expected,changed.decryptMainKey(newPass)),"Packaged original primary retained");
+        }finally{
+            Arrays.fill(expected,(byte)0);
+            WalletManager.clearKeystoreMap(); WalletManager.storage=null;
+            // Only temporary, publicly known test fixture files are removed.
+            try(java.util.stream.Stream<Path> paths=Files.walk(dir)){
+                Path[] entries=paths.sorted(java.util.Comparator.reverseOrder()).toArray(Path[]::new);
+                for(Path entry:entries)Files.deleteIfExists(entry);
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -125,6 +196,7 @@ public class CoreConsumer {
                     && result.getSignedTx().equals(v.path("raw").asText()), "CW20 signed bytes");
         }
         legacyCompatibility(args);
-        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS vectors, legacy BTC/EOS addresses and 5 structured EOS fixtures");
+        mnemonicIntegrity(args);
+        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID mnemonic rotation");
     }
 }

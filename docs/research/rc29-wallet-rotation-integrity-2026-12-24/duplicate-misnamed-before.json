@@ -1,0 +1,30 @@
+{
+  "HD duplicate" : {
+    "targetFileChanged" : false,
+    "otherFileChanged" : true,
+    "targetNewPassword" : false,
+    "targetOldPassword" : true,
+    "otherOldPassword" : false,
+    "otherNewPassword" : true
+  },
+  "V3Mnemonic duplicate" : {
+    "targetFileChanged" : false,
+    "otherFileChanged" : true,
+    "targetNewPassword" : false,
+    "targetOldPassword" : true,
+    "otherOldPassword" : false,
+    "otherNewPassword" : true
+  },
+  "HD misnamed" : {
+    "accepted" : true,
+    "firstFileChanged" : false,
+    "secondFileChanged" : true,
+    "recordCount" : 1
+  },
+  "V3Mnemonic misnamed" : {
+    "accepted" : true,
+    "firstFileChanged" : false,
+    "secondFileChanged" : true,
+    "recordCount" : 1
+  }
+}

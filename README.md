@@ -59,7 +59,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.28`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.29`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -68,7 +68,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.28 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.29 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
@@ -194,7 +194,7 @@ supported scalar interval is the full SEC 1 range from 1 through n−1; the SDK
 does not reduce invalid values modulo the curve order. Never use public
 boundary fixtures as production keys.
 
-The RC28 compatibility research migrates the ordinary legacy Bitcoin-family
+The RC28 compatibility research inherited by this candidate migrates the ordinary legacy Bitcoin-family
 byte/hex and WIF address paths, reconstructed software signing keys, and
 legacy EOS K1 public-key derivation to the maintained scalar provider too.
 The legal scalar 1 endpoint now works on those tested paths; invalid values
@@ -210,6 +210,17 @@ SpongyCastle signer classes, EOS4J dependency and externally supplied ECKey
 signers still have separate migration limits. See the [RC28 research acceptance record](docs/research/rc28-legacy-key-boundary-2026-12-24/README.md).
 Offline address/signature compatibility does not establish network settlement
 or independently audited custody.
+
+RC29 further makes legacy mnemonic password changes verify the existing
+authenticated key, address and HD xpub, reject inconsistent recovery
+metadata and preserve the requested original file ID even when another
+valid historical record has the same address. HD receive derivation
+checks the public account's initial address first. This is an explicit
+same-identity guard, not a new HD algorithm, recovery/identity migration
+or proof that two simultaneously altered public fields are authenticated.
+See the [RC29 candidate acceptance evidence](docs/research/rc29-wallet-rotation-integrity-2026-12-24/README.md).
+Frozen official RC28 remains unchanged and contains the reproduced defects;
+do not deploy it as a fully accepted wallet candidate.
 
 ### Native SegWit on Bitcoin
 

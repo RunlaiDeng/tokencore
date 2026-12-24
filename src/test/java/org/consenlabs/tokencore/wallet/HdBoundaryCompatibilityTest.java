@@ -3,6 +3,8 @@ package org.consenlabs.tokencore.wallet;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.InputStream;
 import java.nio.file.Path;
@@ -10,6 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HdBoundaryCompatibilityTest {
     @TempDir Path tempDir;
+    private KeystoreStorage previous;
+    @BeforeEach void saveStorage() { previous=WalletManager.storage; }
+    @AfterEach void restoreStorage() { WalletManager.clearKeystoreMap(); WalletManager.storage=previous; }
 
     @Test void preservesNormalIndependentDerivationAndRejectsInconsistentBackupMetadata() throws Exception {
         JsonNode vectors;

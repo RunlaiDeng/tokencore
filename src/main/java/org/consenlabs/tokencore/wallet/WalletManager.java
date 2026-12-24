@@ -31,6 +31,7 @@ import java.nio.file.LinkOption;
 import java.util.regex.Pattern;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class WalletManager {
@@ -67,6 +68,34 @@ public class WalletManager {
     public static void changePassword(String id, String oldPassword, String newPassword) {
         IMTKeystore keystore = mustFindKeystoreById(id);
         IMTKeystore newKeystore = (IMTKeystore) keystore.changePassword(oldPassword, newPassword);
+        if (keystore instanceof HDMnemonicKeystore || keystore instanceof V3MnemonicKeystore) {
+            // Password rotation targets the requested persisted ID, not an
+            // address lookup. Two separately restored backup records may
+            // share an address, so flushWallet(..., true) can select the
+            // wrong file and overwrite another valid wallet.
+            if (newKeystore == null || !id.equals(newKeystore.getId())
+                    || !Objects.equals(keystore.getAddress(), newKeystore.getAddress())) {
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+            }
+            File target = generateWalletFile(id);
+            if (!java.nio.file.Files.isRegularFile(target.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+            }
+            // A loaded historic backup may have been copied under the wrong
+            // filename. Never overwrite a record whose own ID differs.
+            try {
+                IMTKeystore persisted = READ_MAPPER.readValue(target, keystore.getClass());
+                if (!id.equals(persisted.getId())
+                        || !Objects.equals(keystore.getAddress(), persisted.getAddress())) {
+                    throw new TokenException(Messages.WALLET_INVALID_KEYSTORE);
+                }
+            } catch (IOException ex) {
+                throw new TokenException(Messages.WALLET_INVALID_KEYSTORE, ex);
+            }
+            writeToFile(newKeystore, target);
+            keystoreMap.put(id, newKeystore);
+            return;
+        }
         flushWallet(newKeystore, true);
     }
 
