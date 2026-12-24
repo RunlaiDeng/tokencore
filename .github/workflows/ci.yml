@@ -12,7 +12,9 @@ permissions:
 jobs:
   build:
     name: Build with Java ${{ matrix.java }}
-    runs-on: ubuntu-latest
+    # 24.04 supplies the Java 8 runtime as well as the 11/21/25 JDKs.
+    # The ubuntu-latest 26.04 image no longer includes Java 8.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -24,13 +26,26 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          java-version: |
-            8
-            11
-            ${{ matrix.java }}
-          distribution: temurin
+      - name: Select and verify image-provided Java toolchains
+        shell: bash
+        env:
+          BUILD_JAVA: ${{ matrix.java }}
+        run: |
+          set -euo pipefail
+          for major in 8 11 "$BUILD_JAVA"; do
+            var="JAVA_HOME_${major}_X64"
+            home="${!var:?Missing image-provided JDK $major}"
+            test -x "$home/bin/java"
+            test -x "$home/bin/javac"
+            expected="$major"
+            if [[ "$major" == 8 ]]; then expected=1.8; fi
+            actual="$("$home/bin/java" -XshowSettings:properties -version 2>&1 | awk '$1 == "java.specification.version" { print $3 }')"
+            test "$actual" = "$expected"
+            "$home/bin/java" -version
+          done
+          var="JAVA_HOME_${BUILD_JAVA}_X64"
+          printf 'JAVA_HOME=%s\n' "${!var}" >> "$GITHUB_ENV"
+          printf '%s/bin\n' "${!var}" >> "$GITHUB_PATH"
 
       - uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
         with:

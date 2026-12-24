@@ -70,7 +70,12 @@ successful, establish candidate reproducibility only. Do not publish stable
    Maven archive and Maven Central, in both Gradle module and Maven POM-only
    modes (no project classpath). Exercise the core on Java 8 and the four
    modules together on Java 11 using the independent SDK fixtures. Run
-   java-wallet against the exact candidate Maven ZIP and compare its hash.
+   java-wallet against the exact candidate Maven ZIP and compare its hash. The candidate
+   verification CI selects the preinstalled, image-managed JDKs from GitHub's
+   `ubuntu-24.04` runner and verifies their actual Java majors before building.
+   This includes Java 8, which the current `ubuntu-latest` image does not supply,
+   and avoids resolving JDK downloads at job runtime. The manual stable-release
+   workflow is separate and is not run by candidate CI.
 2. Build the staged artifact on the exact tracked source tree. The archive
    contains a versioned JAR, POM, Gradle module, sources and Javadoc for each
    artifact. Each asset,
