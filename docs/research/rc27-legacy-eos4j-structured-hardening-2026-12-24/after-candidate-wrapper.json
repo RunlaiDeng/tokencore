@@ -1,0 +1,163 @@
+{
+  "transfer-ascii" : {
+    "txHash" : "",
+    "keyReads" : 1,
+    "decryptedCleared" : true,
+    "request" : {
+      "compression" : "none",
+      "transaction" : {
+        "expiration" : "2023-11-14T22:14:50",
+        "ref_block_num" : 12345,
+        "ref_block_prefix" : 1357913579,
+        "net_usage_words" : 0,
+        "max_cpu_usage_ms" : 0,
+        "delay_sec" : 0,
+        "context_free_actions" : [ ],
+        "actions" : [ {
+          "account" : "fixturecoin",
+          "name" : "transfer",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b1042a0595d9dbb5b0c3000000000000004545354000000000c666978747572652d6f6e6c79"
+        } ],
+        "transaction_extensions" : [ ]
+      },
+      "signatures" : [ "SIG_K1_K9uPJMvVqtwuyZ9L4C4DXb8Z2DuRWGn3zQXTAxz2eH6ja8w6FAPxcjsRzF19wpdhmdHpYTLbbwWGCLrvuzUPgXLdm5qWv8" ]
+    },
+    "status" : "ok"
+  },
+  "transfer-bmp-tapos" : {
+    "txHash" : "",
+    "keyReads" : 1,
+    "decryptedCleared" : true,
+    "request" : {
+      "compression" : "none",
+      "transaction" : {
+        "expiration" : "2040-01-01T00:01:30",
+        "ref_block_num" : 17185,
+        "ref_block_prefix" : 4275878552,
+        "net_usage_words" : 0,
+        "max_cpu_usage_ms" : 0,
+        "delay_sec" : 0,
+        "context_free_actions" : [ ],
+        "actions" : [ {
+          "account" : "fixturecoin",
+          "name" : "transfer",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b1042a0595d9dbb5b010000000000000008464f4f0000000009e59088e6889020c3a9"
+        } ],
+        "transaction_extensions" : [ ]
+      },
+      "signatures" : [ "SIG_K1_KYAEjfKvEz2aWvdaqZizZfQd6fFKCC7j43yAdJnHnme3SYMUr5dKHNoBcf1Vt3sWpyswjaARPfNN54gjDXDnYzM9HyP1La" ]
+    },
+    "status" : "ok"
+  },
+  "transfer-boundary-memo" : {
+    "txHash" : "",
+    "keyReads" : 1,
+    "decryptedCleared" : true,
+    "request" : {
+      "compression" : "none",
+      "transaction" : {
+        "expiration" : "2023-11-14T22:14:50",
+        "ref_block_num" : 65535,
+        "ref_block_prefix" : 4294967295,
+        "net_usage_words" : 0,
+        "max_cpu_usage_ms" : 0,
+        "delay_sec" : 0,
+        "context_free_actions" : [ ],
+        "actions" : [ {
+          "account" : "fixturecoin",
+          "name" : "transfer",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b1042a0595d9dbb5b0100000000000000124445430000000080026d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d"
+        } ],
+        "transaction_extensions" : [ ]
+      },
+      "signatures" : [ "SIG_K1_KaWqwH5tuqA9RTEmeBogaBPM19hJfPio2MfFSaS4T7thfVLzGESAxAJvaUG72FgVvqM685yHPFKM8srTxEwmzx5nUfYCpR" ]
+    },
+    "status" : "ok"
+  },
+  "create-basic" : {
+    "txHash" : "",
+    "keyReads" : 1,
+    "decryptedCleared" : true,
+    "request" : {
+      "compression" : "none",
+      "transaction" : {
+        "expiration" : "2023-11-14T22:14:50",
+        "ref_block_num" : 12345,
+        "ref_block_prefix" : 1357913579,
+        "net_usage_words" : 0,
+        "max_cpu_usage_ms" : 0,
+        "delay_sec" : 0,
+        "context_free_actions" : [ ],
+        "actions" : [ {
+          "account" : "eosio",
+          "name" : "newaccount",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b902742465d9dbb5b01000000010003774ae7f858a9411e5ef4246b70c65aac5649980be5c17891bbec17895da008cb0100000001000000010003774ae7f858a9411e5ef4246b70c65aac5649980be5c17891bbec17895da008cb01000000"
+        }, {
+          "account" : "eosio",
+          "name" : "buyrambytes",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b902742465d9dbb5b00100000"
+        } ],
+        "transaction_extensions" : [ ]
+      },
+      "signatures" : [ "SIG_K1_KVaFxV9AWmzyeXwWS8Z52MAyFpE2VWmmhhdq4VQNheYPKGaQQMxbK6Xd44txKysywicrMPk58JtvenxjvjsCcwVQKPfvX8" ]
+    },
+    "status" : "ok"
+  },
+  "create-high-tapos" : {
+    "txHash" : "",
+    "keyReads" : 1,
+    "decryptedCleared" : true,
+    "request" : {
+      "compression" : "none",
+      "transaction" : {
+        "expiration" : "2040-01-01T00:01:30",
+        "ref_block_num" : 65535,
+        "ref_block_prefix" : 2271560481,
+        "net_usage_words" : 0,
+        "max_cpu_usage_ms" : 0,
+        "delay_sec" : 0,
+        "context_free_actions" : [ ],
+        "actions" : [ {
+          "account" : "eosio",
+          "name" : "newaccount",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b20f244465d9dbb5b01000000010003774ae7f858a9411e5ef4246b70c65aac5649980be5c17891bbec17895da008cb0100000001000000010003774ae7f858a9411e5ef4246b70c65aac5649980be5c17891bbec17895da008cb01000000"
+        }, {
+          "account" : "eosio",
+          "name" : "buyrambytes",
+          "authorization" : [ {
+            "actor" : "fixtureowner",
+            "permission" : "active"
+          } ],
+          "data" : "70d5e4545d9dbb5b20f244465d9dbb5b00000100"
+        } ],
+        "transaction_extensions" : [ ]
+      },
+      "signatures" : [ "SIG_K1_KbwjnjMi4J4rWhCbcqGYPp4Y3GsqAQERQc8ia2QwvbqkJWjLEs3PAf5oX4wT5T7bBK4xLzou2PABwNLHEMFWBPWmT6XkfK" ]
+    },
+    "status" : "ok"
+  }
+}

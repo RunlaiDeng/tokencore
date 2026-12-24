@@ -1,18 +1,11 @@
 package org.consenlabs.tokencore.wallet.transaction;
 
-import io.eblock.eos4j.OfflineSign;
 import io.eblock.eos4j.api.vo.SignParam;
-import io.eblock.eos4j.ese.Action;
-import io.eblock.eos4j.ese.DataParam;
-import io.eblock.eos4j.ese.DataType;
-import io.eblock.eos4j.utils.ByteUtils;
 import org.consenlabs.tokencore.foundation.crypto.Hash;
 import org.consenlabs.tokencore.foundation.utils.ByteUtil;
 import org.consenlabs.tokencore.foundation.utils.NumericUtil;
 import org.consenlabs.tokencore.wallet.Wallet;
-import org.consenlabs.tokencore.wallet.WalletManager;
 import org.consenlabs.tokencore.wallet.keystore.V3Keystore;
-import org.consenlabs.tokencore.wallet.model.TokenException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,16 +40,8 @@ public class EOSTransaction implements TransactionSigner {
     }
 
     public TxSignResult signTransaction(String password, Wallet wallet) {
-        String pubKey=wallet.getKeyPathPrivates().get(0).getPublicKey();
-        String priKey = NumericUtil.bytesToHex(wallet.decryptPrvKeyFor(pubKey, password));
-        OfflineSign sign = new OfflineSign();
-        try {
-            String content = sign.transfer(signParam, priKey, contractAccount,
-                    from, to, quantity, memo);
-            return new TxSignResult(content, "");
-        } catch (Exception e) {
-            throw new TokenException(String.format("签名失败 原因:%s",e.getMessage()));
-        }
+        return LegacyEosStructuredSigner.transfer(signParam, contractAccount, from, to,
+                quantity, memo).sign(password, wallet);
     }
 
 

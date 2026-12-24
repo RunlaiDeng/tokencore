@@ -1,0 +1,22 @@
+{
+  "transfer-ascii" : {
+    "status" : "error",
+    "exception" : "TokenException"
+  },
+  "transfer-bmp-tapos" : {
+    "status" : "error",
+    "exception" : "TokenException"
+  },
+  "transfer-boundary-memo" : {
+    "status" : "error",
+    "exception" : "TokenException"
+  },
+  "create-basic" : {
+    "status" : "error",
+    "exception" : "TokenException"
+  },
+  "create-high-tapos" : {
+    "status" : "error",
+    "exception" : "TokenException"
+  }
+}
