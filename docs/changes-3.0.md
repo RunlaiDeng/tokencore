@@ -38,7 +38,9 @@ a particular address, transaction type or network.
   with classic addresses. RC33 adds opt-in [Stellar CreateAccount](stellar-account-creation.md)
   for a new G-account. RC34 adds the standalone Java 8
   [Bitcoin witness address codec](bitcoin-witness-addresses.md), without
-  widening any signer or wallet route. RC27–RC33 coordinates remain frozen.
+  widening any signer or wallet route. RC35 adds independent, explicitly prefixed
+  [SS58 AccountId32 formatting](ss58-accountid32.md), not wider Polkadot signing
+  or service support. RC27–RC34 coordinates remain frozen.
   This candidate retains correct compile-scope metadata for public EOS4J and Guava types.
   The old service's
   historical tags/cache are not a dependency of this candidate. The EOS

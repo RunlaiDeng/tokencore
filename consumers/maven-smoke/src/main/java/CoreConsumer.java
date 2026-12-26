@@ -6,6 +6,7 @@ import io.eblock.eos4j.api.vo.SignParam;
 import org.bitcoinj.crypto.ChildNumber;
 import org.consenlabs.tokencore.wallet.address.BitcoinCashAddress;
 import org.consenlabs.tokencore.wallet.address.StellarMuxedAddress;
+import org.consenlabs.tokencore.wallet.address.Ss58AccountId32;
 import org.consenlabs.tokencore.wallet.model.BIP44Util;
 import org.consenlabs.tokencore.wallet.transaction.CosmosCw20Transfer;
 import org.consenlabs.tokencore.wallet.transaction.EOSCreateAccount;
@@ -291,6 +292,16 @@ public class CoreConsumer {
                 .encode().equals(main), "Packaged BIP350 lowercase encoding");
     }
 
+    static void ss58AccountFormats(String[] args) throws Exception {
+        packaged(Ss58AccountId32.class, "tokencore", args);
+        String kusama = "HNZata7iMYWmk5RvZRTiAsSDhV8366zq2YGb3tLH5Upf74F";
+        String substrate = "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY";
+        byte[] account = Ss58AccountId32.decode(2, kusama);
+        check(Arrays.equals(account, NumericUtil.hexToBytes(
+                "d43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d")), "Packaged SS58 AccountId32 bytes");
+        check(Ss58AccountId32.encode(42, account).equals(substrate), "Packaged SS58 prefix conversion");
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -322,6 +333,7 @@ public class CoreConsumer {
         stellarMuxedRecipients(args);
         stellarAccountCreation(args);
         bitcoinWitnessAddresses(args);
-        System.out.println("Packaged core: public linkage, BCH and BIP350 addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
+        ss58AccountFormats(args);
+        System.out.println("Packaged core: public linkage, BCH, BIP350 and SS58 AccountId32 addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }
