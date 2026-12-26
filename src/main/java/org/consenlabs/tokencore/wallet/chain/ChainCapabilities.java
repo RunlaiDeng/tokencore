@@ -14,7 +14,7 @@ public final class ChainCapabilities {
         POST_QUANTUM_SIGNATURE, NATIVE_SEGWIT_TRANSFER, TOKEN_ACCOUNT_PROVISIONING, IBC_CLASSIC_TRANSFER,
         XCM_PEOPLE_DOT_TELEPORT_SIGNING, ATOMIC_TOKEN_ACCOUNT_PAYMENT, ATOMIC_TOKEN_2022_FEE_PAYMENT,
         POST_QUANTUM_MNEMONIC_DERIVATION, TRUSTLINE_SETUP, XRP_X_ADDRESS, FILECOIN_BLS_RECIPIENT, FILECOIN_FEVM_RECIPIENT, BCH_CASHADDR, BCH_P2PKH_UTXOS, COSMOS_CW20_TRANSFER,
-        STELLAR_MUXED_RECIPIENT
+        STELLAR_MUXED_RECIPIENT, XRP_NETWORK_ID_PAYMENT
     }
 
     public enum Level {
@@ -77,7 +77,8 @@ public final class ChainCapabilities {
                         Feature.TOKEN_TRANSFER, Feature.COSMOS_CW20_TRANSFER);
                 break;
             case XRP:
-                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER, Feature.XRP_X_ADDRESS);
+                mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,
+                        Feature.XRP_X_ADDRESS, Feature.XRP_NETWORK_ID_PAYMENT);
                 break;
             case APTOS:
                 mark(result, Level.LOCAL_TESTED, Feature.ADDRESS, Feature.NATIVE_TRANSFER,

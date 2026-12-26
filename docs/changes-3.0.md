@@ -33,9 +33,11 @@ a particular address, transaction type or network.
   GitHub Release ZIP) under the
   io.github.runlaideng group, pinned Maven Central dependencies,
   corresponding GPLv3 source, and checksums. No historical JitPack build is
-  required or altered. RC31 is a separate candidate for explicit Stellar
-  M-address recipients (existing RC27–RC30 coordinates remain frozen) and retains correct
-  compile-scope metadata for public EOS4J and Guava types. The old service's
+  required or altered. RC31 added explicit Stellar M-address recipients.
+  RC32 adds opt-in [XRPL native Payment NetworkID](xrp-network-id.md) signing
+  with classic addresses. RC27–RC31 coordinates remain frozen. This candidate
+  retains correct compile-scope metadata for public EOS4J and Guava types.
+  The old service's
   historical tags/cache are not a dependency of this candidate. The EOS
   transport uses patched OkHttp 4.12.1. The
   unused obsolete BIP70 HTTP transport was removed; BIP70 is not a

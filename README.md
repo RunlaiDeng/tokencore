@@ -39,7 +39,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Filecoin | Protocol-1 addresses and encrypted keys | Offline secp256k1 source to native f1/f3 or explicit FEVM recipient, canonical CBOR, CIDv1 and recoverable RSV signature |
 | Solana | Base58 addresses, explicit English BIP-39 paths and verified CLI keypair import | Offline SOL, checked SPL/restricted Token-2022, standalone ATA creation or atomic create + pay with an explicit fee profile; legacy or static-key v0 |
 | Cosmos SDK | Standard secp256k1 Bech32 account addresses | Offline bank `MsgSend`, reviewed classic ICS-20 `MsgTransfer`, and CW20 payment with direct sign mode |
-| XRP Ledger | Ed25519 classic addresses and checked X-addresses | Offline native XRP Payment with expiry and optional or X-address destination tag |
+| XRP Ledger | Ed25519 classic addresses and checked X-addresses | Offline native XRP Payment with expiry and optional or X-address destination tag; opt-in [signed NetworkID](docs/xrp-network-id.md) with classic recipients |
 | Aptos | Ed25519 or opt-in AIP-137 SLH-DSA-SHA2-128s original SingleKey address; explicit SLH-DSA mnemonic recovery | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
@@ -59,7 +59,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.31`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.32`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -68,7 +68,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.31 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.32 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 

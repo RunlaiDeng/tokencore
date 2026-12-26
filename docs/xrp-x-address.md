@@ -27,7 +27,7 @@ classic-address constructors and signed wire format are unchanged.
 `MAINNET` accepts the `X` address prefix and `TEST_NETWORK` the `T` prefix.
 The latter does not identify an individual test network. Prefix validation is
 local input validation, not on-chain replay protection. The signed
-transaction has no `NetworkID`; it does not cover chains that require one.
+transaction has no `NetworkID`; it does not cover chains that require one. For those networks, review the decoded fields and use the separate [classic-address NetworkID factory](xrp-network-id.md).
 The caller independently verifies the actual chain, recipient and tag,
 sender state, fee, and expiry. Check whether the recipient requires a tag
 before initiating payment. The SDK does not discover tags, prepare network

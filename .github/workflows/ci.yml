@@ -100,6 +100,15 @@ jobs:
           cmp src/test/resources/stellar-credit-reference.json "$RUNNER_TEMP/stellar-credit.json"
           cmp src/test/resources/stellar-muxed-payment-reference.json "$RUNNER_TEMP/stellar-muxed.json"
 
+      - name: Regenerate independent XRPL X-address and NetworkID payment fixtures
+        if: matrix.java == '21'
+        run: |
+          npm ci --prefix interop/xrp --ignore-scripts --no-audit --no-fund
+          node interop/xrp/generate-xaddress-vectors.mjs > "$RUNNER_TEMP/xrp-xaddresses.json"
+          node interop/xrp/generate-network-id-vectors.mjs > "$RUNNER_TEMP/xrp-network-id.json"
+          cmp src/test/resources/xrp-xaddress-reference.json "$RUNNER_TEMP/xrp-xaddresses.json"
+          cmp src/test/resources/xrp-network-id-reference.json "$RUNNER_TEMP/xrp-network-id.json"
+
       - name: Verify packaged Cosmos CW20 transfers with CosmJS
         if: matrix.java == '21'
         run: |

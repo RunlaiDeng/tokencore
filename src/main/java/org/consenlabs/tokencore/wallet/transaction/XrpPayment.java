@@ -16,10 +16,12 @@ import java.util.Locale;
 /**
  * A single-signed XRP Ledger native Payment signed offline with Ed25519.
  * Supports classic addresses, explicit fee/sequence/last-ledger values and an optional destination tag.
- * This format omits NetworkID and is not valid for sidechains that require it.
+ * The legacy constructor and X-address factory omit NetworkID.
+ * The explicit classic-address factory includes it for a reviewed network that requires it.
  */
 public final class XrpPayment {
     private static final long UINT32_MAX = 0xffffffffL;
+    private static final long LAST_NETWORK_ID_OMITTING_FIELD = 1024;
     private static final long MAX_DROPS = 100_000_000_000_000_000L;
     private static final long POSITIVE_XRP_AMOUNT = 0x4000000000000000L;
     private static final byte[] SIGN_PREFIX = {0x53, 0x54, 0x58, 0x00};
@@ -33,10 +35,17 @@ public final class XrpPayment {
     private final long sequence;
     private final long lastLedgerSequence;
     private final Long destinationTag;
+    private final Long networkId;
 
     public XrpPayment(String account, String destination, long amountDrops, long feeDrops, long sequence,
                       long lastLedgerSequence, Long destinationTag) {
+        this(account, destination, amountDrops, feeDrops, sequence, lastLedgerSequence, destinationTag, null);
+    }
+
+    private XrpPayment(String account, String destination, long amountDrops, long feeDrops, long sequence,
+                       long lastLedgerSequence, Long destinationTag, Long networkId) {
         this.account = account;
+        this.networkId = networkId;
         this.from = XrpAddressCreator.decodeClassic(account);
         this.to = XrpAddressCreator.decodeClassic(destination);
         this.amountDrops = drops("amount", amountDrops);
@@ -67,6 +76,22 @@ public final class XrpPayment {
                 lastLedgerSequence, recipient.getDestinationTag());
     }
 
+    /**
+     * Build a native payment to a classic address with a reviewed numeric NetworkID.
+     * XRPL requires this field for IDs 1025 through uint32 max and forbids it for
+     * IDs 0 through 1024. Use the ordinary classic constructor for the latter.
+     * This offline factory does not discover or verify the network.
+     */
+    public static XrpPayment forNetworkId(String account, String destination, long networkId,
+                                          long amountDrops, long feeDrops, long sequence, long lastLedgerSequence,
+                                          Long destinationTag) {
+        if (networkId <= LAST_NETWORK_ID_OMITTING_FIELD || networkId > UINT32_MAX) {
+            throw new IllegalArgumentException("Explicit XRP NetworkID must be between 1025 and 4294967295");
+        }
+        return new XrpPayment(account, destination, amountDrops, feeDrops, sequence, lastLedgerSequence,
+                destinationTag, networkId);
+    }
+
     /** Returns the canonical signed binary transaction in uppercase hex and its XRP Ledger tx ID. */
     public TxSignResult sign(byte[] ed25519Seed) {
         if (ed25519Seed == null || ed25519Seed.length != Ed25519PrivateKeyParameters.KEY_SIZE) {
@@ -91,6 +116,10 @@ public final class XrpPayment {
         // Canonical type / ordinal ordering per XRPL binary format.
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         write(out, new byte[] {0x12, 0x00, 0x00}); // UInt16 TransactionType=Payment
+        if (networkId != null) {
+            out.write(0x21); // UInt32 field 1, included in both signing preimage and final transaction.
+            writeBE(out, networkId, 4);
+        }
         out.write(0x22);
         writeBE(out, 0x80000000L, 4); // tfFullyCanonicalSig
         out.write(0x24);
