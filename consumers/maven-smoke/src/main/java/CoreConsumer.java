@@ -8,6 +8,7 @@ import org.consenlabs.tokencore.wallet.address.BitcoinCashAddress;
 import org.consenlabs.tokencore.wallet.address.StellarMuxedAddress;
 import org.consenlabs.tokencore.wallet.address.Ss58AccountId32;
 import org.consenlabs.tokencore.wallet.address.XdcAddress;
+import org.consenlabs.tokencore.wallet.address.TonPublicAddress;
 import org.consenlabs.tokencore.wallet.model.BIP44Util;
 import org.consenlabs.tokencore.wallet.transaction.CosmosCw20Transfer;
 import org.consenlabs.tokencore.wallet.transaction.EOSCreateAccount;
@@ -303,6 +304,22 @@ public class CoreConsumer {
         check(Ss58AccountId32.encode(42, account).equals(substrate), "Packaged SS58 prefix conversion");
     }
 
+    static void tonPublicAddressFormats(String[] args) throws Exception {
+        packaged(TonPublicAddress.class, "tokencore", args);
+        String master = "-1:538fa7cc24ff8eaa101d84a5f1ab7e832fe1d84b309cdfef4ee94373aac80f7d";
+        String published = "Ef9Tj6fMJP-OqhAdhKXxq36DL-HYSzCc3-9O6UNzqsgPfYFX";
+        TonPublicAddress.Friendly parsed = TonPublicAddress.decodeFriendly(published);
+        check(parsed.workchain() == -1 && parsed.toRaw().equals(master)
+                        && parsed.isBounceable() && !parsed.isTestOnly()
+                        && TonPublicAddress.encodeFriendly(master, true, false, true).equals(published),
+                "Packaged TON masterchain public address");
+        String test = "0f9Tj6fMJP-OqhAdhKXxq36DL-HYSzCc3-9O6UNzqsgPfWcY";
+        TonPublicAddress.Friendly testAddress = TonPublicAddress.decodeFriendly(test.replace('-', '+'));
+        check(testAddress.isTestOnly() && !testAddress.isBounceable()
+                        && testAddress.toRaw().equals(master) && testAddress.toFriendly(true).equals(test),
+                "Packaged TON public format flags");
+    }
+
     static void xdcAddressFormats(String[] args) throws Exception {
         packaged(XdcAddress.class, "tokencore", args);
         String xdc = "xdc71C7656EC7ab88b098defB751B7401B5f6d8976F";
@@ -349,6 +366,7 @@ public class CoreConsumer {
         bitcoinWitnessAddresses(args);
         ss58AccountFormats(args);
         xdcAddressFormats(args);
-        System.out.println("Packaged core: public linkage, BCH, BIP350, SS58 AccountId32 and XDC addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
+        tonPublicAddressFormats(args);
+        System.out.println("Packaged core: public linkage, BCH, BIP350, SS58 AccountId32, XDC and TON public addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }
