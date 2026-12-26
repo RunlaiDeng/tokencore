@@ -1,5 +1,10 @@
 # Tokencore 3.0: scope and limits
 
+RC38 adds [public receive-address checks](receive-address-review.md) and
+[EVM transaction review](evm-transaction-review.md), including a type-2
+unsigned digest. The existing signing APIs remain available. Review is
+opt-in and does not authorize or execute transactions.
+
 3.0 is a multi-protocol **offline SDK**, not a hosted wallet, custody system
 or a claim of feature equivalence with a consumer wallet. Use the
 [capability matrix](chain-capabilities.md) when deciding whether to enable

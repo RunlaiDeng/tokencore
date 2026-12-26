@@ -1,12 +1,17 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.37**. An Actions artifact does not become a
+RC38 adds [public receive-address checks](receive-address-review.md) and
+[EVM transaction review](evm-transaction-review.md), including a type-2
+unsigned digest. The existing signing APIs remain available. Review is
+opt-in and does not authorize or execute transactions.
+
+This source tree builds **3.0.0-rc.38**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.37`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.38`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -29,10 +34,10 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.37'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.37'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.37'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.37'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.38'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.38'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.38'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.38'  // Java 11+; native libsecp256k1
 }
 ```
 

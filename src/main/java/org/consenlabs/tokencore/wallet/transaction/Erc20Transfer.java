@@ -1,10 +1,8 @@
 package org.consenlabs.tokencore.wallet.transaction;
 
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import org.consenlabs.tokencore.foundation.crypto.Hash;
-import org.consenlabs.tokencore.foundation.utils.NumericUtil;
+import org.consenlabs.tokencore.wallet.address.EvmAddress;
 
 /** Build a standard ERC-20 transfer, not a blind arbitrary-calldata request. */
 public final class Erc20Transfer {
@@ -38,24 +36,9 @@ public final class Erc20Transfer {
     }
 
     private static String address(String field, String value) {
-        if (value == null || !value.matches("0x[0-9a-fA-F]{40}")) {
-            throw new IllegalArgumentException("Invalid Ethereum-compatible " + field + " address");
-        }
-        String address = value.substring(2);
-        String lower = address.toLowerCase(Locale.ROOT);
+        String lower = EvmAddress.toChecksum(value).substring(2).toLowerCase(Locale.ROOT);
         if (lower.equals(ZERO_ADDRESS)) {
             throw new IllegalArgumentException("Zero " + field + " is not accepted for ERC-20 payment");
-        }
-        if (!address.equals(lower) && !address.equals(address.toUpperCase(Locale.ROOT))) {
-            String hash = NumericUtil.bytesToHex(Hash.keccak256(lower.getBytes(StandardCharsets.US_ASCII)));
-            for (int i = 0; i < address.length(); i++) {
-                char c = lower.charAt(i);
-                if (c >= 'a' && c <= 'f') {
-                    if ((Character.digit(hash.charAt(i), 16) >= 8) != Character.isUpperCase(address.charAt(i))) {
-                        throw new IllegalArgumentException("Wrong EIP-55 checksum for " + field);
-                    }
-                }
-            }
         }
         return lower;
     }

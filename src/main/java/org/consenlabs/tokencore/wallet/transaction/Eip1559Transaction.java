@@ -13,7 +13,9 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -32,6 +34,7 @@ public class Eip1559Transaction implements TransactionSigner {
   private final BigInteger maxFeePerGas;
   private final BigInteger gasLimit;
   private final byte[] to;
+  private final String destinationSpelling;
   private final BigInteger value;
   private final byte[] data;
   private final List<AccessListEntry> accessList;
@@ -69,6 +72,9 @@ public class Eip1559Transaction implements TransactionSigner {
     }
     this.gasLimit = unsigned("gasLimit", gasLimit, 64, true);
     this.to = to == null || to.isEmpty() ? new byte[0] : decodeHex("to", to, 20);
+    // Keep the original case for EIP-55 validation at review time. Existing raw signing
+    // constructors accept unchecked hex, including 0X-prefixed and bare addresses.
+    this.destinationSpelling = this.to.length == 0 ? "" : "0x" + to.substring(to.length() - 40);
     this.value = unsigned("value", value, 256, false);
     this.data = data == null ? new byte[0] : decodeHex("data", data, -1);
     this.accessList = new ArrayList<>(Objects.requireNonNull(accessList, "accessList"));
@@ -91,6 +97,35 @@ public class Eip1559Transaction implements TransactionSigner {
     }
   }
 
+  /**
+   * Reviews this transaction's actual unsigned fields and includes the type-2 signing
+   * hash. The asserted sender is for display only and is not in that hash. Contract
+   * creation and nonempty access lists are outside the supported review profile.
+   */
+  public Map<String, String> review(BigInteger expectedChainId, String from) {
+    requireChainId(expectedChainId);
+    if (to.length == 0 || !accessList.isEmpty()) {
+      throw new IllegalArgumentException("Review requires a destination and an empty access list");
+    }
+    if (data.length > EvmTransactionReview.MAX_DATA_BYTES) {
+      throw new IllegalArgumentException("Calldata exceeds the review limit");
+    }
+    Map<String, String> fields = new LinkedHashMap<>();
+    fields.put("chainId", chainId.toString());
+    fields.put("expectedChainId", expectedChainId.toString());
+    fields.put("from", from);
+    fields.put("to", destinationSpelling);
+    fields.put("valueWei", value.toString());
+    fields.put("gasLimit", gasLimit.toString());
+    fields.put("maxFeePerGasWei", maxFeePerGas.toString());
+    fields.put("maxPriorityFeePerGasWei", maxPriorityFeePerGas.toString());
+    fields.put("data", "0x" + NumericUtil.bytesToHex(data));
+    Map<String, String> result = new LinkedHashMap<>(EvmTransactionReview.review(fields));
+    result.put("nonce", nonce.toString());
+    result.put("signingHash", "0x" + NumericUtil.bytesToHex(signingHash(unsignedList())));
+    return Collections.unmodifiableMap(result);
+  }
+
   /** Retains the original signature for callers with a 32-bit chain ID. */
   public String sign(int chainIdInt, byte[] privateKey) {
     return sign(BigInteger.valueOf(chainIdInt), privateKey).getSignedTx();
@@ -100,9 +135,7 @@ public class Eip1559Transaction implements TransactionSigner {
   public TxSignResult sign(BigInteger expectedChainId, byte[] privateKey) {
     requireChainId(expectedChainId);
     List<RlpType> all = unsignedList();
-    byte[] unsigned = RlpEncoder.encode(new RlpList(all));
-    byte[] hash = Hash.keccak256(ByteUtil.concat(new byte[] {(byte) TYPE_2}, unsigned));
-    SignatureData base = EthereumSign.signDigest(hash, privateKey);
+    SignatureData base = EthereumSign.signDigest(signingHash(all), privateKey);
     int yParity = base.getV() - 27;
     if (yParity < 0 || yParity > 1) {
       throw new IllegalStateException("Signer returned an unsupported Ethereum recovery parity");
@@ -113,6 +146,11 @@ public class Eip1559Transaction implements TransactionSigner {
     byte[] body = RlpEncoder.encode(new RlpList(all));
     String signed = NumericUtil.bytesToHex(ByteUtil.concat(new byte[] {(byte) TYPE_2}, body));
     return new TxSignResult(signed, NumericUtil.prependHexPrefix(Hash.keccak256(signed)));
+  }
+
+  private static byte[] signingHash(List<RlpType> fields) {
+    byte[] unsigned = RlpEncoder.encode(new RlpList(fields));
+    return Hash.keccak256(ByteUtil.concat(new byte[] {(byte) TYPE_2}, unsigned));
   }
 
   private void requireChainId(BigInteger expectedChainId) {

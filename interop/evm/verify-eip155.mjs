@@ -1,3 +1,4 @@
+import {verifyReview} from './verify-review.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -84,3 +85,4 @@ if(command){
     console.log(v.input.type===0?'EIP-155':'EIP-1559',v.input.chainId,'raw/hash/sender and chain binding verified');
   }
 }
+if(args.has('--classpath')) verifyReview(readFileSync(args.get('--classpath'),'utf8').trim());

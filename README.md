@@ -26,6 +26,23 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 离线示例，运行 `./gradlew clean build` 构建与测试。示例仅用公开测试密钥，
 不会广播交易；不要给示例地址转账。
 
+## Review before signing
+
+RC38 adds two keyless, local review APIs in the core JAR. They take public
+data only. Use the exact chain and network you selected independently.
+
+- [ReceiveAddressReview](docs/receive-address-review.md) checks nine address
+  families and surfaces routing fields such as an XRP destination tag or a
+  Stellar muxed ID. An address can be valid on several networks.
+- [EvmTransactionReview](docs/evm-transaction-review.md) decodes common
+  payment, approval, NFT and permit call shapes and calculates execution fee
+  caps in wei. For type 2 transactions use `tx.review(expectedChainId, from)`
+  to include the unsigned signing hash from that same transaction. Unknown
+  code, token decimals, authorization and balance changes need separate checks.
+
+中文：先独立选择网络，再用公开字段核对收款地址、授权对象和费用上限。
+这些方法不读取私钥，也不会连接节点。合约行为、实际到账和地址归属须另行核验。
+
 ## What is implemented
 
 | Family | Address / wallet | Transaction notes |
@@ -62,7 +79,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.37`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.38`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -71,7 +88,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.37 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.38 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 
