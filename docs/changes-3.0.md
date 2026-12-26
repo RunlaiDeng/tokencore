@@ -36,8 +36,10 @@ a particular address, transaction type or network.
   required or altered. RC31 added explicit Stellar M-address recipients.
   RC32 adds opt-in [XRPL native Payment NetworkID](xrp-network-id.md) signing
   with classic addresses. RC33 adds opt-in [Stellar CreateAccount](stellar-account-creation.md)
-  for a new G-account. RC27–RC32 coordinates remain frozen. This candidate
-  retains correct compile-scope metadata for public EOS4J and Guava types.
+  for a new G-account. RC34 adds the standalone Java 8
+  [Bitcoin witness address codec](bitcoin-witness-addresses.md), without
+  widening any signer or wallet route. RC27–RC33 coordinates remain frozen.
+  This candidate retains correct compile-scope metadata for public EOS4J and Guava types.
   The old service's
   historical tags/cache are not a dependency of this candidate. The EOS
   transport uses patched OkHttp 4.12.1. The

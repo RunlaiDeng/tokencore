@@ -31,7 +31,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Family | Address / wallet | Transaction notes |
 |---|---|---|
 | Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
-| Bitcoin | Legacy Base58, nested SegWit and explicit native P2WPKH | Legacy signing remains; new native P2WPKH uses explicit reviewed UTXOs and fee |
+| Bitcoin | Legacy Base58, nested SegWit, native P2WPKH and a separate [public witness address codec](docs/bitcoin-witness-addresses.md) | Legacy signing remains; native P2WPKH uses explicit reviewed UTXOs and fee |
 | Bitcoin Taproot (optional Java 11+ module) | BIP86 key-path output script | Offline review-gated PSBTv0 signing and finalization for one to four same-key BIP86 inputs; P2TR/P2WPKH destinations |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
 | Bitcoin Cash | Explicit P2PKH, P2SH20/32 CashAddress | Offline native BCH P2PKH spend, FORKID+UTXOS signatures verified in independent BCH VM |
@@ -50,8 +50,9 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | EOS | Existing legacy adapter | Retained for compatibility; no living-network revalidation in this candidate |
 
 The core JAR has no Taproot or PSBT signer; the optional Bitcoin module
-implements only the bounded flow listed above. No capability is implied for
-P2WSH, general PSBT, Solana address lookup tables, additional Token-2022
+implements only the bounded flow listed above. Recognizing a P2WSH or Taproot
+address does not enable spending through the codec. No capability is implied
+for general PSBT, Solana address lookup tables, additional Token-2022
 extensions, or other transaction formats not listed above. Use
 `ChainCapabilities.describe(chainType)` and the [coverage matrix](docs/chain-capabilities.md)
 instead of assuming that an address handler implies RPC, indexing, or full
@@ -59,7 +60,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.33`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.34`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -68,7 +69,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.33 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.34 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 

@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import org.bitcoinj.params.MainNetParams;
 import org.bitcoinj.params.TestNet3Params;
 import org.consenlabs.tokencore.wallet.address.BitcoinAddressCreator;
+import org.consenlabs.tokencore.wallet.address.BitcoinWitnessAddress;
 import org.consenlabs.tokencore.wallet.address.SegWitBitcoinAddressCreator;
 import org.consenlabs.tokencore.wallet.transaction.EOSKey;
 import org.consenlabs.tokencore.wallet.model.Metadata;
@@ -279,6 +280,17 @@ public class CoreConsumer {
         }
     }
 
+    static void bitcoinWitnessAddresses(String[] args) throws Exception {
+        packaged(BitcoinWitnessAddress.class, "tokencore", args);
+        String main = "bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0";
+        byte[] program = NumericUtil.hexToBytes("79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798");
+        BitcoinWitnessAddress decoded = BitcoinWitnessAddress.decode(BitcoinWitnessAddress.Prefix.MAINNET, main);
+        check(decoded.getVersion() == 1 && Arrays.equals(decoded.getProgram(), program),
+                "Packaged BIP350 Taproot program");
+        check(BitcoinWitnessAddress.fromProgram(BitcoinWitnessAddress.Prefix.MAINNET, 1, program)
+                .encode().equals(main), "Packaged BIP350 lowercase encoding");
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -309,6 +321,7 @@ public class CoreConsumer {
         rawRotationIntegrity(args);
         stellarMuxedRecipients(args);
         stellarAccountCreation(args);
-        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
+        bitcoinWitnessAddresses(args);
+        System.out.println("Packaged core: public linkage, BCH and BIP350 addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }

@@ -2,7 +2,7 @@ package org.consenlabs.tokencore.wallet.address;
 
 /** Bech32 checksum and fixed account/witness or explicitly selected contract payload. */
 final class Bech32Hash160 {
-    private static final String ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+    static final String ALPHABET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
     private static final int[] GENERATORS = {0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3};
 
     private Bech32Hash160() {}
@@ -75,7 +75,7 @@ final class Bech32Hash160 {
         return result.toString();
     }
 
-    private static int prefixState(String prefix) {
+    static int prefixState(String prefix) {
         int state = 1;
         for (int i = 0; i < prefix.length(); i++) state = step(state, prefix.charAt(i) >>> 5);
         state = step(state, 0);
@@ -83,7 +83,7 @@ final class Bech32Hash160 {
         return state;
     }
 
-    private static int step(int previous, int digit) {
+    static int step(int previous, int digit) {
         int top = previous >>> 25;
         int state = ((previous & 0x1ffffff) << 5) ^ digit;
         for (int i = 0; i < GENERATORS.length; i++) {
