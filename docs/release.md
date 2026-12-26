@@ -1,12 +1,12 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.32**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.33**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.32`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.33`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -29,10 +29,10 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.32'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.32'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.32'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.32'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.33'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.33'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.33'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.33'  // Java 11+; native libsecp256k1
 }
 ```
 
@@ -59,7 +59,9 @@ chain certification or external signer audit. RC31 adds separate
 [Stellar muxed payment recipient APIs](stellar-muxed-recipients.md) without
 changing the existing G-address methods or rewriting RC30 artifacts. RC32 adds
 an opt-in [XRPL native payment NetworkID](xrp-network-id.md) without rewriting
-RC31 artifacts or changing legacy signing bytes.
+RC31 artifacts or changing legacy signing bytes. RC33 adds the separate
+[unsponsored Stellar CreateAccount](stellar-account-creation.md) signer
+without altering payment/trustline bytes or rewriting RC32 artifacts.
 Official CI artifacts and the downstream exact-artifact smoke tests, when
 successful, establish candidate reproducibility only. Do not publish stable
 3.0.0 until separate review and joint acceptance.

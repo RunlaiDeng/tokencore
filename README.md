@@ -43,7 +43,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Aptos | Ed25519 or opt-in AIP-137 SLH-DSA-SHA2-128s original SingleKey address; explicit SLH-DSA mnemonic recovery | Offline native APT transfer with explicit chain ID, sequence, gas and expiry |
 | Sui | Ed25519 or opt-in ML-DSA-65 addresses from raw seeds; explicit ML-DSA-65 mnemonic recovery | Offline native SUI transfer with an explicit gas object, budget and expiry epoch |
 | TON (optional Java 11 module) | Basechain Wallet V4R2 and Wallet V5R1 Ed25519 raw/friendly addresses | Offline deployed-wallet native send; V5R1 also supports a standard TEP-74 Jetton transfer request |
-| Stellar | Ed25519 G-addresses from raw seeds and explicit M-address recipients | Offline native XLM, classic issued-asset holder payment and positive-limit trustlines |
+| Stellar | Ed25519 G-addresses from raw seeds and explicit M-address recipients | Offline native XLM, classic issued-asset holder payment, positive-limit trustlines and explicit [unsponsored account creation](docs/stellar-account-creation.md) |
 | NEAR | Native Ed25519 implicit accounts and existing named accounts; explicit ML-DSA-65 mnemonic recovery | Offline native NEAR V0 transfer; optional NEP-645 ML-DSA-65 for an authorized named account |
 | Cardano (optional Java 11 module) | Key-backed Shelley enterprise, reviewed Shelley base/enterprise recipients | Offline native ADA and native-asset Conway payments from explicitly selected UTXOs |
 | Polkadot Asset Hub | SS58 AccountId32; Ed25519 raw seed | Offline native DOT keep-alive and one pinned XCM V5 DOT signer to People (1004); no broadcast |
@@ -59,7 +59,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.32`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.33`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -68,7 +68,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.32 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.33 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 

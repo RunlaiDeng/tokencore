@@ -35,7 +35,8 @@ a particular address, transaction type or network.
   corresponding GPLv3 source, and checksums. No historical JitPack build is
   required or altered. RC31 added explicit Stellar M-address recipients.
   RC32 adds opt-in [XRPL native Payment NetworkID](xrp-network-id.md) signing
-  with classic addresses. RC27–RC31 coordinates remain frozen. This candidate
+  with classic addresses. RC33 adds opt-in [Stellar CreateAccount](stellar-account-creation.md)
+  for a new G-account. RC27–RC32 coordinates remain frozen. This candidate
   retains correct compile-scope metadata for public EOS4J and Guava types.
   The old service's
   historical tags/cache are not a dependency of this candidate. The EOS

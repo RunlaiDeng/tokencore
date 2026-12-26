@@ -11,6 +11,7 @@ import org.consenlabs.tokencore.wallet.transaction.CosmosCw20Transfer;
 import org.consenlabs.tokencore.wallet.transaction.EOSCreateAccount;
 import org.consenlabs.tokencore.wallet.transaction.EOSTransaction;
 import org.consenlabs.tokencore.wallet.transaction.StellarPayment;
+import org.consenlabs.tokencore.wallet.transaction.StellarAccountCreation;
 import org.consenlabs.tokencore.wallet.transaction.TxSignResult;
 import java.math.BigInteger;
 import java.io.File;
@@ -260,6 +261,24 @@ public class CoreConsumer {
         }
     }
 
+    static void stellarAccountCreation(String[] args) throws Exception {
+        packaged(StellarAccountCreation.class, "tokencore", args);
+        JsonNode vectors = new ObjectMapper().readTree(new File(args[0],
+                "src/test/resources/stellar-create-account-reference.json"));
+        check(vectors.size() == 3, "Missing independent Stellar CreateAccount fixtures");
+        byte[] seed = new byte[32];
+        Arrays.fill(seed, (byte) 41); // Public fixture; never fund.
+        for (JsonNode v : vectors) {
+            StellarPayment.Network network = StellarPayment.Network.valueOf(v.path("network").asText());
+            StellarPayment.Signed signed = new StellarAccountCreation(network, v.path("sender").asText(),
+                    v.path("recipient").asText(), n(v, "units").longValueExact(), n(v, "reserve").longValueExact(),
+                    n(v, "sequence").longValueExact(), n(v, "fee").longValueExact(), n(v, "expires").longValueExact())
+                    .sign(network, seed);
+            check(signed.getEnvelopeXdrBase64().equals(v.path("xdr").asText())
+                    && signed.getTransactionHashHex().equals(v.path("hash").asText()), "Stellar CreateAccount signed bytes");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -289,6 +308,7 @@ public class CoreConsumer {
         mnemonicIntegrity(args);
         rawRotationIntegrity(args);
         stellarMuxedRecipients(args);
-        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS and 5 Stellar muxed vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
+        stellarAccountCreation(args);
+        System.out.println("Packaged core: public linkage, BCH address, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }

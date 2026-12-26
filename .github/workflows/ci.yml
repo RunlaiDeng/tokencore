@@ -91,14 +91,16 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
 
-      - name: Regenerate independent Stellar classic and muxed payment fixtures
+      - name: Regenerate independent Stellar classic, muxed and create-account fixtures
         if: matrix.java == '21'
         run: |
           npm ci --prefix interop/stellar --ignore-scripts --no-audit --no-fund
           node interop/stellar/generate-credit-vectors.mjs > "$RUNNER_TEMP/stellar-credit.json"
           node interop/stellar/generate-muxed-vectors.mjs > "$RUNNER_TEMP/stellar-muxed.json"
+          node interop/stellar/generate-create-account-vectors.mjs > "$RUNNER_TEMP/stellar-create-account.json"
           cmp src/test/resources/stellar-credit-reference.json "$RUNNER_TEMP/stellar-credit.json"
           cmp src/test/resources/stellar-muxed-payment-reference.json "$RUNNER_TEMP/stellar-muxed.json"
+          cmp src/test/resources/stellar-create-account-reference.json "$RUNNER_TEMP/stellar-create-account.json"
 
       - name: Regenerate independent XRPL X-address and NetworkID payment fixtures
         if: matrix.java == '21'
