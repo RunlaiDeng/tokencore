@@ -40,7 +40,8 @@ a particular address, transaction type or network.
   [Bitcoin witness address codec](bitcoin-witness-addresses.md), without
   widening any signer or wallet route. RC35 adds independent, explicitly prefixed
   [SS58 AccountId32 formatting](ss58-accountid32.md), not wider Polkadot signing
-  or service support. RC27–RC34 coordinates remain frozen.
+  or service support. RC36 adds opt-in [XDC public address conversion](xdc-address-format.md)
+  without changing generic EVM rules. RC27–RC35 coordinates remain frozen.
   This candidate retains correct compile-scope metadata for public EOS4J and Guava types.
   The old service's
   historical tags/cache are not a dependency of this candidate. The EOS

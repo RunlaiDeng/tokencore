@@ -31,6 +31,7 @@ or tests. Developers can opt into the separate [read-only network checks](docs/l
 | Family | Address / wallet | Transaction notes |
 |---|---|---|
 | Ethereum and registered EVM chains | Ethereum-format addresses and BIP32/BIP44-derived wallets | Legacy, EIP-1559 and standard ERC-20 transfer; EIP-712 typed data is separate |
+| XDC address format | Explicit [`xdc` and `0x` public address conversion](docs/xdc-address-format.md) | Format only; no XDC-specific signer, RPC or Wallet route |
 | Bitcoin | Legacy Base58, nested SegWit, native P2WPKH and a separate [public witness address codec](docs/bitcoin-witness-addresses.md) | Legacy signing remains; native P2WPKH uses explicit reviewed UTXOs and fee |
 | Bitcoin Taproot (optional Java 11+ module) | BIP86 key-path output script | Offline review-gated PSBTv0 signing and finalization for one to four same-key BIP86 inputs; P2TR/P2WPKH destinations |
 | Bitcoin-style adapters | Litecoin, Dogecoin, Dash, Bitcoin SV, and registered address parameters | Registering parameters does not establish chain-specific transaction or consensus compatibility |
@@ -60,7 +61,7 @@ wallet support.
 
 ## Use the library
 
-This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.35`; see
+This candidate builds `io.github.runlaideng:tokencore:3.0.0-rc.36`; see
 [release verification](docs/release.md) and the [3.0 scope and limits](docs/changes-3.0.md) before choosing an artifact. The
 historical distribution is not used by this checkout. All transitive dependencies
 resolve from Maven Central. The library itself is not published to Maven Central.
@@ -69,7 +70,7 @@ Build and test without any GitHub token:
 
 ```bash
 ./gradlew clean build releaseBundle
-python3 scripts/stage-release-assets.py --version 3.0.0-rc.35 --source-commit "$(git rev-parse HEAD)"
+python3 scripts/stage-release-assets.py --version 3.0.0-rc.36 --source-commit "$(git rev-parse HEAD)"
 (cd build/release-assets && sha256sum --check SHA256SUMS)
 ```
 

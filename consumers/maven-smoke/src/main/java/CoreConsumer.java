@@ -7,6 +7,7 @@ import org.bitcoinj.crypto.ChildNumber;
 import org.consenlabs.tokencore.wallet.address.BitcoinCashAddress;
 import org.consenlabs.tokencore.wallet.address.StellarMuxedAddress;
 import org.consenlabs.tokencore.wallet.address.Ss58AccountId32;
+import org.consenlabs.tokencore.wallet.address.XdcAddress;
 import org.consenlabs.tokencore.wallet.model.BIP44Util;
 import org.consenlabs.tokencore.wallet.transaction.CosmosCw20Transfer;
 import org.consenlabs.tokencore.wallet.transaction.EOSCreateAccount;
@@ -302,6 +303,19 @@ public class CoreConsumer {
         check(Ss58AccountId32.encode(42, account).equals(substrate), "Packaged SS58 prefix conversion");
     }
 
+    static void xdcAddressFormats(String[] args) throws Exception {
+        packaged(XdcAddress.class, "tokencore", args);
+        String xdc = "xdc71C7656EC7ab88b098defB751B7401B5f6d8976F";
+        String evm = "0x71C7656EC7ab88b098defB751B7401B5f6d8976F";
+        byte[] expected = NumericUtil.hexToBytes("71c7656ec7ab88b098defb751b7401b5f6d8976f");
+        check(XdcAddress.toEvm(xdc).equals(evm) && XdcAddress.toXdc(evm).equals(xdc),
+                "Packaged XDC case-preserving prefix conversion");
+        check(Arrays.equals(XdcAddress.decode(xdc), expected) && Arrays.equals(XdcAddress.decode(evm), expected),
+                "Packaged XDC address bytes");
+        check(XdcAddress.encodeXdc(expected).equals("xdc71c7656ec7ab88b098defb751b7401b5f6d8976f"),
+                "Packaged XDC lowercase encoding");
+    }
+
     public static void main(String[] args) throws Exception {
         packaged(CosmosCw20Transfer.class, "tokencore", args);
         EOSTransaction.class.getConstructor(SignParam.class, String.class, String.class,
@@ -334,6 +348,7 @@ public class CoreConsumer {
         stellarAccountCreation(args);
         bitcoinWitnessAddresses(args);
         ss58AccountFormats(args);
-        System.out.println("Packaged core: public linkage, BCH, BIP350 and SS58 AccountId32 addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
+        xdcAddressFormats(args);
+        System.out.println("Packaged core: public linkage, BCH, BIP350, SS58 AccountId32 and XDC addresses, 3 CosmJS and 5 Stellar muxed and 3 CreateAccount vectors, legacy BTC/EOS addresses, 5 structured EOS fixtures and exact-ID raw/mnemonic rotation with historical formats");
     }
 }

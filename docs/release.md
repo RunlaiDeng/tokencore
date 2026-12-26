@@ -1,12 +1,12 @@
 # Releasing Tokencore without the historical build service
 
-This source tree builds **3.0.0-rc.35**. An Actions artifact does not become a
+This source tree builds **3.0.0-rc.36**. An Actions artifact does not become a
 stable distribution until an approved GitHub Release is published. Do not
 create `v3.0.0` while acceptance remains open. Historical tags are not rewritten.
 
 ## Consumer
 
-This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.35`.
+This candidate uses Maven coordinate `io.github.runlaideng:tokencore:3.0.0-rc.36`.
 The unsuffixed `3.0.0` coordinate is reserved for a separately approved stable
 build. Dependencies resolve from Maven Central; Tokencore itself is not a
 Central listing. The CI Maven-layout ZIP is a candidate, not a GitHub Release.
@@ -29,10 +29,10 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.35'
-    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.35'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.35'  // Java 11+
-    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.35'  // Java 11+; native libsecp256k1
+    implementation 'io.github.runlaideng:tokencore:3.0.0-rc.36'
+    // implementation 'io.github.runlaideng:tokencore-ton:3.0.0-rc.36'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-cardano:3.0.0-rc.36'  // Java 11+
+    // implementation 'io.github.runlaideng:tokencore-bitcoin:3.0.0-rc.36'  // Java 11+; native libsecp256k1
 }
 ```
 
@@ -65,6 +65,8 @@ without altering payment/trustline bytes or rewriting RC32 artifacts. RC34
 adds [Bitcoin public witness address encoding](bitcoin-witness-addresses.md).
 RC35 adds [explicit SS58 AccountId32 formatting](ss58-accountid32.md)
 without changing legacy Polkadot behavior or replacing RC34 artifacts.
+RC36 adds [XDC public address formatting](xdc-address-format.md) without
+changing EVM validators, Wallet routes or RC35 artifacts.
 Official CI artifacts and the downstream exact-artifact smoke tests, when
 successful, establish candidate reproducibility only. Do not publish stable
 3.0.0 until separate review and joint acceptance.
